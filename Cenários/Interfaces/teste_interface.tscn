@@ -52,14 +52,14 @@ theme_override_constants/margin_bottom = 15
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer" unique_id=1827225507]
 layout_mode = 2
 
-[node name="LinkFísico" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1676648510]
-layout_mode = 2
-text = "Treinamento Físico"
-underline = 1
-
 [node name="LinkMeditação" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1779433144]
 layout_mode = 2
 text = "Meditação e Descanso"
+underline = 1
+
+[node name="LinkFísico" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1676648510]
+layout_mode = 2
+text = "Treinamento Físico"
 underline = 1
 
 [node name="HSeparator" type="HSeparator" parent="HBoxContainer/Menu/VBoxContainer" unique_id=488744028]
@@ -110,5 +110,5 @@ visible = false
 layout_mode = 1
 user_interface = NodePath("../../..")
 
-[connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkFísico" to="." method="_on_link_físico_pressed"]
 [connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkMeditação" to="." method="_on_link_meditação_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkFísico" to="." method="_on_link_físico_pressed"]
