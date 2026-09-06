@@ -8,6 +8,8 @@ Por isso novamente, dessa vez no Github, eu deixo uma mensagem "Para mim, em XX 
 
 Tal qual eu planejo pro jogo, espero que meu eu da vida real também cultive as suas habilidades, conto com você Marcos do futuro.
 
+
+
 At.te
 
 Marcos do passado
