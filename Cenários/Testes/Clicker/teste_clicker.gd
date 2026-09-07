@@ -3,10 +3,6 @@ extends Control
 ## O primeiro teste de clicker
 
 
-## Contador que exibe o valor de energia interna
-@export var label : Label 
-
-
 ##Referência para Interface do Usuário
 @export var user_interface : TesteInterface
 ## Referência para Visão/Views na navegação
@@ -16,25 +12,17 @@ extends Control
 
 ## Atualiza a Label se ao inicia e Faz pedido da Navegação
 func _ready() -> void:
-	update_label_text()
 	
 	## EX: NENHUM visível primeiro - é só trocar pra true
 	visible = false
 	
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 
-#TODO Gambiarra TEMPORÁRIA para atualizar o texto sempre
-func _process(delta: float) -> void:
-	update_label_text()
 
 ## Cultivar 1 Energia Interna e
 func cultivar_interna() -> void:
-	Jogo.ref.data.interna += 1
+	HandlerInterna.ref.cultivar_interna(1)
 	
-
-## Atualiza o texto para refletir o valor de Energia Interna
-func update_label_text() -> void:
-	label.text = "Energia Interna : %s" %Jogo.ref.data.interna
 
 ## Ativa quando o Botão é pressionado
 func _on_button_pressed() -> void:

@@ -1,6 +1,6 @@
 class_name TesteInterface
 extends Control
-## Cotrole principal das Interfaces
+## Controle principal das Interfaces
 
 ## Lista de Views
 enum Views {

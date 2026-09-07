@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://c757euolttoaf"]
 
 [ext_resource type="Script" uid="uid://232cbrxo552u" path="res://Cenários/Testes/Generator/teste_gerador.gd" id="1_4q2ja"]
+[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/label_interna.gd" id="2_yf55o"]
 
-[node name="TesteGerador" type="Control" unique_id=1992589004 node_paths=PackedStringArray("label", "button", "timer")]
+[node name="TesteGerador" type="Control" unique_id=1992589004 node_paths=PackedStringArray("button", "timer")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,7 +11,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_4q2ja")
-label = NodePath("Label")
 button = NodePath("Button")
 timer = NodePath("Timer")
 
@@ -25,6 +25,7 @@ theme_type_variation = &"HeaderLarge"
 text = "Energia Interna"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("2_yf55o")
 
 [node name="Button" type="Button" parent="." unique_id=2005891785]
 custom_minimum_size = Vector2(120, 40)

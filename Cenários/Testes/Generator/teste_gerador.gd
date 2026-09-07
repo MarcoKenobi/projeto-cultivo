@@ -2,8 +2,7 @@ class_name TesteGerador
 extends Control
 ## Teste de um gerador para Energia Interna 
 
-## Se refere a quantidade de Energia Interna
-@export var label : Label
+
 ## Se refere ao botão que inicia a geração
 @export var button : Button
 ## Se refere ao Timer de 1 segundo da geração
@@ -19,24 +18,16 @@ extends Control
 
 ## Atualiza a Label ao iniciar e Faz pedido da Navegação
 func _ready() -> void:
-	update_label_text()
 	
 	## EX: NUNCA o primeiro visível
 	visible = false
 	
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 
-#TODO Gambiarra TEMPORÁRIA para atualizar o texto sempre
-func _process(delta: float) -> void:
-	update_label_text()
 
-## Criou a função "cultivar_interna" Cultivar Energia Interna
+## Cultivar e armazenar Energia Interna
 func cultivar_interna() -> void:
-	Jogo.ref.data.interna += 1
-
-## Atualiza o valor mostrado de Energia Interna
-func update_label_text() -> void:
-	label.text = "Energia Interna : %s" %Jogo.ref.data.interna
+	HandlerInterna.ref.cultivar_interna(1)
 
 ## Inicia o time e desabilita o botão
 func iniciar_gerador_interna() -> void:
