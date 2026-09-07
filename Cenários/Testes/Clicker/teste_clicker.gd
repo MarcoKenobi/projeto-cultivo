@@ -13,26 +13,28 @@ extends Control
 @export var view: TesteInterface.Views
 
 
-## Energia interna no início
-var interna : int = 0
 
 ## Atualiza a Label se ao inicia e Faz pedido da Navegação
 func _ready() -> void:
 	update_label_text()
 	
-	## EX: SEMPRE o primeiro visível
-	visible = true
+	## EX: NENHUM visível primeiro - é só trocar pra true
+	visible = false
 	
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 
+#TODO Gambiarra TEMPORÁRIA para atualizar o texto sempre
+func _process(delta: float) -> void:
+	update_label_text()
+
 ## Cultivar 1 Energia Interna e
 func cultivar_interna() -> void:
-	interna += 1
-	update_label_text()
+	Jogo.ref.data.interna += 1
+	
 
 ## Atualiza o texto para refletir o valor de Energia Interna
 func update_label_text() -> void:
-	label.text = "Energia Interna : %s" %interna
+	label.text = "Energia Interna : %s" %Jogo.ref.data.interna
 
 ## Ativa quando o Botão é pressionado
 func _on_button_pressed() -> void:

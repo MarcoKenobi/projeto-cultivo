@@ -16,8 +16,6 @@ extends Control
 @export var view: TesteInterface.Views
 
 
-## Quantidade atual de Energia Interna
-var interna : int = 0
 
 ## Atualiza a Label ao iniciar e Faz pedido da Navegação
 func _ready() -> void:
@@ -28,14 +26,17 @@ func _ready() -> void:
 	
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 
-## Cultiva Energia Interna
-func cultivar_interna() -> void:
-	interna += 1
+#TODO Gambiarra TEMPORÁRIA para atualizar o texto sempre
+func _process(delta: float) -> void:
 	update_label_text()
+
+## Criou a função "cultivar_interna" Cultivar Energia Interna
+func cultivar_interna() -> void:
+	Jogo.ref.data.interna += 1
 
 ## Atualiza o valor mostrado de Energia Interna
 func update_label_text() -> void:
-	label.text = "Energia Interna : %s" %interna
+	label.text = "Energia Interna : %s" %Jogo.ref.data.interna
 
 ## Inicia o time e desabilita o botão
 func iniciar_gerador_interna() -> void:

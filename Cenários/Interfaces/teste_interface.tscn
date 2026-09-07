@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b2vuf2ffb4xph" path="res://Cenários/Testes/Clicker/teste_clicker.tscn" id="1_18yvo"]
 [ext_resource type="Script" uid="uid://dqq3iekur8wc8" path="res://Cenários/Interfaces/teste_interface.gd" id="1_bjuib"]
+[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/label_interna.gd" id="2_14rav"]
 [ext_resource type="PackedScene" uid="uid://c757euolttoaf" path="res://Cenários/Testes/Generator/teste_gerador.tscn" id="3_14rav"]
 
 [node name="TesteInterface" type="Control" unique_id=466593709]
@@ -84,9 +85,10 @@ theme_override_constants/margin_bottom = 15
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer" unique_id=556660167]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer" unique_id=1346142838]
+[node name="LabelInterna" type="Label" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer" unique_id=1346142838]
 layout_mode = 2
 text = "Energia Interna:"
+script = ExtResource("2_14rav")
 
 [node name="MarginContainer" type="MarginContainer" parent="HBoxContainer" unique_id=2037455800]
 layout_mode = 2
