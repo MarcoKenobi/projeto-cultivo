@@ -1,12 +1,15 @@
 class_name TesteGerador
 extends Control
 ## Teste de um gerador para Energia Interna 
+## Meditação é a ação "calma" do jogo: liga e desliga, e gera sozinha
 
 
-## Se refere ao botão que inicia a geração
+## Se refere ao botão que inicia a geração (e agora também para: Toggle)
 @export var button : Button
-## Se refere ao Timer de 1 segundo da geração
+## Se refere ao Timer de 1 segundo da geração (fica mais rápido com Upgrade)
 @export var timer : Timer
+## Barra que mostra o andamento do ciclo atual
+@export var progresso : ProgressBar
 
 
 ##Referência para Interface do Usuário
@@ -14,37 +17,68 @@ extends Control
 ## Referência para Visão/Views na navegação
 @export var view: TesteInterface.Views
 
+## Upgrade que define a força da meditação
+var upgrade_power : UpgradeGerador01
+## Upgrade que define a velocidade da meditação
+var upgrade_speed : UpgradeGerador02
+
 
 
 ## Atualiza a Label ao iniciar e Faz pedido da Navegação
+## Também cria os dois Upgrades da meditação
 func _ready() -> void:
 	
 	## EX: NUNCA o primeiro visível
 	visible = false
 	
+	upgrade_power = UpgradeGerador01.new()
+	upgrade_speed = UpgradeGerador02.new()
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
+	atualizar_info()
 
+
+## Roda a cada quadro, só para preencher a barra
+## Barra = quanto já passou do ciclo (0 = vazia, 1 = cheia)
+func _process(_delta : float) -> void:
+	if timer.is_stopped():
+		progresso.value = 0.0
+		return
+	
+	progresso.value = 1.0 - timer.time_left / timer.wait_time
 
 ## Cultivar e armazenar Energia Interna
 func cultivar_interna() -> void:
-	HandlerInterna.ref.cultivar_interna(1)
+	HandlerInterna.ref.cultivar_interna(upgrade_power.power())
 
-## Inicia o time e desabilita o botão
-func iniciar_gerador_interna() -> void:
-	timer.start()
-	button.disabled = true
+## Gatilho de quando o botão é pressionado: liga ou desliga (signal "toggled")
+## Ligado inicia o timer da geração, desligado para o timer
+## Substitui o antigo "iniciar_gerador_interna", que desabilitava o botão
+func _on_button_toggled(toggled_on : bool) -> void:
+	if toggled_on:
+		timer.start(upgrade_speed.interval())
+		button.text = "PARAR"
+	else:
+		timer.stop()
+		button.text = "MEDITAR"
+	
+	atualizar_info()
 
-## Gatilho de quando o botão é pressionado
-func _on_button_pressed() -> void:
-	iniciar_gerador_interna()
+## Mostra o estado e o ganho da meditação (Label "Info")
+func atualizar_info() -> void:
+	var estado : String = "Meditando" if button.button_pressed else "Em repouso"
+	$Info.text = "%s: +%s a cada %.1f s" % [estado, upgrade_power.power(), upgrade_speed.interval()]
 
-## Gatilho de quando o Timer conta 1 segundo
+## Gatilho de quando o Timer conta 1 segundo (ou menos, com Upgrade)
 func _on_timer_timeout() -> void:
 	cultivar_interna()
+	## Aplica a velocidade atual no próximo ciclo
+	timer.start(upgrade_speed.interval())
 
 ## Aguarda pedido para ativar visão dessa Cena na Navegação
+## A meditação continua rodando mesmo com a tela escondida
 func _on_Pedido_Navegador(requested_view : TesteInterface.Views) -> void:
 	if requested_view == view:
+		atualizar_info()
 		visible = true
 		return
 	

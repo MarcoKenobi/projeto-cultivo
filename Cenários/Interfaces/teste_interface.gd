@@ -1,6 +1,14 @@
 class_name TesteInterface
 extends Control
 ## Controle principal das Interfaces
+##
+## Como o visual funciona (minimalista: preto, cinza e branco):
+## - "tema_cultivo.tres" (nesta pasta) define cores e bordas de botões, painéis,
+##   links, linhas, barra de progresso e caixas de dica
+## - O tema está no nó TesteInterface (propriedade "Theme"), e todos os filhos herdam
+## - "Fundo" (ColorRect) é a cor de fundo; "Menu/Fundo" (Panel) é a caixa do menu
+## - Tamanhos de fonte específicos ficam em "Theme Overrides" de cada nó
+## - Textos ao passar o mouse ficam em "Tooltip Text" de cada botão/link
 
 ## Lista de Views
 enum Views {

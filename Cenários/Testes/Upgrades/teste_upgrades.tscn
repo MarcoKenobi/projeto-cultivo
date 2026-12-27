@@ -22,11 +22,11 @@ theme_override_constants/margin_bottom = 16
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1194115506]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="Título" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1656665119]
 layout_mode = 2
-theme_type_variation = &"HeaderLarge"
+theme_override_font_sizes/font_size = 22
 text = "HABILIDADES"
 horizontal_alignment = 1
 
@@ -42,7 +42,7 @@ theme_override_constants/margin_left = 10
 theme_override_constants/margin_right = 10
 
 [node name="Upgrade01" type="Control" parent="MarginContainer/VBoxContainer/MarginContainer2" unique_id=765402039]
-custom_minimum_size = Vector2(0, 200)
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 
 [node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01" unique_id=1526915081]
@@ -83,9 +83,8 @@ grow_vertical = 2
 
 [node name="Título01" type="Label" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer/Info01/VBoxContainer" unique_id=1103595166]
 layout_mode = 2
-theme_type_variation = &"HeaderSmall"
+theme_override_font_sizes/font_size = 17
 text = "Fortalecer Concentração"
-horizontal_alignment = 1
 
 [node name="Descrição01" type="RichTextLabel" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer/Info01/VBoxContainer" unique_id=1578381790]
 layout_mode = 2
@@ -99,9 +98,10 @@ CUSTO:"
 fit_content = true
 
 [node name="BotãoCompra1" type="Button" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer" unique_id=2025503157]
-custom_minimum_size = Vector2(180, 60)
+custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
+size_flags_vertical = 4
 theme_override_constants/h_separation = 4
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 keep_pressed_outside = true
 text = "Adquirir"

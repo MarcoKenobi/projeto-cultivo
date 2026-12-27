@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://c757euolttoaf"]
+
+[ext_resource type="Script" uid="uid://232cbrxo552u" path="res://Cenários/Testes/Generator/teste_gerador.gd" id="1_4q2ja"]
+[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/label_interna.gd" id="2_yf55o"]
+
+[node name="TesteGerador" type="Control" unique_id=1992589004 node_paths=PackedStringArray("button", "timer")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4q2ja")
+button = NodePath("Button")
+timer = NodePath("Timer")
+
+[node name="Label" type="Label" parent="." unique_id=1938785999]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_type_variation = &"HeaderLarge"
+text = "Energia Interna"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_yf55o")
+
+[node name="Button" type="Button" parent="." unique_id=2005891785]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = -20.0
+offset_right = 60.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "MEDITAR"
+
+[node name="Timer" type="Timer" parent="." unique_id=2127807015]
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

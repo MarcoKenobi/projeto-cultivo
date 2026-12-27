@@ -1,33 +1,19 @@
 class_name UpgradeClicker01
+extends Upgrade
 ## Upgrade 01 - Aumenta a Energia Interna gerada no Clicker
+## O nível, o custo e a compra vêm da base (upgrade.gd)
 
-
-## Nível do Upgrade - Essa versão NÃO TEM nível máximo
-var level : int
-## Título ou "Nome" do Upgrade
-var title : String = "Upgrade do Clicker"
-## Custo inicial
-var base_cost : int = 5
-
-## Carrega a "data" do Upgrade
+## Carrega os valores do Upgrade - Essa versão NÃO TEM nível máximo
+## O nível é carregado da "data" pelo campo indicado em data_key
 func _init() -> void:
-	level = Jogo.ref.data.up_clicker_01
+	data_key = "up_clicker_01"
+	## Título ou "Nome" do Upgrade (em tela aparece "Fortalecer Concentração")
+	title = "Upgrade do Clicker"
+	effect = "+1 Energia Interna por treino / Nível"
+	flavor = "O segredo está na respiração. Pulmões fortes sustentam o punho por mais tempo."
+	## Custo inicial
+	base_cost = 5
 
-## Retorna na Descrição contendo Efeitos e Custos
-func description() -> String:
-	var _description : String = "Aumenta a quantidade de Energia Interna gerada ao Treinar"
-	_description += "\nEfeitos : +1 Energia Interna / Nível"
-	_description += "Custo: %s" %cost()
-	
-	return _description
-
-## Retorna custo atual - Baseado em nivel e custo inicial
-func cost() -> int:
-	return int(base_cost * pow(1.5, level))
-
-## Retorna se o jogador pode ou não adquirir o Upgrade
-func can_afford() -> bool:
-	if HandlerInterna.ref.interna() >= cost():
-		return true
-	
-	return false
+## Energia gerada a cada clique de treino (1 + nível)
+func power() -> int:
+	return 1 + level

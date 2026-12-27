@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://cx24o1swlxpwu"]
+
+[node name="teste_upgrades" type="Control" unique_id=598599623]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=563248608]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1194115506]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Título" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1656665119]
+layout_mode = 2
+theme_type_variation = &"HeaderLarge"
+text = "HABILIDADES"
+horizontal_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer" unique_id=2122940768]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/VBoxContainer/MarginContainer" unique_id=1159818513]
+layout_mode = 2
+
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/VBoxContainer" unique_id=481327580]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="Upgrade01" type="Control" parent="MarginContainer/VBoxContainer/MarginContainer2" unique_id=765402039]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01" unique_id=1526915081]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01" unique_id=1495306149]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer" unique_id=1537825681]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Info01" type="Control" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer" unique_id=1441657717]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer/Info01" unique_id=516377273]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Título01" type="Label" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer/Info01/VBoxContainer" unique_id=1103595166]
+layout_mode = 2
+theme_type_variation = &"HeaderSmall"
+text = "Fortalecer Concentração"
+horizontal_alignment = 1
+
+[node name="Descrição01" type="RichTextLabel" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer/Info01/VBoxContainer" unique_id=1578381790]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "O segredo está na respiração, aprenda a fortalecer os seus pulmões utilizando a sua Energia Interna
+
+EFEITOS:
+
+CUSTO:"
+fit_content = true
+
+[node name="BotãoCompra1" type="Button" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer" unique_id=2025503157]
+custom_minimum_size = Vector2(180, 60)
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_font_sizes/font_size = 20
+keep_pressed_outside = true
+text = "Adquirir"

@@ -1,0 +1,135 @@
+[gd_scene format=3 uid="uid://curg2mos4lg3f"]
+
+[ext_resource type="PackedScene" uid="uid://b2vuf2ffb4xph" path="res://Cenários/Testes/Clicker/teste_clicker.tscn" id="1_18yvo"]
+[ext_resource type="Script" uid="uid://dqq3iekur8wc8" path="res://Cenários/Interfaces/teste_interface.gd" id="1_bjuib"]
+[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/label_interna.gd" id="2_14rav"]
+[ext_resource type="PackedScene" uid="uid://c757euolttoaf" path="res://Cenários/Testes/Generator/teste_gerador.tscn" id="3_14rav"]
+[ext_resource type="PackedScene" uid="uid://cx24o1swlxpwu" path="res://Cenários/Testes/Upgrades/teste_upgrades.tscn" id="5_nd5c1"]
+[ext_resource type="Script" uid="uid://ds5nicm0ogsfo" path="res://Cenários/Testes/Upgrades/teste_upgrades.gd" id="6_2tbo1"]
+
+[node name="TesteInterface" type="Control" unique_id=466593709]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_bjuib")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1804472495]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Menu" type="Control" parent="HBoxContainer" unique_id=937366679]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu" unique_id=727873531]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Navegação" type="Control" parent="HBoxContainer/Menu/VBoxContainer" unique_id=1808216966]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/Menu/VBoxContainer/Navegação" unique_id=1061189240]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer" unique_id=1827225507]
+layout_mode = 2
+
+[node name="LinkMeditação" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1779433144]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.19215687, 0.9372549, 0.14509805, 1)
+text = "Meditação e Descanso"
+underline = 1
+
+[node name="LinkFísico" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1676648510]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75883436, 0.057090618, 0.015198632, 1)
+text = "Treinar Artes Marciais"
+underline = 1
+
+[node name="LinkUpgrades" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=223862846]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.67058825, 0.078431375, 1)
+text = "Habilidades"
+underline = 1
+
+[node name="HSeparator" type="HSeparator" parent="HBoxContainer/Menu/VBoxContainer" unique_id=488744028]
+layout_mode = 2
+
+[node name="Recursos" type="Control" parent="HBoxContainer/Menu/VBoxContainer" unique_id=2001003060]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/Menu/VBoxContainer/Recursos" unique_id=818304136]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer" unique_id=556660167]
+layout_mode = 2
+
+[node name="LabelInterna" type="Label" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer" unique_id=1346142838]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.11372549, 0.6745098, 1, 1)
+text = "Energia Interna:"
+script = ExtResource("2_14rav")
+
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer" unique_id=2037455800]
+layout_mode = 2
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/MarginContainer" unique_id=1791374989]
+layout_mode = 2
+
+[node name="Visão" type="Control" parent="HBoxContainer" unique_id=172384955]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TesteClicker" parent="HBoxContainer/Visão" unique_id=72442575 node_paths=PackedStringArray("user_interface") instance=ExtResource("1_18yvo")]
+layout_mode = 1
+user_interface = NodePath("../../..")
+view = 1
+
+[node name="TesteGerador" parent="HBoxContainer/Visão" unique_id=1992589004 node_paths=PackedStringArray("user_interface") instance=ExtResource("3_14rav")]
+visible = false
+layout_mode = 1
+user_interface = NodePath("../../..")
+
+[node name="TesteUpgrades" parent="HBoxContainer/Visão" unique_id=598599623 node_paths=PackedStringArray("user_interface") instance=ExtResource("5_nd5c1")]
+visible = false
+layout_mode = 1
+script = ExtResource("6_2tbo1")
+user_interface = NodePath("../../..")
+view = 2
+
+[connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkMeditação" to="." method="_on_link_meditação_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkFísico" to="." method="_on_link_físico_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkUpgrades" to="." method="_on_link_upgrades_pressed"]
