@@ -9,6 +9,7 @@ func _init() -> void:
 	title = "Circulação dos Meridianos"
 	icon = preload("res://assets/Icons/wind.svg")
 	effect = "Meditação 10% mais rápida / Nível"
+	explanation = "Reduz o tempo de cada ciclo de meditação."
 	flavor = "Quando os meridianos se abrem, o Qi deixa de gotejar e passa a correr como um rio."
 	base_cost = 30
 	growth = 2.0

@@ -69,6 +69,18 @@ corner_radius_bottom_left = 2
 [sub_resource type="StyleBoxLine" id="linha_h"]
 color = Color(0.3, 0.3, 0.3, 1)
 
+[sub_resource type="StyleBoxFlat" id="campo_foco"]
+draw_center = false
+border_width_bottom = 1
+border_color = Color(0.7, 0.7, 0.7, 1)
+
+[sub_resource type="StyleBoxFlat" id="campo"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+draw_center = false
+
 [sub_resource type="StyleBoxFlat" id="painel"]
 bg_color = Color(0.17, 0.17, 0.17, 1)
 border_width_left = 1
@@ -86,6 +98,24 @@ bg_color = Color(0.25, 0.25, 0.25, 1)
 
 [sub_resource type="StyleBoxFlat" id="barra_cheia"]
 bg_color = Color(0.8, 0.8, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="aba_ativa"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.22, 0.22, 0.22, 1)
+border_width_bottom = 2
+border_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="StyleBoxFlat" id="aba_inativa"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.15, 0.15, 0.15, 1)
+border_width_bottom = 2
+border_color = Color(0.25, 0.25, 0.25, 1)
 
 [sub_resource type="StyleBoxFlat" id="dica"]
 content_margin_left = 10.0
@@ -113,6 +143,7 @@ Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 Button/colors/font_pressed_color = Color(1, 1, 1, 1)
 Button/colors/icon_disabled_color = Color(0.38, 0.38, 0.38, 1)
 Button/constants/h_separation = 8
+Button/constants/icon_max_width = 24
 Button/styles/disabled = SubResource("btn_off")
 Button/styles/focus = SubResource("vazio")
 Button/styles/hover = SubResource("btn_hover")
@@ -121,10 +152,24 @@ Button/styles/normal = SubResource("btn")
 Button/styles/pressed = SubResource("btn_pressed")
 HSeparator/styles/separator = SubResource("linha_h")
 Label/colors/font_color = Color(0.9, 0.9, 0.9, 1)
+LineEdit/colors/font_color = Color(0.95, 0.95, 0.95, 1)
+LineEdit/colors/font_uneditable_color = Color(0.95, 0.95, 0.95, 1)
+LineEdit/styles/focus = SubResource("campo_foco")
+LineEdit/styles/normal = SubResource("campo")
+LineEdit/styles/read_only = SubResource("campo")
 Panel/styles/panel = SubResource("painel")
+PanelContainer/styles/panel = SubResource("painel")
 ProgressBar/styles/background = SubResource("barra_fundo")
 ProgressBar/styles/fill = SubResource("barra_cheia")
 RichTextLabel/colors/default_color = Color(0.62, 0.62, 0.62, 1)
+TabContainer/colors/font_hovered_color = Color(1, 1, 1, 1)
+TabContainer/colors/font_selected_color = Color(1, 1, 1, 1)
+TabContainer/colors/font_unselected_color = Color(0.6, 0.6, 0.6, 1)
+TabContainer/styles/panel = SubResource("painel")
+TabContainer/styles/tab_focus = SubResource("vazio")
+TabContainer/styles/tab_hovered = SubResource("aba_ativa")
+TabContainer/styles/tab_selected = SubResource("aba_ativa")
+TabContainer/styles/tab_unselected = SubResource("aba_inativa")
 TooltipLabel/colors/font_color = Color(0.9, 0.9, 0.9, 1)
 TooltipPanel/styles/panel = SubResource("dica")
 VSeparator/styles/separator = SubResource("linha_v")

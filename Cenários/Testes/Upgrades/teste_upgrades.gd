@@ -13,6 +13,8 @@ var upgrades : Array[Upgrade] = []
 var rows : Array[Control] = []
 
 ## Ícones do botão de compra: seta para adquirir, visto para nível máximo
+## (para trocar, mude o caminho do arquivo aqui)
+## O ícone ao lado de cada Upgrade é o "icon" no script do próprio Upgrade
 const ICONE_ADQUIRIR : Texture2D = preload("res://assets/Icons/arrow-up.svg")
 const ICONE_MAXIMO : Texture2D = preload("res://assets/Icons/check.svg")
 
@@ -68,7 +70,9 @@ func atualizar(_quantity : int = -1) -> void:
 		botao.text = "Máximo" if upgrade.is_maxed() else "Adquirir"
 		botao.icon = ICONE_MAXIMO if upgrade.is_maxed() else ICONE_ADQUIRIR
 		botao.disabled = not upgrade.can_afford()
-		botao.tooltip_text = upgrade.flavor
+		## Dica: explicação + lore entre aspas (padrão de dica.gd)
+		## Os textos ficam no script de cada Upgrade (explanation e flavor)
+		botao.tooltip_text = "%s\n\"%s\"" % [upgrade.explanation, upgrade.flavor]
 
 ## O primeiro Upgrade usa o nome de tela "Fortalecer Concentração"
 func _titulo_em_tela(upgrade : Upgrade) -> String:

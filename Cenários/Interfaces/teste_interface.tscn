@@ -7,12 +7,26 @@
 [ext_resource type="PackedScene" uid="uid://cx24o1swlxpwu" path="res://Cenários/Testes/Upgrades/teste_upgrades.tscn" id="5_nd5c1"]
 [ext_resource type="Script" uid="uid://ds5nicm0ogsfo" path="res://Cenários/Testes/Upgrades/teste_upgrades.gd" id="6_2tbo1"]
 [ext_resource type="Theme" uid="uid://x3c8pnrs8fhv" path="res://Cenários/Interfaces/tema_cultivo.tres" id="7_tema"]
-[ext_resource type="Texture2D" path="res://assets/Icons/moon.svg" id="8_moon"]
-[ext_resource type="Texture2D" path="res://assets/Icons/swords.svg" id="9_swords"]
-[ext_resource type="Texture2D" path="res://assets/Icons/sparkles.svg" id="10_spark"]
-[ext_resource type="Texture2D" path="res://assets/Icons/zap.svg" id="11_zap"]
+[ext_resource type="Texture2D" uid="uid://cvlp2ufbaj1jw" path="res://assets/Icons/person-standing.svg" id="body"]
+[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/botao_com_dica.gd" id="botao"]
+[ext_resource type="Script" uid="uid://8a6h8ta4yhup" path="res://Cenários/Interfaces/campo_nome.gd" id="campo"]
+[ext_resource type="Texture2D" uid="uid://bfynm50isfnoc" path="res://assets/Icons/compass.svg" id="compass"]
+[ext_resource type="PackedScene" path="res://Cenários/Interfaces/menu_configuracoes.tscn" id="config"]
+[ext_resource type="PackedScene" path="res://Cenários/Interfaces/view_em_construcao.tscn" id="construcao"]
+[ext_resource type="Texture2D" uid="uid://dhki8jald5fnv" path="res://assets/Icons/flame.svg" id="flame"]
+[ext_resource type="Texture2D" uid="uid://wsrgm3h32snd" path="res://assets/Icons/heart-pulse.svg" id="heart"]
+[ext_resource type="Texture2D" uid="uid://biq38dxvw46iv" path="res://assets/Icons/messages-square.svg" id="messages"]
+[ext_resource type="Texture2D" uid="uid://dn8vn4uh0xn2r" path="res://assets/Icons/moon.svg" id="moon"]
+[ext_resource type="Texture2D" uid="uid://bn5sm3xg8pm42" path="res://assets/Icons/pencil.svg" id="pencil"]
+[ext_resource type="Script" uid="uid://c83h6q2xm1iqm" path="res://Cenários/Interfaces/label_recurso.gd" id="recurso"]
+[ext_resource type="Texture2D" uid="uid://or5gkd5jkxi6" path="res://assets/Icons/settings.svg" id="settings"]
+[ext_resource type="Texture2D" uid="uid://b1c380uysyiq0" path="res://assets/Icons/sparkles.svg" id="sparkles"]
+[ext_resource type="Texture2D" uid="uid://b2tqw6q5jskoy" path="res://assets/Icons/swords.svg" id="swords"]
+[ext_resource type="Texture2D" uid="uid://ctwnlf47gynjc" path="res://assets/Icons/target.svg" id="target"]
+[ext_resource type="Texture2D" uid="uid://b1bi83b1lmetb" path="res://assets/Icons/zap.svg" id="zap"]
 
 [node name="TesteInterface" type="Control" unique_id=466593709]
+texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,7 +55,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Menu" type="Control" parent="HBoxContainer" unique_id=937366679]
-custom_minimum_size = Vector2(270, 0)
+custom_minimum_size = Vector2(290, 0)
 layout_mode = 2
 
 [node name="Fundo" type="Panel" parent="HBoxContainer/Menu" unique_id=1700119459]
@@ -55,104 +69,260 @@ offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu" unique_id=727873531]
+[node name="Margem" type="MarginContainer" parent="HBoxContainer/Menu" unique_id=806718448]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 16
 
-[node name="Navegação" type="Control" parent="HBoxContainer/Menu/VBoxContainer" unique_id=1808216966]
+[node name="Lista" type="VBoxContainer" parent="HBoxContainer/Menu/Margem" unique_id=206310703]
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_constants/separation = 6
 
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/Menu/VBoxContainer/Navegação" unique_id=1061189240]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 15
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer" unique_id=1827225507]
+[node name="Nome" type="MarginContainer" parent="HBoxContainer/Menu/Margem/Lista" unique_id=796773470]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 8
 
-[node name="LinkMeditação" type="Button" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1779433144]
+[node name="Linha" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Nome" unique_id=116529912]
 layout_mode = 2
-tooltip_text = "Sente-se, respire e deixe a Energia Interna da natureza se acumular.
+theme_override_constants/separation = 8
+
+[node name="CampoNome" type="LineEdit" parent="HBoxContainer/Menu/Margem/Lista/Nome/Linha" unique_id=13620655 node_paths=PackedStringArray("botao_editar")]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 21
+text = "Meu personagem"
+max_length = 22
+editable = false
+select_all_on_focus = true
+script = ExtResource("campo")
+botao_editar = NodePath("../BotaoEditar")
+
+[node name="BotaoEditar" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Nome/Linha" unique_id=528948590]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Clique no lápis para mudar o nome e aperte Enter.
+\"Um nome é a primeira coisa que os céus concedem a um cultivador.\""
+focus_mode = 0
+theme_override_constants/icon_max_width = 18
+icon = ExtResource("pencil")
+flat = true
+icon_alignment = 1
+script = ExtResource("botao")
+
+[node name="Separador1" type="HSeparator" parent="HBoxContainer/Menu/Margem/Lista" unique_id=1545196261]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Acoes" type="VBoxContainer" parent="HBoxContainer/Menu/Margem/Lista" unique_id=920577267]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="LinkMeditação" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=1779433144]
+layout_mode = 2
+tooltip_text = "Sente-se, respire e deixe a energia da natureza se acumular dentro do seu corpo.
 \"Existe algo que une o céu e a terra, respire fundo e perceba...\""
 theme_override_font_sizes/font_size = 17
 text = "Meditação e Descanso"
-icon = ExtResource("8_moon")
+icon = ExtResource("moon")
 flat = true
 alignment = 0
+script = ExtResource("botao")
 
-[node name="LinkFísico" type="Button" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1676648510]
+[node name="LinkFísico" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=1676648510]
 layout_mode = 2
 tooltip_text = "Fortaleça o corpo para cultivar Energia Interna.
-\"O primeiro templo de um cultivador é o próprio corpo.\""
+\"O primeiro templo de um cultivador é o seu próprio corpo.\""
 theme_override_font_sizes/font_size = 17
 text = "Treinar Artes Marciais"
-icon = ExtResource("9_swords")
+icon = ExtResource("swords")
 flat = true
 alignment = 0
+script = ExtResource("botao")
 
-[node name="LinkUpgrades" type="Button" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=223862846]
+[node name="LinkEstudo" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=1768440576]
+layout_mode = 2
+tooltip_text = "Estude manuscritos e explore o mundo. (Em breve)
+\"Quem só treina o punho nunca encontra a caverna do mestre esquecido.\""
+theme_override_font_sizes/font_size = 17
+text = "Estudo e Exploração"
+icon = ExtResource("compass")
+flat = true
+alignment = 0
+script = ExtResource("botao")
+
+[node name="LinkConversar" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=104534174]
+layout_mode = 2
+tooltip_text = "Fale com as pessoas e crie laços. (Em breve)
+\"Uma xícara de chá com a pessoa certa vale um ano de reclusão.\""
+theme_override_font_sizes/font_size = 17
+text = "Conversar e Interagir"
+icon = ExtResource("messages")
+flat = true
+alignment = 0
+script = ExtResource("botao")
+
+[node name="Separador2" type="HSeparator" parent="HBoxContainer/Menu/Margem/Lista" unique_id=126250683]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Habilidades" type="VBoxContainer" parent="HBoxContainer/Menu/Margem/Lista" unique_id=385920673]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="LinkUpgrades" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Habilidades" unique_id=223862846]
 layout_mode = 2
 tooltip_text = "Gaste Energia Interna para evoluir.
-\"Uma Técnica sem energia é pouco mais que uma dança; Energia sem uma Técnica é como um relâmpago sem um raio.\""
+\"Técnica sem energia é pouco mais que uma dança; energia sem uma Técnica é como um relâmpago sem um raio.\""
 theme_override_font_sizes/font_size = 17
 text = "Habilidades"
-icon = ExtResource("10_spark")
+icon = ExtResource("sparkles")
 flat = true
 alignment = 0
+script = ExtResource("botao")
 
-[node name="HSeparator" type="HSeparator" parent="HBoxContainer/Menu/VBoxContainer" unique_id=488744028]
+[node name="LinkCorpo" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Habilidades" unique_id=1824467879]
 layout_mode = 2
+tooltip_text = "Acompanhe a saúde de cada parte do seu corpo, para tratá-las ou aprimorá-las. (Em breve)
+\"A Energia Interna pode mover montanhas, mas não impede uma flechada no joelho.\""
+theme_override_font_sizes/font_size = 17
+text = "Corpo e Saúde"
+icon = ExtResource("body")
+flat = true
+alignment = 0
+script = ExtResource("botao")
 
-[node name="Recursos" type="Control" parent="HBoxContainer/Menu/VBoxContainer" unique_id=2001003060]
+[node name="Separador3" type="HSeparator" parent="HBoxContainer/Menu/Margem/Lista" unique_id=821861819]
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_constants/separation = 8
 
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/Menu/VBoxContainer/Recursos" unique_id=818304136]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 15
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer" unique_id=556660167]
+[node name="Recursos" type="MarginContainer" parent="HBoxContainer/Menu/Margem/Lista" unique_id=112436266]
 layout_mode = 2
+theme_override_constants/margin_left = 16
 
-[node name="Energia" type="HBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer"]
+[node name="Lista" type="VBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos" unique_id=1609799699]
 layout_mode = 2
+theme_override_constants/separation = 8
 
-[node name="Icone" type="TextureRect" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer/Energia"]
+[node name="Energia" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista" unique_id=1095430562]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icone" type="TextureRect" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Energia" unique_id=1166562111]
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_vertical = 4
-texture = ExtResource("11_zap")
+texture = ExtResource("zap")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LabelInterna" type="Label" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer/Energia" unique_id=1346142838]
+[node name="LabelInterna" type="Label" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Energia" unique_id=1346142838]
 layout_mode = 2
-tooltip_text = "Representa a energia que flui da natureza, internalizada e armazenada em reservatórios presentes no corpo de seres vivos poderosos."
+tooltip_text = "Representa a energia que flui da natureza, internalizada e armazenada em reservatórios presentes no corpo de seres vivos poderosos.
+\"Os mestres a guardam nos dantians como andarilhos que guardam água antes de enfrentar o deserto.\""
 mouse_filter = 0
-theme_override_font_sizes/font_size = 17
-text = "Energia Interna:"
+theme_override_font_sizes/font_size = 16
+text = "Energia Interna : 0"
 script = ExtResource("2_14rav")
+
+[node name="Inata" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista" unique_id=26137334]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icone" type="TextureRect" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Inata" unique_id=489382069]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("flame")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LabelInata" type="Label" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Inata" unique_id=246802732]
+layout_mode = 2
+tooltip_text = "Energia que nasce com cada ser, ela influencia o seu potencial de cultivo e expectativa de vida.
+\"Uns nascem com uma chama, outros com uma fornalha. Nenhum deles escolheu sua origem, mas podem escolher seu destino.\""
+mouse_filter = 0
+theme_override_font_sizes/font_size = 16
+text = "Energia Inata : 0"
+script = ExtResource("recurso")
+recurso = "energia_inata"
+nome_em_tela = "Energia Inata"
+
+[node name="Condicionamento" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista" unique_id=1022899528]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icone" type="TextureRect" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Condicionamento" unique_id=1329520772]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LabelCondicionamento" type="Label" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Condicionamento" unique_id=1561074869]
+layout_mode = 2
+tooltip_text = "Mede o preparo do seu corpo para suportar treinos e técnicas.
+\"Armazenar muita energia num corpo fraco é como guardar vinho bom em uma jarra rachada.\""
+mouse_filter = 0
+theme_override_font_sizes/font_size = 16
+text = "Condicionamento Físico : 0"
+script = ExtResource("recurso")
+recurso = "condicionamento_fisico"
+nome_em_tela = "Condicionamento Físico"
+
+[node name="Concentracao" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista" unique_id=1700376560]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icone" type="TextureRect" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Concentracao" unique_id=1562821349]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("target")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LabelConcentracao" type="Label" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Concentracao" unique_id=1762010314]
+layout_mode = 2
+tooltip_text = "Mede o foco da sua mente, necessário para estudar e dominar técnicas.
+\"A mente pode até mesmo perseguir dois coelhos, mas o corpo alcançará apenas um.\""
+mouse_filter = 0
+theme_override_font_sizes/font_size = 16
+text = "Concentração : 0"
+script = ExtResource("recurso")
+recurso = "concentracao"
+nome_em_tela = "Concentração"
+
+[node name="Espaco" type="Control" parent="HBoxContainer/Menu/Margem/Lista" unique_id=1288857891]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Separador4" type="HSeparator" parent="HBoxContainer/Menu/Margem/Lista" unique_id=1575198982]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BotaoConfiguracoes" type="Button" parent="HBoxContainer/Menu/Margem/Lista" unique_id=1298724104]
+layout_mode = 2
+tooltip_text = "Controle de áudio, salvamento e créditos.
+\"Até os imortais precisam de uma pausa de vez em quando.\""
+theme_override_font_sizes/font_size = 17
+text = "Configurações"
+icon = ExtResource("settings")
+flat = true
+alignment = 0
+script = ExtResource("botao")
 
 [node name="MarginContainer" type="MarginContainer" parent="HBoxContainer" unique_id=2037455800]
 layout_mode = 2
@@ -183,6 +353,41 @@ script = ExtResource("6_2tbo1")
 user_interface = NodePath("../../..")
 view = 2
 
-[connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkMeditação" to="." method="_on_link_meditação_pressed"]
-[connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkFísico" to="." method="_on_link_físico_pressed"]
-[connection signal="pressed" from="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer/LinkUpgrades" to="." method="_on_link_upgrades_pressed"]
+[node name="ViewEstudo" parent="HBoxContainer/Visão" unique_id=1639509022 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
+visible = false
+layout_mode = 1
+user_interface = NodePath("../../..")
+view = 3
+titulo = "Estudo e Exploração"
+descricao = "Em breve: manuscritos, técnicas e lugares para descobrir."
+icone = ExtResource("compass")
+
+[node name="ViewConversa" parent="HBoxContainer/Visão" unique_id=1183758505 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
+visible = false
+layout_mode = 1
+user_interface = NodePath("../../..")
+view = 4
+titulo = "Conversar e Interagir"
+descricao = "Em breve: pessoas, diálogos e relações."
+icone = ExtResource("messages")
+
+[node name="ViewCorpo" parent="HBoxContainer/Visão" unique_id=223541629 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
+visible = false
+layout_mode = 1
+user_interface = NodePath("../../..")
+view = 5
+titulo = "Corpo e Saúde"
+descricao = "Em breve: a condição de cada parte do corpo."
+icone = ExtResource("body")
+
+[node name="MenuConfiguracoes" parent="." unique_id=171262100 instance=ExtResource("config")]
+visible = false
+layout_mode = 1
+
+[connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Acoes/LinkMeditação" to="." method="_on_link_meditação_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Acoes/LinkFísico" to="." method="_on_link_físico_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Acoes/LinkEstudo" to="." method="_on_link_estudo_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Acoes/LinkConversar" to="." method="_on_link_conversar_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Habilidades/LinkUpgrades" to="." method="_on_link_upgrades_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Habilidades/LinkCorpo" to="." method="_on_link_corpo_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/BotaoConfiguracoes" to="." method="_on_botao_configuracoes_pressed"]

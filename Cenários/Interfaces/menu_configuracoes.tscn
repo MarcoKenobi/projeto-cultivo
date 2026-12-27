@@ -1,0 +1,264 @@
+[gd_scene format=3 uid="uid://ccpqrdsarcv54"]
+
+[ext_resource type="Script" uid="uid://b2a52triguvnn" path="res://Cenários/Interfaces/menu_configuracoes.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/botao_com_dica.gd" id="2_botao"]
+[ext_resource type="Texture2D" uid="uid://3euv1qncqdh0" path="res://assets/Icons/x.svg" id="3_x"]
+[ext_resource type="Texture2D" uid="uid://dg0as6u26kgoy" path="res://assets/Icons/music.svg" id="4_music"]
+[ext_resource type="Texture2D" uid="uid://cetxvi4wc3bir" path="res://assets/Icons/volume-2.svg" id="5_vol"]
+[ext_resource type="Texture2D" uid="uid://hj3muioavbbu" path="res://assets/Icons/save.svg" id="6_save"]
+[ext_resource type="Texture2D" uid="uid://cywmu7dyj7j4d" path="res://assets/Icons/folder-open.svg" id="7_folder"]
+
+[node name="MenuConfiguracoes" type="Control" unique_id=1771072494]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Escurecer" type="ColorRect" parent="." unique_id=211053423]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Centro" type="CenterContainer" parent="." unique_id=1802681158]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Janela" type="PanelContainer" parent="Centro" unique_id=747156858]
+custom_minimum_size = Vector2(620, 440)
+layout_mode = 2
+
+[node name="Margem" type="MarginContainer" parent="Centro/Janela" unique_id=1359485349]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Lista" type="VBoxContainer" parent="Centro/Janela/Margem" unique_id=1547691270]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Cabecalho" type="HBoxContainer" parent="Centro/Janela/Margem/Lista" unique_id=317090725]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="Centro/Janela/Margem/Lista/Cabecalho" unique_id=350848339]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "CONFIGURAÇÕES"
+
+[node name="BotaoFechar" type="Button" parent="Centro/Janela/Margem/Lista/Cabecalho" unique_id=1697705513]
+layout_mode = 2
+tooltip_text = "Fecha as configurações (Esc).
+\"Toda porta aberta um dia pede para ser fechada.\""
+icon = ExtResource("3_x")
+flat = true
+script = ExtResource("2_botao")
+
+[node name="Abas" type="TabContainer" parent="Centro/Janela/Margem/Lista" unique_id=1126288805]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Áudio" type="MarginContainer" parent="Centro/Janela/Margem/Lista/Abas" unique_id=905702133]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+metadata/_tab_index = 0
+
+[node name="Lista" type="VBoxContainer" parent="Centro/Janela/Margem/Lista/Abas/Áudio" unique_id=1018779318]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Musica" type="HBoxContainer" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista" unique_id=1082555048]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icone" type="TextureRect" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista/Musica" unique_id=944874152]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_music")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nome" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista/Musica" unique_id=230786334]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Música"
+
+[node name="Controle" type="HSlider" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista/Musica" unique_id=1761375440]
+modulate = Color(1, 1, 1, 0.4)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 70.0
+editable = false
+
+[node name="Efeitos" type="HBoxContainer" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista" unique_id=1944015156]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Icone" type="TextureRect" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista/Efeitos" unique_id=1917210981]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_vol")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nome" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista/Efeitos" unique_id=1781267726]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Efeitos sonoros"
+
+[node name="Controle" type="HSlider" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista/Efeitos" unique_id=168435193]
+modulate = Color(1, 1, 1, 0.4)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 70.0
+editable = false
+
+[node name="Aviso" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Áudio/Lista" unique_id=1071153046]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
+theme_override_font_sizes/font_size = 14
+text = "Em breve: os sons ainda serão adicionados ao jogo."
+
+[node name="Salvar e Carregar" type="MarginContainer" parent="Centro/Janela/Margem/Lista/Abas" unique_id=1616111249]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+metadata/_tab_index = 1
+
+[node name="Lista" type="VBoxContainer" parent="Centro/Janela/Margem/Lista/Abas/Salvar e Carregar" unique_id=1430146346]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Aviso" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Salvar e Carregar/Lista" unique_id=1102045491]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
+text = "Em breve: o progresso ainda não é salvo ao fechar o jogo."
+
+[node name="Botoes" type="HBoxContainer" parent="Centro/Janela/Margem/Lista/Abas/Salvar e Carregar/Lista" unique_id=1767837837]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Salvar" type="Button" parent="Centro/Janela/Margem/Lista/Abas/Salvar e Carregar/Lista/Botoes" unique_id=1903810313]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+disabled = true
+text = "Salvar"
+icon = ExtResource("6_save")
+
+[node name="Carregar" type="Button" parent="Centro/Janela/Margem/Lista/Abas/Salvar e Carregar/Lista/Botoes" unique_id=414982316]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+disabled = true
+text = "Carregar"
+icon = ExtResource("7_folder")
+
+[node name="Créditos" type="MarginContainer" parent="Centro/Janela/Margem/Lista/Abas" unique_id=1685338871]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 16
+metadata/_tab_index = 2
+
+[node name="Rolagem" type="ScrollContainer" parent="Centro/Janela/Margem/Lista/Abas/Créditos" unique_id=1715488878]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Lista" type="VBoxContainer" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem" unique_id=651848359]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="TituloEquipe" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=631729457]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Criação e desenvolvimento"
+
+[node name="Equipe" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=834317096]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.68, 0.68, 1)
+text = "Marco: programação e direção criativa
+Claude (Anthropic): assistência de programação e interface"
+
+[node name="Separador" type="HSeparator" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=1492803771]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TituloMotor" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=1791736752]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Motor de jogo"
+
+[node name="Motor" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=1147760056]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.68, 0.68, 1)
+text = "Godot Engine (godotengine.org)"
+
+[node name="LicencaGodot" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=1453949279]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="SeparadorMotor" type="HSeparator" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=1279922740]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TituloIcones" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=504114554]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Ícones"
+
+[node name="Icones" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=1778409771]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.68, 0.68, 1)
+text = "Lucide (lucide.dev), cor alterada para branco"
+
+[node name="Licenca" type="Label" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=2092137142]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+text = "ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-2022 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+autowrap_mode = 3
+
+[connection signal="pressed" from="Centro/Janela/Margem/Lista/Cabecalho/BotaoFechar" to="." method="_on_botao_fechar_pressed"]

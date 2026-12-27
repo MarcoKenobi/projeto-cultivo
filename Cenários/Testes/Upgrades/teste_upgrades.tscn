@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/Icons/brain.svg" id="1_brain"]
 [ext_resource type="Texture2D" path="res://assets/Icons/arrow-up.svg" id="2_seta"]
+[ext_resource type="Script" path="res://Cenários/Interfaces/botao_com_dica.gd" id="3_dica"]
 
 [node name="teste_upgrades" type="Control" unique_id=598599623]
 layout_mode = 3
@@ -117,3 +118,4 @@ theme_override_font_sizes/font_size = 16
 keep_pressed_outside = true
 text = "Adquirir"
 icon = ExtResource("2_seta")
+script = ExtResource("3_dica")

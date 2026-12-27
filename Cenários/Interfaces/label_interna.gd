@@ -11,3 +11,7 @@ func _ready() -> void:
 ## Atualiza o texto para a quantidade atual de Energia interna
 func update_text(_quantity : int = -1) -> void:
 	text = "Energia Interna : %s" %HandlerInterna.ref.interna()
+
+## Mostra a dica no padrão do jogo (veja dica.gd)
+func _make_custom_tooltip(for_text : String) -> Object:
+	return Dica.criar(for_text)

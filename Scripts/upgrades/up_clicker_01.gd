@@ -11,6 +11,7 @@ func _init() -> void:
 	title = "Upgrade do Clicker"
 	icon = preload("res://assets/Icons/brain.svg")
 	effect = "+1 Energia Interna por treino / Nível"
+	explanation = "Aumenta a Energia Interna gerada a cada clique de treino."
 	flavor = "O segredo está na respiração. Pulmões fortes sustentam o punho por mais tempo."
 	## Custo inicial
 	base_cost = 5

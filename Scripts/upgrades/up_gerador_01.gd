@@ -9,6 +9,7 @@ func _init() -> void:
 	title = "Respiração da Tartaruga"
 	icon = preload("res://assets/Icons/turtle.svg")
 	effect = "+1 Energia Interna por meditação / Nível"
+	explanation = "Aumenta a Energia Interna gerada a cada ciclo de meditação."
 	flavor = "Os anciãos dizem que a tartaruga vive mil anos porque nunca tem pressa de respirar."
 	base_cost = 15
 	growth = 1.6

@@ -18,6 +18,8 @@ var title : String
 var icon : Texture2D
 ## Efeito mostrado em tela
 var effect : String
+## Frase que explica a mecânica, primeira parte da dica do botão de compra
+var explanation : String
 ## Texto de lore, mostrado ao passar o mouse no botão de compra
 var flavor : String
 ## Custo inicial
