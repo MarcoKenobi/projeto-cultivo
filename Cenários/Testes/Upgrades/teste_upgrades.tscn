@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://cx24o1swlxpwu"]
 
+[ext_resource type="Texture2D" path="res://assets/Icons/brain.svg" id="1_brain"]
+[ext_resource type="Texture2D" path="res://assets/Icons/arrow-up.svg" id="2_seta"]
+
 [node name="teste_upgrades" type="Control" unique_id=598599623]
 layout_mode = 3
 anchors_preset = 15
@@ -69,6 +72,14 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 theme_override_constants/separation = 16
 
+[node name="Icone" type="TextureRect" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("1_brain")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Info01" type="Control" parent="MarginContainer/VBoxContainer/MarginContainer2/Upgrade01/MarginContainer/HBoxContainer" unique_id=1441657717]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -105,3 +116,4 @@ theme_override_constants/h_separation = 4
 theme_override_font_sizes/font_size = 16
 keep_pressed_outside = true
 text = "Adquirir"
+icon = ExtResource("2_seta")

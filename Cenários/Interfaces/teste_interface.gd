@@ -4,11 +4,14 @@ extends Control
 ##
 ## Como o visual funciona (minimalista: preto, cinza e branco):
 ## - "tema_cultivo.tres" (nesta pasta) define cores e bordas de botões, painéis,
-##   links, linhas, barra de progresso e caixas de dica
+##   linhas, barra de progresso e caixas de dica
 ## - O tema está no nó TesteInterface (propriedade "Theme"), e todos os filhos herdam
 ## - "Fundo" (ColorRect) é a cor de fundo; "Menu/Fundo" (Panel) é a caixa do menu
 ## - Tamanhos de fonte específicos ficam em "Theme Overrides" de cada nó
-## - Textos ao passar o mouse ficam em "Tooltip Text" de cada botão/link
+## - Textos ao passar o mouse ficam em "Tooltip Text" de cada botão
+## - Os itens do menu (nomes "Link...") agora são Buttons com "Flat" ligado, pois
+##   LinkButton não aceita ícone. Os nomes e Signals "pressed" continuam os mesmos
+## - Ícones ficam em res://assets/Icons/ (Lucide) e são postos na propriedade "Icon"
 
 ## Lista de Views
 enum Views {

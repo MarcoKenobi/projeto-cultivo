@@ -12,6 +12,10 @@ var upgrades : Array[Upgrade] = []
 ## Uma linha na tela para cada Upgrade (mesma ordem da lista)
 var rows : Array[Control] = []
 
+## Ícones do botão de compra: seta para adquirir, visto para nível máximo
+const ICONE_ADQUIRIR : Texture2D = preload("res://assets/Icons/arrow-up.svg")
+const ICONE_MAXIMO : Texture2D = preload("res://assets/Icons/check.svg")
+
 ## Atualiza a visibilidade ao inicia e Faz pedido da Navegação
 ## Também cria os Upgrades, monta as linhas e liga os Signals de energia
 func _ready() -> void:
@@ -58,9 +62,11 @@ func atualizar(_quantity : int = -1) -> void:
 		var info : Node = rows[i].get_node("Upgrade01/MarginContainer/HBoxContainer/Info01/VBoxContainer")
 		info.get_node("Título01").text = _titulo_em_tela(upgrade)
 		info.get_node("Descrição01").text = upgrade.description()
+		rows[i].get_node("Upgrade01/MarginContainer/HBoxContainer/Icone").texture = upgrade.icon
 		
 		var botao : Button = _botao(rows[i])
 		botao.text = "Máximo" if upgrade.is_maxed() else "Adquirir"
+		botao.icon = ICONE_MAXIMO if upgrade.is_maxed() else ICONE_ADQUIRIR
 		botao.disabled = not upgrade.can_afford()
 		botao.tooltip_text = upgrade.flavor
 

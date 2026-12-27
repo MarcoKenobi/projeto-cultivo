@@ -7,6 +7,7 @@ extends Upgrade
 func _init() -> void:
 	data_key = "up_gerador_02"
 	title = "Circulação dos Meridianos"
+	icon = preload("res://assets/Icons/wind.svg")
 	effect = "Meditação 10% mais rápida / Nível"
 	flavor = "Quando os meridianos se abrem, o Qi deixa de gotejar e passa a correr como um rio."
 	base_cost = 30

@@ -9,6 +9,7 @@ func _init() -> void:
 	data_key = "up_clicker_01"
 	## Título ou "Nome" do Upgrade (em tela aparece "Fortalecer Concentração")
 	title = "Upgrade do Clicker"
+	icon = preload("res://assets/Icons/brain.svg")
 	effect = "+1 Energia Interna por treino / Nível"
 	flavor = "O segredo está na respiração. Pulmões fortes sustentam o punho por mais tempo."
 	## Custo inicial

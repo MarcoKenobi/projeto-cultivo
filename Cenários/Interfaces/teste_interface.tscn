@@ -6,8 +6,11 @@
 [ext_resource type="PackedScene" uid="uid://c757euolttoaf" path="res://Cenários/Testes/Generator/teste_gerador.tscn" id="3_14rav"]
 [ext_resource type="PackedScene" uid="uid://cx24o1swlxpwu" path="res://Cenários/Testes/Upgrades/teste_upgrades.tscn" id="5_nd5c1"]
 [ext_resource type="Script" uid="uid://ds5nicm0ogsfo" path="res://Cenários/Testes/Upgrades/teste_upgrades.gd" id="6_2tbo1"]
-
-[ext_resource type="Theme" path="res://Cenários/Interfaces/tema_cultivo.tres" id="7_tema"]
+[ext_resource type="Theme" uid="uid://x3c8pnrs8fhv" path="res://Cenários/Interfaces/tema_cultivo.tres" id="7_tema"]
+[ext_resource type="Texture2D" path="res://assets/Icons/moon.svg" id="8_moon"]
+[ext_resource type="Texture2D" path="res://assets/Icons/swords.svg" id="9_swords"]
+[ext_resource type="Texture2D" path="res://assets/Icons/sparkles.svg" id="10_spark"]
+[ext_resource type="Texture2D" path="res://assets/Icons/zap.svg" id="11_zap"]
 
 [node name="TesteInterface" type="Control" unique_id=466593709]
 layout_mode = 3
@@ -19,7 +22,7 @@ grow_vertical = 2
 theme = ExtResource("7_tema")
 script = ExtResource("1_bjuib")
 
-[node name="Fundo" type="ColorRect" parent="."]
+[node name="Fundo" type="ColorRect" parent="." unique_id=290587426]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,7 +44,7 @@ grow_vertical = 2
 custom_minimum_size = Vector2(270, 0)
 layout_mode = 2
 
-[node name="Fundo" type="Panel" parent="HBoxContainer/Menu"]
+[node name="Fundo" type="Panel" parent="HBoxContainer/Menu" unique_id=1700119459]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -80,29 +83,35 @@ theme_override_constants/margin_bottom = 15
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="LinkMeditação" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1779433144]
+[node name="LinkMeditação" type="Button" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1779433144]
 layout_mode = 2
+tooltip_text = "Sente-se, respire e deixe a Energia Interna da natureza se acumular.
+\"Existe algo que une o céu e a terra, respire fundo e perceba...\""
 theme_override_font_sizes/font_size = 17
-tooltip_text = "Sente-se, respire e deixe a Energia Interna se acumular.
-\"A água parada é a que reflete o céu.\""
 text = "Meditação e Descanso"
-underline = 1
+icon = ExtResource("8_moon")
+flat = true
+alignment = 0
 
-[node name="LinkFísico" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1676648510]
+[node name="LinkFísico" type="Button" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=1676648510]
 layout_mode = 2
+tooltip_text = "Fortaleça o corpo para cultivar Energia Interna.
+\"O primeiro templo de um cultivador é o próprio corpo.\""
 theme_override_font_sizes/font_size = 17
-tooltip_text = "Fortaleça o corpo para cultivar energia.
-\"O primeiro templo de um cultivador é a própria carne.\""
 text = "Treinar Artes Marciais"
-underline = 1
+icon = ExtResource("9_swords")
+flat = true
+alignment = 0
 
-[node name="LinkUpgrades" type="LinkButton" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=223862846]
+[node name="LinkUpgrades" type="Button" parent="HBoxContainer/Menu/VBoxContainer/Navegação/MarginContainer/VBoxContainer" unique_id=223862846]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
 tooltip_text = "Gaste Energia Interna para evoluir.
-\"Técnica sem energia é dança; energia sem técnica é tempestade.\""
+\"Uma Técnica sem energia é pouco mais que uma dança; Energia sem uma Técnica é como um relâmpago sem um raio.\""
+theme_override_font_sizes/font_size = 17
 text = "Habilidades"
-underline = 1
+icon = ExtResource("10_spark")
+flat = true
+alignment = 0
 
 [node name="HSeparator" type="HSeparator" parent="HBoxContainer/Menu/VBoxContainer" unique_id=488744028]
 layout_mode = 2
@@ -126,8 +135,21 @@ theme_override_constants/margin_bottom = 15
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer" unique_id=556660167]
 layout_mode = 2
 
-[node name="LabelInterna" type="Label" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer" unique_id=1346142838]
+[node name="Energia" type="HBoxContainer" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer"]
 layout_mode = 2
+
+[node name="Icone" type="TextureRect" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer/Energia"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("11_zap")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LabelInterna" type="Label" parent="HBoxContainer/Menu/VBoxContainer/Recursos/MarginContainer/VBoxContainer/Energia" unique_id=1346142838]
+layout_mode = 2
+tooltip_text = "Representa a energia que flui da natureza, internalizada e armazenada em reservatórios presentes no corpo de seres vivos poderosos."
+mouse_filter = 0
 theme_override_font_sizes/font_size = 17
 text = "Energia Interna:"
 script = ExtResource("2_14rav")

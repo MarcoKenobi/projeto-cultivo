@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://232cbrxo552u" path="res://Cenários/Testes/Generator/teste_gerador.gd" id="1_4q2ja"]
 [ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/label_interna.gd" id="2_yf55o"]
+[ext_resource type="Texture2D" path="res://assets/Icons/flower-2.svg" id="3_flor"]
 
 [node name="TesteGerador" type="Control" unique_id=1992589004 node_paths=PackedStringArray("button", "timer", "progresso")]
 layout_mode = 3
@@ -48,6 +49,7 @@ tooltip_text = "Clique para começar ou parar de meditar.
 theme_override_font_sizes/font_size = 22
 toggle_mode = true
 text = "MEDITAR"
+icon = ExtResource("3_flor")
 
 [node name="Progresso" type="ProgressBar" parent="."]
 layout_mode = 1

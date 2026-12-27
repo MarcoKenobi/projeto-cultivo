@@ -14,6 +14,8 @@ extends RefCounted
 var data_key : String
 ## Título ou "Nome" do Upgrade
 var title : String
+## Ícone mostrado ao lado do Upgrade (arquivos em res://assets/Icons/)
+var icon : Texture2D
 ## Efeito mostrado em tela
 var effect : String
 ## Texto de lore, mostrado ao passar o mouse no botão de compra

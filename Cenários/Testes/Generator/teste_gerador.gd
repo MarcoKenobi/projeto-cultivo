@@ -11,6 +11,10 @@ extends Control
 ## Barra que mostra o andamento do ciclo atual
 @export var progresso : ProgressBar
 
+## Ícones do botão: parado mostra a flor, meditando mostra a pausa
+const ICONE_MEDITAR : Texture2D = preload("res://assets/Icons/flower-2.svg")
+const ICONE_PARAR : Texture2D = preload("res://assets/Icons/pause.svg")
+
 
 ##Referência para Interface do Usuário
 @export var user_interface : TesteInterface
@@ -57,9 +61,11 @@ func _on_button_toggled(toggled_on : bool) -> void:
 	if toggled_on:
 		timer.start(upgrade_speed.interval())
 		button.text = "PARAR"
+		button.icon = ICONE_PARAR
 	else:
 		timer.stop()
 		button.text = "MEDITAR"
+		button.icon = ICONE_MEDITAR
 	
 	atualizar_info()
 

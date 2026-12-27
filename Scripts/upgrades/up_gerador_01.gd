@@ -7,6 +7,7 @@ extends Upgrade
 func _init() -> void:
 	data_key = "up_gerador_01"
 	title = "Respiração da Tartaruga"
+	icon = preload("res://assets/Icons/turtle.svg")
 	effect = "+1 Energia Interna por meditação / Nível"
 	flavor = "Os anciãos dizem que a tartaruga vive mil anos porque nunca tem pressa de respirar."
 	base_cost = 15
