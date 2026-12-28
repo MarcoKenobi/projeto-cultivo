@@ -1,6 +1,6 @@
-class_name TesteGerador
+class_name TelaGerador
 extends Control
-## Teste de um gerador para Energia Interna 
+## Tela de Meditação (gerador de Energia Interna)
 ## Meditação é a ação "calma" do jogo: liga e desliga, e gera sozinha
 
 
@@ -17,9 +17,9 @@ const ICONE_PARAR : Texture2D = preload("res://assets/Icons/pause.svg")
 
 
 ##Referência para Interface do Usuário
-@export var user_interface : TesteInterface
+@export var user_interface : Interface
 ## Referência para Visão/Views na navegação
-@export var view: TesteInterface.Views
+@export var view: Interface.Views
 
 ## Upgrade que define a força da meditação
 var upgrade_power : UpgradeGerador01
@@ -82,7 +82,7 @@ func _on_timer_timeout() -> void:
 
 ## Aguarda pedido para ativar visão dessa Cena na Navegação
 ## A meditação continua rodando mesmo com a tela escondida
-func _on_Pedido_Navegador(requested_view : TesteInterface.Views) -> void:
+func _on_Pedido_Navegador(requested_view : Interface.Views) -> void:
 	if requested_view == view:
 		atualizar_info()
 		visible = true

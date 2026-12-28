@@ -1,31 +1,30 @@
 [gd_scene format=3 uid="uid://curg2mos4lg3f"]
 
-[ext_resource type="PackedScene" uid="uid://b2vuf2ffb4xph" path="res://Cenários/Testes/Clicker/teste_clicker.tscn" id="1_18yvo"]
-[ext_resource type="Script" uid="uid://dqq3iekur8wc8" path="res://Cenários/Interfaces/teste_interface.gd" id="1_bjuib"]
-[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/label_interna.gd" id="2_14rav"]
-[ext_resource type="PackedScene" uid="uid://c757euolttoaf" path="res://Cenários/Testes/Generator/teste_gerador.tscn" id="3_14rav"]
-[ext_resource type="PackedScene" uid="uid://cx24o1swlxpwu" path="res://Cenários/Testes/Upgrades/teste_upgrades.tscn" id="5_nd5c1"]
-[ext_resource type="Script" uid="uid://ds5nicm0ogsfo" path="res://Cenários/Testes/Upgrades/teste_upgrades.gd" id="6_2tbo1"]
+[ext_resource type="PackedScene" uid="uid://b2vuf2ffb4xph" path="res://Cenários/Telas/Clicker/clicker.tscn" id="1_18yvo"]
+[ext_resource type="Script" uid="uid://dqq3iekur8wc8" path="res://Cenários/Interfaces/interface.gd" id="1_bjuib"]
+[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/Componentes/label_interna.gd" id="2_14rav"]
+[ext_resource type="PackedScene" uid="uid://c757euolttoaf" path="res://Cenários/Telas/Gerador/gerador.tscn" id="3_14rav"]
+[ext_resource type="PackedScene" uid="uid://cx24o1swlxpwu" path="res://Cenários/Telas/Upgrades/upgrades.tscn" id="5_nd5c1"]
 [ext_resource type="Theme" uid="uid://x3c8pnrs8fhv" path="res://Cenários/Interfaces/tema_cultivo.tres" id="7_tema"]
 [ext_resource type="Texture2D" uid="uid://cvlp2ufbaj1jw" path="res://assets/Icons/person-standing.svg" id="body"]
-[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/botao_com_dica.gd" id="botao"]
-[ext_resource type="Script" uid="uid://8a6h8ta4yhup" path="res://Cenários/Interfaces/campo_nome.gd" id="campo"]
+[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/Componentes/botao_com_dica.gd" id="botao"]
+[ext_resource type="Script" uid="uid://8a6h8ta4yhup" path="res://Cenários/Interfaces/Componentes/campo_nome.gd" id="campo"]
 [ext_resource type="Texture2D" uid="uid://bfynm50isfnoc" path="res://assets/Icons/compass.svg" id="compass"]
-[ext_resource type="PackedScene" path="res://Cenários/Interfaces/menu_configuracoes.tscn" id="config"]
-[ext_resource type="PackedScene" path="res://Cenários/Interfaces/view_em_construcao.tscn" id="construcao"]
+[ext_resource type="PackedScene" path="res://Cenários/Telas/Configuracoes/menu_configuracoes.tscn" id="config"]
+[ext_resource type="PackedScene" path="res://Cenários/Telas/EmConstrucao/em_construcao.tscn" id="construcao"]
 [ext_resource type="Texture2D" uid="uid://dhki8jald5fnv" path="res://assets/Icons/flame.svg" id="flame"]
 [ext_resource type="Texture2D" uid="uid://wsrgm3h32snd" path="res://assets/Icons/heart-pulse.svg" id="heart"]
 [ext_resource type="Texture2D" uid="uid://biq38dxvw46iv" path="res://assets/Icons/messages-square.svg" id="messages"]
 [ext_resource type="Texture2D" uid="uid://dn8vn4uh0xn2r" path="res://assets/Icons/moon.svg" id="moon"]
 [ext_resource type="Texture2D" uid="uid://bn5sm3xg8pm42" path="res://assets/Icons/pencil.svg" id="pencil"]
-[ext_resource type="Script" uid="uid://c83h6q2xm1iqm" path="res://Cenários/Interfaces/label_recurso.gd" id="recurso"]
+[ext_resource type="Script" uid="uid://c83h6q2xm1iqm" path="res://Cenários/Interfaces/Componentes/label_recurso.gd" id="recurso"]
 [ext_resource type="Texture2D" uid="uid://or5gkd5jkxi6" path="res://assets/Icons/settings.svg" id="settings"]
 [ext_resource type="Texture2D" uid="uid://b1c380uysyiq0" path="res://assets/Icons/sparkles.svg" id="sparkles"]
 [ext_resource type="Texture2D" uid="uid://b2tqw6q5jskoy" path="res://assets/Icons/swords.svg" id="swords"]
 [ext_resource type="Texture2D" uid="uid://ctwnlf47gynjc" path="res://assets/Icons/target.svg" id="target"]
 [ext_resource type="Texture2D" uid="uid://b1bi83b1lmetb" path="res://assets/Icons/zap.svg" id="zap"]
 
-[node name="TesteInterface" type="Control" unique_id=466593709]
+[node name="Interface" type="Control" unique_id=466593709]
 texture_filter = 4
 layout_mode = 3
 anchors_preset = 15
@@ -336,24 +335,23 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="TesteClicker" parent="HBoxContainer/Visão" unique_id=72442575 node_paths=PackedStringArray("user_interface") instance=ExtResource("1_18yvo")]
+[node name="TelaClicker" parent="HBoxContainer/Visão" unique_id=72442575 node_paths=PackedStringArray("user_interface") instance=ExtResource("1_18yvo")]
 layout_mode = 1
 user_interface = NodePath("../../..")
 view = 1
 
-[node name="TesteGerador" parent="HBoxContainer/Visão" unique_id=1992589004 node_paths=PackedStringArray("user_interface") instance=ExtResource("3_14rav")]
+[node name="TelaGerador" parent="HBoxContainer/Visão" unique_id=1992589004 node_paths=PackedStringArray("user_interface") instance=ExtResource("3_14rav")]
 visible = false
 layout_mode = 1
 user_interface = NodePath("../../..")
 
-[node name="TesteUpgrades" parent="HBoxContainer/Visão" unique_id=598599623 node_paths=PackedStringArray("user_interface") instance=ExtResource("5_nd5c1")]
+[node name="TelaUpgrades" parent="HBoxContainer/Visão" unique_id=598599623 node_paths=PackedStringArray("user_interface") instance=ExtResource("5_nd5c1")]
 visible = false
 layout_mode = 1
-script = ExtResource("6_2tbo1")
 user_interface = NodePath("../../..")
 view = 2
 
-[node name="ViewEstudo" parent="HBoxContainer/Visão" unique_id=1639509022 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
+[node name="TelaEstudo" parent="HBoxContainer/Visão" unique_id=1639509022 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
 visible = false
 layout_mode = 1
 user_interface = NodePath("../../..")
@@ -362,7 +360,7 @@ titulo = "Estudo e Exploração"
 descricao = "Em breve: manuscritos, técnicas e lugares para descobrir."
 icone = ExtResource("compass")
 
-[node name="ViewConversa" parent="HBoxContainer/Visão" unique_id=1183758505 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
+[node name="TelaConversa" parent="HBoxContainer/Visão" unique_id=1183758505 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
 visible = false
 layout_mode = 1
 user_interface = NodePath("../../..")
@@ -371,7 +369,7 @@ titulo = "Conversar e Interagir"
 descricao = "Em breve: pessoas, diálogos e relações."
 icone = ExtResource("messages")
 
-[node name="ViewCorpo" parent="HBoxContainer/Visão" unique_id=223541629 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
+[node name="TelaCorpo" parent="HBoxContainer/Visão" unique_id=223541629 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
 visible = false
 layout_mode = 1
 user_interface = NodePath("../../..")

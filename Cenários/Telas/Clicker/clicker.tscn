@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://b2vuf2ffb4xph"]
 
-[ext_resource type="Script" uid="uid://bp56ap7esmigp" path="res://Cenários/Testes/Clicker/teste_clicker.gd" id="1_cpq3n"]
-[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/label_interna.gd" id="2_upg0w"]
+[ext_resource type="Script" uid="uid://bp56ap7esmigp" path="res://Cenários/Telas/Clicker/clicker.gd" id="1_cpq3n"]
+[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/Componentes/label_interna.gd" id="2_upg0w"]
 [ext_resource type="Texture2D" uid="uid://cgna5kner0fe8" path="res://assets/Icons/dumbbell.svg" id="3_dumb"]
-[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/botao_com_dica.gd" id="4_dica"]
+[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/Componentes/botao_com_dica.gd" id="4_dica"]
 
-[node name="TesteClicker" type="Control" unique_id=72442575 node_paths=PackedStringArray("button")]
+[node name="TelaClicker" type="Control" unique_id=72442575 node_paths=PackedStringArray("button")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

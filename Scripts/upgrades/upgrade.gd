@@ -4,11 +4,8 @@ extends RefCounted
 ## Reúne o que todo Upgrade tem em comum: nível, custo, compra e descrição.
 ## Cada Upgrade "estende" essa classe e só preenche os próprios valores.
 ##
-## Para criar um novo Upgrade:
-## 1. Crie um script com "extends Upgrade" e preencha os valores em _init()
-## 2. Adicione em data.gd um campo com o mesmo nome de "data_key"
-## 3. Inclua o Upgrade na lista "upgrades" em teste_upgrades.gd
-## 4. Use o efeito dele onde for preciso (ex: power() no Clicker)
+## Para criar um novo Upgrade, siga o passo a passo no topo de
+## res://Cenários/Telas/Upgrades/upgrades.gd
 
 ## Nome do campo em Data que guarda o nível (precisa ser igual ao de data.gd)
 var data_key : String

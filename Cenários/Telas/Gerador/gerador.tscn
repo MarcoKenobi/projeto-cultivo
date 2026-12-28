@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://c757euolttoaf"]
 
-[ext_resource type="Script" uid="uid://232cbrxo552u" path="res://Cenários/Testes/Generator/teste_gerador.gd" id="1_4q2ja"]
-[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/label_interna.gd" id="2_yf55o"]
+[ext_resource type="Script" uid="uid://232cbrxo552u" path="res://Cenários/Telas/Gerador/gerador.gd" id="1_4q2ja"]
+[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/Componentes/label_interna.gd" id="2_yf55o"]
 [ext_resource type="Texture2D" uid="uid://dp20p188vllsm" path="res://assets/Icons/flower-2.svg" id="3_flor"]
-[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/botao_com_dica.gd" id="4_dica"]
+[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/Componentes/botao_com_dica.gd" id="4_dica"]
 
-[node name="TesteGerador" type="Control" unique_id=1992589004 node_paths=PackedStringArray("button", "timer", "progresso")]
+[node name="TelaGerador" type="Control" unique_id=1992589004 node_paths=PackedStringArray("button", "timer", "progresso")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

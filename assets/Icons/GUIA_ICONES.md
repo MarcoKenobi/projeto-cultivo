@@ -4,7 +4,7 @@
 
 ## Como trocar um ícone
 1. Baixe o SVG em lucide.dev/icons e salve nesta pasta.
-2. Abra no Bloco de Notas, troque `currentColor` por `#ffffff` e salve.
+2. Abra no Bloco de Notas, troque `currentColor` por `#ffffff` e ajuste `width` e `height` para 64.
 3. Troque no lugar indicado na tabela abaixo.
 
 - **Inspetor:** selecione o nó e arraste o arquivo para `Icon` (botões), `Texture` (TextureRect) ou `Icone` (telas provisórias).
@@ -14,26 +14,26 @@
 
 | Ícone | Onde aparece | Onde trocar |
 |---|---|---|
-| pencil | Botão do lápis (editar o nome) | teste_interface.tscn > Nome/Linha/BotaoEditar |
-| moon | Menu: Meditação e Descanso | teste_interface.tscn > Acoes/LinkMeditação |
-| swords | Menu: Treinar Artes Marciais | teste_interface.tscn > Acoes/LinkFísico |
-| compass | Menu e tela: Estudo e Exploração | teste_interface.tscn > Acoes/LinkEstudo e ViewEstudo |
-| messages-square | Menu e tela: Conversar e Interagir | teste_interface.tscn > Acoes/LinkConversar e ViewConversa |
-| sparkles | Menu: Habilidades | teste_interface.tscn > Habilidades/LinkUpgrades |
-| person-standing | Menu e tela: Corpo e Saúde | teste_interface.tscn > Habilidades/LinkCorpo e ViewCorpo |
-| zap | Recurso: Energia Interna | teste_interface.tscn > Recursos/Lista/Energia/Icone |
-| flame | Recurso: Energia Inata | teste_interface.tscn > Recursos/Lista/Inata/Icone |
-| heart-pulse | Recurso: Condicionamento Físico | teste_interface.tscn > Recursos/Lista/Condicionamento/Icone |
-| target | Recurso: Concentração | teste_interface.tscn > Recursos/Lista/Concentracao/Icone |
-| settings | Menu: Configurações | teste_interface.tscn > BotaoConfiguracoes |
-| dumbbell | Botão TREINAR | teste_clicker.tscn > Button |
-| flower-2 | Botão MEDITAR (parado) | teste_gerador.tscn > Button E teste_gerador.gd (ICONE_MEDITAR) |
-| pause | Botão MEDITAR (ativo) | teste_gerador.gd (ICONE_PARAR) |
-| brain | Upgrade Fortalecer Concentração | up_clicker_01.gd (icon) |
-| turtle | Upgrade Respiração da Tartaruga | up_gerador_01.gd (icon) |
-| wind | Upgrade Circulação dos Meridianos | up_gerador_02.gd (icon) |
-| arrow-up | Botão Adquirir | teste_upgrades.gd (ICONE_ADQUIRIR) |
-| check | Botão Máximo | teste_upgrades.gd (ICONE_MAXIMO) |
+| pencil | Botão do lápis (editar o nome) | interface.tscn > Nome/Linha/BotaoEditar |
+| moon | Menu: Meditação e Descanso | interface.tscn > Acoes/LinkMeditação |
+| swords | Menu: Treinar Artes Marciais | interface.tscn > Acoes/LinkFísico |
+| compass | Menu e tela: Estudo e Exploração | interface.tscn > Acoes/LinkEstudo e TelaEstudo |
+| messages-square | Menu e tela: Conversar e Interagir | interface.tscn > Acoes/LinkConversar e TelaConversa |
+| sparkles | Menu: Habilidades | interface.tscn > Habilidades/LinkUpgrades |
+| person-standing | Menu e tela: Corpo e Saúde | interface.tscn > Habilidades/LinkCorpo e TelaCorpo |
+| zap | Recurso: Energia Interna | interface.tscn > Recursos/Lista/Energia/Icone |
+| flame | Recurso: Energia Inata | interface.tscn > Recursos/Lista/Inata/Icone |
+| heart-pulse | Recurso: Condicionamento Físico | interface.tscn > Recursos/Lista/Condicionamento/Icone |
+| target | Recurso: Concentração | interface.tscn > Recursos/Lista/Concentracao/Icone |
+| settings | Menu: Configurações | interface.tscn > BotaoConfiguracoes |
+| dumbbell | Botão TREINAR | clicker.tscn > Button |
+| flower-2 | Botão MEDITAR (parado) | gerador.tscn > Button E gerador.gd (ICONE_MEDITAR) |
+| pause | Botão MEDITAR (ativo) | gerador.gd (ICONE_PARAR) |
+| brain | Habilidade Fortalecer Concentração | up_clicker_01.gd (icon) |
+| turtle | Habilidade Respiração da Tartaruga | up_gerador_01.gd (icon) |
+| wind | Habilidade Circulação dos Meridianos | up_gerador_02.gd (icon) |
+| arrow-up | Botão Adquirir | linha_upgrade.gd (ICONE_ADQUIRIR) |
+| check | Botão Máximo | linha_upgrade.gd (ICONE_MAXIMO) |
 | x | Fechar Configurações | menu_configuracoes.tscn > BotaoFechar |
 | music | Aba Áudio: Música | menu_configuracoes.tscn > Musica/Icone |
 | volume-2 | Aba Áudio: Efeitos sonoros | menu_configuracoes.tscn > Efeitos/Icone |

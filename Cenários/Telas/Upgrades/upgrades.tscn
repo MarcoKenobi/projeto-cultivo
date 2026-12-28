@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://cx24o1swlxpwu"]
+
+[ext_resource type="Script" path="res://Cenários/Telas/Upgrades/upgrades.gd" id="1_tela"]
+[ext_resource type="PackedScene" path="res://Cenários/Interfaces/Componentes/linha_upgrade.tscn" id="2_linha"]
+[ext_resource type="Script" path="res://Scripts/upgrades/up_clicker_01.gd" id="3_up"]
+[ext_resource type="Script" path="res://Scripts/upgrades/up_gerador_01.gd" id="4_up"]
+[ext_resource type="Script" path="res://Scripts/upgrades/up_gerador_02.gd" id="5_up"]
+
+[node name="TelaUpgrades" type="Control" unique_id=598599623]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tela")
+
+[node name="Margem" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Margem"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Titulo" type="Label" parent="Margem/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "HABILIDADES"
+horizontal_alignment = 1
+
+[node name="Separador" type="HSeparator" parent="Margem/Layout"]
+layout_mode = 2
+
+[node name="Rolagem" type="ScrollContainer" parent="Margem/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Lista" type="VBoxContainer" parent="Margem/Layout/Rolagem"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="FortalecerConcentracao" parent="Margem/Layout/Rolagem/Lista" instance=ExtResource("2_linha")]
+layout_mode = 2
+upgrade_script = ExtResource("3_up")
+
+[node name="RespiracaoDaTartaruga" parent="Margem/Layout/Rolagem/Lista" instance=ExtResource("2_linha")]
+layout_mode = 2
+upgrade_script = ExtResource("4_up")
+
+[node name="CirculacaoDosMeridianos" parent="Margem/Layout/Rolagem/Lista" instance=ExtResource("2_linha")]
+layout_mode = 2
+upgrade_script = ExtResource("5_up")

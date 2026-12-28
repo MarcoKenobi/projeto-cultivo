@@ -1,6 +1,6 @@
-class_name TesteClicker
+class_name TelaClicker
 extends Control
-## O primeiro teste de clicker
+## Tela de Treino (clicker)
 ## Treino é a ação "ativa" do jogo: cada clique gera Energia Interna
 ## e mostra um número flutuante como resposta visual
 
@@ -9,9 +9,9 @@ extends Control
 @export var button : Button
 
 ##Referência para Interface do Usuário
-@export var user_interface : TesteInterface
+@export var user_interface : Interface
 ## Referência para Visão/Views na navegação
-@export var view: TesteInterface.Views
+@export var view: Interface.Views
 
 ## Upgrade que define a força do treino
 var upgrade : UpgradeClicker01
@@ -67,7 +67,7 @@ func mostrar_numero_flutuante(quantity : int) -> void:
 
 ## Funcão que Ativa a visão dessa Cena na Navegação
 ## Atualiza o texto antes de mostrar, pois o Upgrade pode ter sido comprado
-func _on_Pedido_Navegador(requested_view : TesteInterface.Views) -> void:
+func _on_Pedido_Navegador(requested_view : Interface.Views) -> void:
 	if requested_view == view:
 		atualizar_info()
 		visible = true

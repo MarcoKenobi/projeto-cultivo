@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ccpqrdsarcv54"]
 
-[ext_resource type="Script" uid="uid://b2a52triguvnn" path="res://Cenários/Interfaces/menu_configuracoes.gd" id="1_menu"]
-[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/botao_com_dica.gd" id="2_botao"]
+[ext_resource type="Script" uid="uid://b2a52triguvnn" path="res://Cenários/Telas/Configuracoes/menu_configuracoes.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/Componentes/botao_com_dica.gd" id="2_botao"]
 [ext_resource type="Texture2D" uid="uid://3euv1qncqdh0" path="res://assets/Icons/x.svg" id="3_x"]
 [ext_resource type="Texture2D" uid="uid://dg0as6u26kgoy" path="res://assets/Icons/music.svg" id="4_music"]
 [ext_resource type="Texture2D" uid="uid://cetxvi4wc3bir" path="res://assets/Icons/volume-2.svg" id="5_vol"]

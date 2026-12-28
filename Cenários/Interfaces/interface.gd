@@ -1,27 +1,27 @@
-class_name TesteInterface
+class_name Interface
 extends Control
 ## Controle principal das Interfaces
 ##
 ## Como o visual funciona (minimalista: preto, cinza e branco):
 ## - "tema_cultivo.tres" (nesta pasta) define cores e bordas de botões, painéis,
 ##   linhas, barra de progresso, abas, campo de texto e caixas de dica
-## - O tema está no nó TesteInterface (propriedade "Theme"), e todos os filhos herdam
+## - O tema está no nó Interface (propriedade "Theme"), e todos os filhos herdam
 ## - "Fundo" (ColorRect) é a cor de fundo; "Menu/Fundo" (Panel) é a caixa do menu
 ## - Tamanhos de fonte específicos ficam em "Theme Overrides" de cada nó
-## - Dicas: escritas no "Tooltip Text" de cada nó, no padrão explicado em dica.gd
+## - Dicas: escritas no "Tooltip Text" de cada nó, no padrão explicado em Componentes/dica.gd
 ## - Os itens do menu (nomes "Link...") são Buttons com "Flat" ligado, pois
 ##   LinkButton não aceita ícone
 ## - Ícones ficam em res://assets/Icons/ (veja GUIA_ICONES.md nessa pasta)
 ##
 ## Menu lateral (Menu/Margem/Lista), de cima para baixo:
-## - "Nome": nome do personagem (campo_nome.gd)
+## - "Nome": nome do personagem (Componentes/campo_nome.gd)
 ## - "Acoes": Meditação, Treino, Estudo e Conversa
 ## - "Habilidades": Habilidades e Corpo e Saúde, separados das ações
 ## - "Recursos": uma linha (ícone + texto) para cada recurso
 ## - "BotaoConfiguracoes": abre o nó MenuConfiguracoes
 ##
-## Para criar uma tela nova: adicione o nome em "Views" (sempre no FINAL, pois as
-## cenas guardam o número), coloque a tela em "Visão" e ligue um botão do menu
+## Para criar uma tela nova, veja res://Cenários/GUIA_DO_PROJETO.md
+## (nomes novos em "Views" sempre no FINAL, pois as cenas guardam o número)
 
 ## Lista de Views
 enum Views {
