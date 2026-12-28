@@ -55,9 +55,12 @@ static func analise_treino(nivel : int) -> String:
 		var antes : int = (UpgradeClicker01.GANHO_BASE + nivel) * HandlerReinos.ref.multiplicador()
 		linhas.append(penalidade("Braços feridos: -%s%% (-%s)" % [numero(perda_bracos()), antes - treino(nivel)]))
 	
+	for parte in HandlerCorpo.ref.bracos_inutilizados():
+		linhas.append(penalidade("%s inutilizado" % HandlerCorpo.NOMES_PARTES[parte]))
+	
 	linhas.append("Total: +%s por clique" % treino(nivel))
 	linhas.append("Custo: %s de Fôlego por clique" % HandlerFolego.CUSTO_TREINO)
-	linhas.append(penalidade("Risco: %s%% de ferir um braço" % roundi(HandlerCorpo.CHANCE_FERIMENTO_TREINO * 100.0)))
+	linhas.append(penalidade("Risco: %s%% de ferir os braços" % roundi(HandlerCorpo.CHANCE_FERIMENTO_TREINO * 100.0)))
 	
 	return "[center]%s[/center]" % "\n".join(linhas)
 

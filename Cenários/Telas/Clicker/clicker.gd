@@ -5,8 +5,10 @@ extends Control
 ## e pode ferir um dos braços. Números flutuantes mostram o que aconteceu
 
 
-## Botão de treino
-@export var button : Button
+## Cartão da ação TREINAR (primeiro lugar da grade)
+@onready var cartao : CartaoAcao = $Grade/Acao1
+## Botão de treino (fica dentro do cartão)
+@onready var button : Button = cartao.botao
 
 ##Referência para Interface do Usuário
 @export var user_interface : Interface
@@ -27,6 +29,7 @@ func _ready() -> void:
 	
 	upgrade = UpgradeClicker01.new()
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
+	button.pressed.connect(_on_button_pressed)
 	## A tela muda ao romper de reino, ferir/tratar o corpo ou gastar/recuperar Fôlego
 	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
@@ -42,31 +45,35 @@ func ganho() -> int:
 func cultivar_interna() -> void:
 	HandlerInterna.ref.cultivar_interna(ganho())
 
-## Mostra o ganho (Label "Info"), a análise detalhada e trava o botão sem Fôlego
+## Mostra o ganho, a análise detalhada e trava o botão sem Fôlego
 func atualizar_info() -> void:
 	button.disabled = not HandlerFolego.ref.pode_treinar()
 	
 	if button.disabled:
-		$Info.text = "Sem Fôlego. Medite para recuperar."
+		cartao.info.text = "Sem Fôlego. Medite para recuperar."
 	else:
-		$Info.text = "+%s Energia Interna por clique" % ganho()
+		cartao.info.text = "+%s Energia Interna por clique" % ganho()
 	
-	$Analise.text = Ganhos.analise_treino(upgrade.level)
+	cartao.detalhes.text = Ganhos.analise_treino(upgrade.level)
 
 ## Ativa quando o Botão é pressionado: um treino completo
-## 1. gasta Fôlego (e interrompe a meditação)  2. gera energia  3. arrisca um ferimento
+## 1. gasta Fôlego e interrompe outras ações  2. gera energia  3. arrisca ferimentos
 func _on_button_pressed() -> void:
 	if HandlerFolego.ref.gastar_treino() != OK:
 		return
 	
+	HandlerAtividade.ref.iniciar("treino")
 	var recebido : int = ganho()
 	cultivar_interna()
 	mostrar_numero_flutuante("+%s" % recebido, Color(0.9, 0.9, 0.9))
 	
-	var ferimento : Dictionary = HandlerCorpo.ref.arriscar_treino()
-	if not ferimento.is_empty():
-		var nome : String = HandlerCorpo.NOMES_PARTES[ferimento["parte"]]
-		mostrar_numero_flutuante("-%s %s" % [ferimento["dano"], nome], Color(Ganhos.COR_PENALIDADE), 34.0)
+	## Cada braço ferido ganha o seu aviso, um abaixo do outro
+	var ferimentos : Dictionary = HandlerCorpo.ref.arriscar_treino()
+	var altura : float = 34.0
+	for parte in ferimentos:
+		var aviso : String = "-%s %s" % [ferimentos[parte], HandlerCorpo.NOMES_PARTES[parte]]
+		mostrar_numero_flutuante(aviso, Color(Ganhos.COR_PENALIDADE), altura)
+		altura += 28.0
 
 ## Cria um texto no lugar do mouse, que sobe, some e se apaga sozinho
 ## Cada clique cria uma Label nova, por isso vários podem aparecer juntos

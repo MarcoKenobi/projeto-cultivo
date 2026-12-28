@@ -17,7 +17,7 @@
 | pencil | Botão do lápis (editar o nome) | interface.tscn > Nome/Linha/BotaoEditar |
 | moon | Menu: Meditação e Descanso | interface.tscn > Acoes/LinkMeditação |
 | swords | Menu: Treinar Artes Marciais | interface.tscn > Acoes/LinkFísico |
-| compass | Menu e tela: Estudo e Exploração | interface.tscn > Acoes/LinkEstudo e TelaEstudo |
+| compass | Menu e ação Explorar os campos | interface.tscn > Acoes/LinkEstudo, exploracao.tscn > Grade/Acao1 e exploracao.gd |
 | messages-square | Menu e tela: Conversar e Interagir | interface.tscn > Acoes/LinkConversar e TelaConversa |
 | sparkles | Menu: Habilidades | interface.tscn > Habilidades/LinkUpgrades |
 | person-standing | Menu e tela: Corpo e Saúde | interface.tscn > Habilidades/LinkCorpo e TelaCorpo |
@@ -26,12 +26,14 @@
 | heart-pulse | Recurso: Condicionamento Físico | interface.tscn > Recursos/Lista/Condicionamento/Icone |
 | target | Recurso: Concentração | interface.tscn > Recursos/Lista/Concentracao/Icone |
 | settings | Menu: Configurações | interface.tscn > BotaoConfiguracoes |
-| dumbbell | Botão TREINAR | clicker.tscn > Button |
-| flower-2 | Botão MEDITAR (parado) | gerador.tscn > Button E gerador.gd (ICONE_MEDITAR) |
-| pause | Botão MEDITAR (ativo) | gerador.gd (ICONE_PARAR) |
+| dumbbell | Botão TREINAR | clicker.tscn > Grade/Acao1 (Icone Botao) |
+| flower-2 | Botão MEDITAR (parado) | gerador.tscn > Grade/Acao1 E gerador.gd (ICONE_MEDITAR) |
+| pause | Ação em andamento | gerador.gd e exploracao.gd (ICONE_PARAR) |
+| backpack | Menu: Inventário | interface.tscn > Habilidades/LinkInventario |
+| sprout | Item Ervas e botão Coletar ervas | handler_inventario.gd e exploracao.gd |
 | brain | Habilidade Fortalecer Concentração | up_clicker_01.gd (icon) |
 | turtle | Habilidade Respiração da Tartaruga | up_gerador_01.gd (icon) |
-| wind | Habilidade Circulação dos Meridianos | up_gerador_02.gd (icon) |
+| wind | Recurso: Fôlego e habilidade Circulação dos Meridianos | interface.tscn > Recursos/Lista/Folego/Icone e up_gerador_02.gd |
 | arrow-up | Botão Adquirir | linha_upgrade.gd (ICONE_ADQUIRIR) |
 | check | Botão Máximo | linha_upgrade.gd (ICONE_MAXIMO) |
 | x | Fechar Configurações | menu_configuracoes.tscn > BotaoFechar |

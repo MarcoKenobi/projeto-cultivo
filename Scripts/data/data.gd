@@ -14,6 +14,10 @@ extends Resource
 @export var reino : int = 0
 ## Fôlego atual, gasto no treino e recuperado na meditação (máximo em handler_folego.gd)
 @export var folego : int = 20
+## Explorações dos campos já feitas (handler_exploracao.gd)
+@export var exploracoes : int = 0
+## Itens carregados pelo personagem (handler_inventario.gd)
+@export var inventario : Dictionary = {"ervas": 0}
 ## Nome do personagem, digitado no topo do menu lateral
 @export var nome_personagem : String = "Meu personagem"
 ## Saúde de cada parte do corpo (0 a 100), usada pelo HandlerCorpo

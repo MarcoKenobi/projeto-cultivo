@@ -16,8 +16,8 @@ extends Control
 ## Menu lateral (Menu/Margem/Lista), de cima para baixo:
 ## - "Nome": nome do personagem (Componentes/campo_nome.gd)
 ## - "Acoes": Meditação, Treino, Estudo e Conversa
-## - "Habilidades": Habilidades e Corpo e Saúde, separados das ações
-## - "Recursos": uma linha (ícone + texto) para cada recurso
+## - "Habilidades": Habilidades, Corpo e Saúde e Inventário, separados das ações
+## - "Recursos": uma linha (ícone + texto) para cada recurso, incluindo o Fôlego
 ## - "BotaoConfiguracoes": abre o nó MenuConfiguracoes
 ##
 ## Para criar uma tela nova, veja res://Cenários/GUIA_DO_PROJETO.md
@@ -31,6 +31,7 @@ enum Views {
 	ESTUDO,
 	CONVERSA,
 	CORPO,
+	INVENTARIO,
 }
 
 ## Sinal quando algo pede Navegação (Inclui a "view alvo")
@@ -59,6 +60,10 @@ func _on_link_conversar_pressed() -> void:
 ## Ativa quando se clica em Corpo e Saúde
 func _on_link_corpo_pressed() -> void:
 	Pedido_Navegador.emit(Views.CORPO)
+
+## Ativa quando se clica em Inventário
+func _on_link_inventario_pressed() -> void:
+	Pedido_Navegador.emit(Views.INVENTARIO)
 
 ## Ativa quando se clica em Configurações (abre por cima, sem trocar de tela)
 func _on_botao_configuracoes_pressed() -> void:

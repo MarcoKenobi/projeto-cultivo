@@ -24,8 +24,6 @@ func _enter_tree() -> void:
 
 ## Disparado quando o Fôlego muda
 signal folego_alterado
-## Disparado quando há um esforço pesado (a meditação ouve e para)
-signal esforco_feito
 
 ## Retorna o Fôlego atual
 func folego() -> int:
@@ -41,7 +39,6 @@ func gastar_treino() -> Error:
 		return Error.FAILED
 	
 	Jogo.ref.data.folego -= CUSTO_TREINO
-	esforco_feito.emit()
 	folego_alterado.emit()
 	
 	return Error.OK

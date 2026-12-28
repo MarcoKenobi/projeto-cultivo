@@ -82,6 +82,8 @@ func atualizar() -> void:
 	var texto : String = "Nenhuma desvantagem ativa."
 	if Ganhos.perda_bracos() > 0.0:
 		texto = Ganhos.penalidade("Braços feridos: -%s%% de Energia Interna no Treino" % Ganhos.numero(Ganhos.perda_bracos()))
+		for parte in HandlerCorpo.ref.bracos_inutilizados():
+			texto += "\n" + Ganhos.penalidade("%s inutilizado" % HandlerCorpo.NOMES_PARTES[parte])
 	
 	efeitos.text = "[center]%s[/center]" % texto
 

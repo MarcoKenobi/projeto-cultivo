@@ -4,12 +4,14 @@ extends Control
 ## Meditação é a ação "calma" do jogo: liga e desliga, e gera sozinha
 
 
-## Se refere ao botão que inicia a geração (e agora também para: Toggle)
-@export var button : Button
-## Se refere ao Timer de 1 segundo da geração (fica mais rápido com Upgrade)
-@export var timer : Timer
+## Cartão da ação MEDITAR (primeiro lugar da grade)
+@onready var cartao : CartaoAcao = $Grade/Acao1
+## Botão que inicia e para a geração (fica dentro do cartão)
+@onready var button : Button = cartao.botao
 ## Barra que mostra o andamento do ciclo atual
-@export var progresso : ProgressBar
+@onready var progresso : ProgressBar = cartao.progresso
+## Timer de cada ciclo da geração (fica mais rápido com Upgrade)
+@onready var timer : Timer = $Timer
 
 ## Ícones do botão: parado mostra a flor, meditando mostra a pausa
 const ICONE_MEDITAR : Texture2D = preload("res://assets/Icons/flower-2.svg")
@@ -38,11 +40,12 @@ func _ready() -> void:
 	upgrade_power = UpgradeGerador01.new()
 	upgrade_speed = UpgradeGerador02.new()
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
+	button.toggled.connect(_on_button_toggled)
 	## A análise muda ao romper de reino, ferir/curar o corpo ou mudar o Fôlego
 	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
-	## Um treino pesado interrompe a meditação
-	HandlerFolego.ref.esforco_feito.connect(interromper)
+	## Outra ação (treino, exploração) interrompe a meditação
+	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
 	atualizar_info()
 
 
@@ -68,6 +71,7 @@ func cultivar_interna() -> void:
 ## Substitui o antigo "iniciar_gerador_interna", que desabilitava o botão
 func _on_button_toggled(toggled_on : bool) -> void:
 	if toggled_on:
+		HandlerAtividade.ref.iniciar("meditacao")
 		timer.start(upgrade_speed.interval())
 		button.text = "PARAR"
 		button.icon = ICONE_PARAR
@@ -78,15 +82,17 @@ func _on_button_toggled(toggled_on : bool) -> void:
 	
 	atualizar_info()
 
-## Para a meditação (desligar o botão já chama _on_button_toggled)
-func interromper() -> void:
-	button.button_pressed = false
+## Para a meditação quando o personagem começa outra coisa
+## (desligar o botão já chama _on_button_toggled)
+func _on_atividade_iniciada(nome : String) -> void:
+	if nome != "meditacao":
+		button.button_pressed = false
 
-## Mostra o estado, o ganho (Label "Info") e a análise detalhada
+## Mostra o estado, o ganho e a análise detalhada
 func atualizar_info() -> void:
 	var estado : String = "Meditando" if button.button_pressed else "Em repouso"
-	$Info.text = "%s: +%s a cada %.1f s" % [estado, ganho(), upgrade_speed.interval()]
-	$Analise.text = Ganhos.analise_meditacao(upgrade_power.level, upgrade_speed)
+	cartao.info.text = "%s: +%s a cada %.1f s" % [estado, ganho(), upgrade_speed.interval()]
+	cartao.detalhes.text = Ganhos.analise_meditacao(upgrade_power.level, upgrade_speed)
 
 ## Gatilho de quando o Timer termina um ciclo de meditação
 ## Gera energia, recupera Fôlego e trata ferimentos aos poucos

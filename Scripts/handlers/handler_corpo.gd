@@ -13,14 +13,17 @@ extends Node
 const VIDA_MAXIMA : int = 100
 ## Menor eficiência dos braços (0.1 = 10%), para o treino nunca parar de vez
 const EFICIENCIA_MINIMA_BRACOS : float = 0.1
+## Quanto um braço inutilizado (vida 0) ainda derruba a eficiência, além da média
+## Ex: um braço em 0 e o outro em 100 = 0.5 x 0.6 = 30% de eficiência
+const FATOR_BRACO_INUTILIZADO : float = 0.6
 ## Chance de se ferir em cada clique de treino (0.3 = 30%)
 const CHANCE_FERIMENTO_TREINO : float = 0.3
-## Dano mínimo e máximo de um ferimento de treino
-const DANO_TREINO_MINIMO : int = 1
-const DANO_TREINO_MAXIMO : int = 3
+## Dano total de um ferimento de treino, repartido ao acaso entre os dois braços
+const DANO_TREINO_MINIMO : int = 2
+const DANO_TREINO_MAXIMO : int = 6
 ## A cada quantos ciclos de meditação a parte mais ferida recupera 1 ponto
 ## (use 0 para desligar a recuperação)
-const CICLOS_POR_RECUPERACAO : int = 2
+const CICLOS_POR_RECUPERACAO : int = 4
 
 ## Nome de cada parte em tela (a chave é a mesma de "saude_corpo" em data.gd)
 const NOMES_PARTES : Dictionary = {
@@ -55,24 +58,43 @@ func vida(parte : String) -> int:
 	return Jogo.ref.data.saude_corpo[parte]
 
 ## Retorna o quanto os braços rendem, pela média dos dois (1.0 = 100%)
+## Um braço zerado não pode ser usado, e pesa mais do que a metade
 ## Usado pelo Treino: braços feridos geram menos energia
 func eficiencia_bracos() -> float:
 	var media : float = (vida("braco_esquerdo") + vida("braco_direito")) / (2.0 * VIDA_MAXIMA)
+	if not bracos_inutilizados().is_empty():
+		media *= FATOR_BRACO_INUTILIZADO
+	
 	return maxf(EFICIENCIA_MINIMA_BRACOS, media)
 
-## Sorteia se o treino causou um ferimento em um dos braços
-## Retorna {"parte": ..., "dano": ...} ou um dicionário vazio se nada aconteceu
+## Lista os braços com vida 0
+func bracos_inutilizados() -> PackedStringArray:
+	var lista : PackedStringArray = PackedStringArray()
+	for parte in ["braco_esquerdo", "braco_direito"]:
+		if vida(parte) <= 0:
+			lista.append(parte)
+	
+	return lista
+
+## Sorteia se o treino causou um ferimento nos braços
+## O dano é repartido ao acaso: tudo em um braço, ou desigual entre os dois
+## Retorna {parte: dano sofrido}, ou um dicionário vazio se nada aconteceu
 func arriscar_treino() -> Dictionary:
+	var sofrido : Dictionary = {}
 	if randf() >= CHANCE_FERIMENTO_TREINO:
-		return {}
+		return sofrido
 	
-	var parte : String = ["braco_esquerdo", "braco_direito"].pick_random()
-	var dano : int = mini(randi_range(DANO_TREINO_MINIMO, DANO_TREINO_MAXIMO), vida(parte))
-	if dano <= 0:
-		return {}
+	var total : int = randi_range(DANO_TREINO_MINIMO, DANO_TREINO_MAXIMO)
+	var esquerdo : int = randi_range(0, total)
+	var partes : Dictionary = {"braco_esquerdo": esquerdo, "braco_direito": total - esquerdo}
 	
-	ferir(parte, dano)
-	return {"parte": parte, "dano": dano}
+	for parte in partes:
+		var dano : int = mini(partes[parte], vida(parte))
+		if dano > 0:
+			ferir(parte, dano)
+			sofrido[parte] = dano
+	
+	return sofrido
 
 ## Chamado a cada ciclo de meditação: o descanso cura devagar a parte mais ferida
 func descansar() -> void:

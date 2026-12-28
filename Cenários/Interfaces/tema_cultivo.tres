@@ -133,8 +133,50 @@ border_color = Color(0.45, 0.45, 0.45, 1)
 color = Color(0.3, 0.3, 0.3, 1)
 vertical = true
 
+[sub_resource type="StyleBoxFlat" id="menu"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+bg_color = Color(0.2, 0.2, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.45, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="menu_hover"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+bg_color = Color(0.27, 0.27, 0.27, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="StyleBoxFlat" id="menu_pressed"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+bg_color = Color(0.13, 0.13, 0.13, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.7, 0.7, 1)
+
 [resource]
 default_font_size = 16
+BotaoMenu/base_type = &"Button"
+BotaoMenu/styles/disabled = SubResource("menu")
+BotaoMenu/styles/hover = SubResource("menu_hover")
+BotaoMenu/styles/hover_pressed = SubResource("menu_pressed")
+BotaoMenu/styles/normal = SubResource("menu")
+BotaoMenu/styles/pressed = SubResource("menu_pressed")
 Button/colors/font_color = Color(0.9, 0.9, 0.9, 1)
 Button/colors/font_disabled_color = Color(0.38, 0.38, 0.38, 1)
 Button/colors/font_focus_color = Color(0.9, 0.9, 0.9, 1)

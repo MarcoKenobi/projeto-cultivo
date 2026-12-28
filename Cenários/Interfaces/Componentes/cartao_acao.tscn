@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/cartao_acao.gd" id="1_cartao"]
+[ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/botao_com_dica.gd" id="2_dica"]
+
+[node name="CartaoAcao" type="PanelContainer"]
+offset_right = 400.0
+offset_bottom = 240.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_cartao")
+
+[node name="Margem" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Conteudo" type="VBoxContainer" parent="Margem"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Botao" type="Button" parent="Margem/Conteudo"]
+custom_minimum_size = Vector2(220, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+script = ExtResource("2_dica")
+
+[node name="Progresso" type="ProgressBar" parent="Margem/Conteudo"]
+custom_minimum_size = Vector2(220, 4)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Info" type="Label" parent="Margem/Conteudo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AlternarDetalhes" type="Button" parent="Margem/Conteudo"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"BotaoMenu"
+theme_override_font_sizes/font_size = 14
+toggle_mode = true
+text = "Ver detalhes"
+flat = true
+
+[node name="Detalhes" type="RichTextLabel" parent="Margem/Conteudo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+fit_content = true
+scroll_active = false

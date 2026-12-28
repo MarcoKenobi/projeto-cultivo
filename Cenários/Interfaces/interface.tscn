@@ -26,6 +26,11 @@
 [ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/painel_reino.gd" id="reino"]
 [ext_resource type="Texture2D" path="res://assets/Icons/arrow-up.svg" id="arrow"]
 [ext_resource type="PackedScene" path="res://Cenários/Telas/Corpo/corpo.tscn" id="corpo"]
+[ext_resource type="PackedScene" path="res://Cenários/Telas/Exploracao/exploracao.tscn" id="exploracao"]
+[ext_resource type="PackedScene" path="res://Cenários/Telas/Inventario/inventario.tscn" id="inventario"]
+[ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/label_folego.gd" id="folego"]
+[ext_resource type="Texture2D" path="res://assets/Icons/wind.svg" id="wind"]
+[ext_resource type="Texture2D" path="res://assets/Icons/backpack.svg" id="backpack"]
 
 [node name="Interface" type="Control" unique_id=466593709]
 texture_filter = 4
@@ -79,13 +84,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_bottom = 12
 
 [node name="Lista" type="VBoxContainer" parent="HBoxContainer/Menu/Margem" unique_id=206310703]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Nome" type="MarginContainer" parent="HBoxContainer/Menu/Margem/Lista" unique_id=796773470]
 layout_mode = 2
@@ -157,6 +162,7 @@ theme_override_constants/separation = 0
 
 [node name="LinkMeditação" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=1779433144]
 layout_mode = 2
+theme_type_variation = &"BotaoMenu"
 tooltip_text = "Sente-se, respire e deixe a energia da natureza se acumular dentro do seu corpo.
 \"Existe algo que une o céu e a terra, respire fundo e perceba...\""
 theme_override_font_sizes/font_size = 17
@@ -168,6 +174,7 @@ script = ExtResource("botao")
 
 [node name="LinkFísico" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=1676648510]
 layout_mode = 2
+theme_type_variation = &"BotaoMenu"
 tooltip_text = "Fortaleça o corpo para cultivar Energia Interna.
 \"O primeiro templo de um cultivador é o seu próprio corpo.\""
 theme_override_font_sizes/font_size = 17
@@ -179,7 +186,8 @@ script = ExtResource("botao")
 
 [node name="LinkEstudo" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=1768440576]
 layout_mode = 2
-tooltip_text = "Estude manuscritos e explore o mundo. (Em breve)
+theme_type_variation = &"BotaoMenu"
+tooltip_text = "Estude manuscritos e explore o mundo. (Estudo em breve)
 \"Quem só treina o punho nunca encontra a caverna do mestre esquecido.\""
 theme_override_font_sizes/font_size = 17
 text = "Estudo e Exploração"
@@ -190,6 +198,7 @@ script = ExtResource("botao")
 
 [node name="LinkConversar" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=104534174]
 layout_mode = 2
+theme_type_variation = &"BotaoMenu"
 tooltip_text = "Fale com as pessoas e crie laços. (Em breve)
 \"Uma xícara de chá com a pessoa certa vale um ano de reclusão.\""
 theme_override_font_sizes/font_size = 17
@@ -209,6 +218,7 @@ theme_override_constants/separation = 0
 
 [node name="LinkUpgrades" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Habilidades" unique_id=223862846]
 layout_mode = 2
+theme_type_variation = &"BotaoMenu"
 tooltip_text = "Gaste Energia Interna para evoluir.
 \"Técnica sem energia é pouco mais que uma dança; energia sem uma Técnica é como um relâmpago sem um raio.\""
 theme_override_font_sizes/font_size = 17
@@ -220,11 +230,24 @@ script = ExtResource("botao")
 
 [node name="LinkCorpo" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Habilidades" unique_id=1824467879]
 layout_mode = 2
+theme_type_variation = &"BotaoMenu"
 tooltip_text = "Acompanhe a saúde de cada parte do seu corpo, para tratá-las ou aprimorá-las.
 \"A Energia Interna pode mover montanhas, mas não impede uma flechada no joelho.\""
 theme_override_font_sizes/font_size = 17
 text = "Corpo e Saúde"
 icon = ExtResource("body")
+flat = true
+alignment = 0
+script = ExtResource("botao")
+
+[node name="LinkInventario" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Habilidades"]
+layout_mode = 2
+theme_type_variation = &"BotaoMenu"
+tooltip_text = "Veja os itens que o seu personagem carrega.
+\"Uma erva colhida na hora certa vale mais que um tesouro esquecido.\""
+theme_override_font_sizes/font_size = 17
+text = "Inventário"
+icon = ExtResource("backpack")
 flat = true
 alignment = 0
 script = ExtResource("botao")
@@ -239,7 +262,7 @@ theme_override_constants/margin_left = 16
 
 [node name="Lista" type="VBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos" unique_id=1609799699]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="Energia" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista" unique_id=1095430562]
 layout_mode = 2
@@ -261,6 +284,27 @@ mouse_filter = 0
 theme_override_font_sizes/font_size = 16
 text = "Energia Interna : 0"
 script = ExtResource("2_14rav")
+
+[node name="Folego" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icone" type="TextureRect" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Folego"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("wind")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LabelFolego" type="Label" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Folego"]
+layout_mode = 2
+tooltip_text = "Treinar gasta Fôlego. Medite para recuperá-lo.
+\"Quem não sabe parar para respirar não vai muito longe.\""
+mouse_filter = 0
+theme_override_font_sizes/font_size = 16
+text = "Fôlego : 20 / 20"
+script = ExtResource("folego")
 
 [node name="Inata" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista" unique_id=26137334]
 layout_mode = 2
@@ -342,6 +386,7 @@ theme_override_constants/separation = 8
 
 [node name="BotaoConfiguracoes" type="Button" parent="HBoxContainer/Menu/Margem/Lista" unique_id=1298724104]
 layout_mode = 2
+theme_type_variation = &"BotaoMenu"
 tooltip_text = "Controle de áudio, salvamento e créditos.
 \"Até os imortais precisam de uma pausa de vez em quando.\""
 theme_override_font_sizes/font_size = 17
@@ -379,14 +424,11 @@ layout_mode = 1
 user_interface = NodePath("../../..")
 view = 2
 
-[node name="TelaEstudo" parent="HBoxContainer/Visão" unique_id=1639509022 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
+[node name="TelaEstudo" parent="HBoxContainer/Visão" unique_id=1639509022 node_paths=PackedStringArray("user_interface") instance=ExtResource("exploracao")]
 visible = false
 layout_mode = 1
 user_interface = NodePath("../../..")
 view = 3
-titulo = "Estudo e Exploração"
-descricao = "Em breve: manuscritos, técnicas e lugares para descobrir."
-icone = ExtResource("compass")
 
 [node name="TelaConversa" parent="HBoxContainer/Visão" unique_id=1183758505 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
 visible = false
@@ -403,6 +445,12 @@ layout_mode = 1
 user_interface = NodePath("../../..")
 view = 5
 
+[node name="TelaInventario" parent="HBoxContainer/Visão" node_paths=PackedStringArray("user_interface") instance=ExtResource("inventario")]
+visible = false
+layout_mode = 1
+user_interface = NodePath("../../..")
+view = 6
+
 [node name="MenuConfiguracoes" parent="." unique_id=171262100 instance=ExtResource("config")]
 visible = false
 layout_mode = 1
@@ -413,4 +461,5 @@ layout_mode = 1
 [connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Acoes/LinkConversar" to="." method="_on_link_conversar_pressed"]
 [connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Habilidades/LinkUpgrades" to="." method="_on_link_upgrades_pressed"]
 [connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Habilidades/LinkCorpo" to="." method="_on_link_corpo_pressed"]
+[connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/Habilidades/LinkInventario" to="." method="_on_link_inventario_pressed"]
 [connection signal="pressed" from="HBoxContainer/Menu/Margem/Lista/BotaoConfiguracoes" to="." method="_on_botao_configuracoes_pressed"]

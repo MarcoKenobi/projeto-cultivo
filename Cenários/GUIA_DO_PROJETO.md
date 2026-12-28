@@ -15,7 +15,9 @@ Leia este arquivo antes de criar algo novo. Os detalhes de cada script estão no
         Upgrades/        Habilidades
         Configuracoes/   janela de Configurações
         Corpo/           Corpo e Saúde
-        EmConstrucao/    tela provisória (Estudo, Conversa)
+        Exploracao/      Estudo e Exploração
+        Inventario/      itens carregados
+        EmConstrucao/    tela provisória (Conversa)
     Scripts/
       calculos/          ganhos.gd: quanto cada ação rende, e por quê
       data/              data.gd: TUDO que será salvo
@@ -56,7 +58,7 @@ Passo a passo no topo de `Telas/Upgrades/upgrades.gd`.
 3. Em `interface.tscn`, coloque a cena dentro de `Visão`; no Inspetor, escolha `User Interface` e `View`.
 4. Duplique um botão `Link...` do menu e ligue o Signal `pressed` à nova função.
 
-Para ativar Estudo ou Conversa, troque a cópia `Tela...` em `Visão` pela cena definitiva.
+Para ativar Conversa, troque a cópia `Tela...` em `Visão` pela cena definitiva.
 
 ### Novo recurso
 1. Campo `@export var nome : int = 0` em `data.gd`.
@@ -69,6 +71,17 @@ Para ativar Estudo ou Conversa, troque a cópia `Tela...` em `Visão` pela cena 
 2. `Scripts/handlers/handler_nome.gd` (use `handler_recursos.gd` como modelo).
 3. Em `jogo.tscn`, adicione um Node com esse script dentro de `Handlers`, antes da Interface.
 
+### Nova ação (cartão)
+As telas de Treino, Meditação e Exploração têm uma `Grade` de 4 lugares.
+1. Troque um `Espaco...` por uma instância de `Componentes/cartao_acao.tscn`.
+2. Preencha no Inspetor: texto, ícone, dica, alternável, progresso e detalhes.
+3. No script da tela, ligue o signal do `botao` do cartão.
+4. Ações se excluem: chame `HandlerAtividade.ref.iniciar("nome")` ao começar, e pare a sua
+   quando `atividade_iniciada` trouxer outro nome.
+
+### Novo item de inventário
+Passo a passo no topo de `handlers/handler_inventario.gd`.
+
 ### Reinos de Cultivo
 Nomes, custos e multiplicadores ficam na lista `REINOS` em `Scripts/handlers/handler_reinos.gd`.
 O painel do menu lateral é `Componentes/painel_reino.gd`.
@@ -79,9 +92,11 @@ As contas e a análise colorida ficam só em `Scripts/calculos/ganhos.gd`.
 Um bônus ou penalidade novo entra na função do ganho E na função de análise.
 
 ### Fôlego, ferimentos e cura
-- Fôlego (máximo, custo, recuperação): `handlers/handler_folego.gd`. Treinar interrompe a meditação.
-- Ferimentos (chance, dano, cura no descanso): `handlers/handler_corpo.gd`.
-- Telas: `Telas/Corpo/` (durabilidade) e `Componentes/barra_folego.tscn`.
+- Fôlego (máximo, custo, recuperação): `handlers/handler_folego.gd`; aparece no menu lateral.
+- Ferimentos (chance, dano, cura no descanso, braço inutilizado): `handlers/handler_corpo.gd`.
+- Exploração (quantas até achar ervas): `handlers/handler_exploracao.gd`; durações em
+  `Telas/Exploracao/exploracao.gd`.
+- Telas: `Telas/Corpo/` (durabilidade) e `Telas/Inventario/`.
 
 ### Dicas (tooltips)
 No `Tooltip Text`: a explicação e, em outra linha, a frase entre aspas. O nó precisa usar

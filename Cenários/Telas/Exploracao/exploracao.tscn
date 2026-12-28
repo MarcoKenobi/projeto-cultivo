@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Cenários/Telas/Exploracao/exploracao.gd" id="1_expl"]
+[ext_resource type="PackedScene" path="res://Cenários/Interfaces/Componentes/cartao_acao.tscn" id="2_cartao"]
+[ext_resource type="Texture2D" path="res://assets/Icons/compass.svg" id="3_compass"]
+
+[node name="TelaExploracao" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_expl")
+
+[node name="Titulo" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 120.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 28
+text = "Estudo e Exploração"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Grade" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 130.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="Acao1" parent="Grade" instance=ExtResource("2_cartao")]
+layout_mode = 2
+texto_botao = "Explorar os campos"
+icone_botao = ExtResource("3_compass")
+dica_botao = "Percorra os arredores em busca de algo útil.
+\"A montanha não esconde seus tesouros, apenas espera quem caminhe devagar o bastante.\""
+alternavel = true
+mostrar_progresso = true
+
+[node name="Espaco2" type="PanelContainer" parent="Grade"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Espaco3" type="PanelContainer" parent="Grade"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Espaco4" type="PanelContainer" parent="Grade"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Timer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
