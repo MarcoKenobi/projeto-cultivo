@@ -14,8 +14,10 @@ Leia este arquivo antes de criar algo novo. Os detalhes de cada script estão no
         Gerador/         Meditação
         Upgrades/        Habilidades
         Configuracoes/   janela de Configurações
-        EmConstrucao/    tela provisória (Estudo, Conversa, Corpo)
+        Corpo/           Corpo e Saúde
+        EmConstrucao/    tela provisória (Estudo, Conversa)
     Scripts/
+      calculos/          ganhos.gd: quanto cada ação rende, e por quê
       data/              data.gd: TUDO que será salvo
       handlers/          regras de cada sistema
       upgrades/          upgrade.gd (base) e um script por habilidade
@@ -54,7 +56,7 @@ Passo a passo no topo de `Telas/Upgrades/upgrades.gd`.
 3. Em `interface.tscn`, coloque a cena dentro de `Visão`; no Inspetor, escolha `User Interface` e `View`.
 4. Duplique um botão `Link...` do menu e ligue o Signal `pressed` à nova função.
 
-Para ativar Estudo, Conversa ou Corpo, troque a cópia `Tela...` em `Visão` pela cena definitiva.
+Para ativar Estudo ou Conversa, troque a cópia `Tela...` em `Visão` pela cena definitiva.
 
 ### Novo recurso
 1. Campo `@export var nome : int = 0` em `data.gd`.
@@ -66,6 +68,20 @@ Para ativar Estudo, Conversa ou Corpo, troque a cópia `Tela...` em `Visão` pel
 1. Valores em `data.gd`.
 2. `Scripts/handlers/handler_nome.gd` (use `handler_recursos.gd` como modelo).
 3. Em `jogo.tscn`, adicione um Node com esse script dentro de `Handlers`, antes da Interface.
+
+### Reinos de Cultivo
+Nomes, custos e multiplicadores ficam na lista `REINOS` em `Scripts/handlers/handler_reinos.gd`.
+O painel do menu lateral é `Componentes/painel_reino.gd`.
+Ganho do Treino = habilidade x reino x saúde dos braços. Meditação = habilidade x reino.
+
+### Ganhos, bônus e penalidades
+As contas e a análise colorida ficam só em `Scripts/calculos/ganhos.gd`.
+Um bônus ou penalidade novo entra na função do ganho E na função de análise.
+
+### Fôlego, ferimentos e cura
+- Fôlego (máximo, custo, recuperação): `handlers/handler_folego.gd`. Treinar interrompe a meditação.
+- Ferimentos (chance, dano, cura no descanso): `handlers/handler_corpo.gd`.
+- Telas: `Telas/Corpo/` (durabilidade) e `Componentes/barra_folego.tscn`.
 
 ### Dicas (tooltips)
 No `Tooltip Text`: a explicação e, em outra linha, a frase entre aspas. O nó precisa usar

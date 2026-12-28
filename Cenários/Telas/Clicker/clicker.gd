@@ -1,8 +1,8 @@
 class_name TelaClicker
 extends Control
 ## Tela de Treino (clicker)
-## Treino é a ação "ativa" do jogo: cada clique gera Energia Interna
-## e mostra um número flutuante como resposta visual
+## Treino é a ação "ativa" do jogo: cada clique gasta Fôlego, gera Energia Interna
+## e pode ferir um dos braços. Números flutuantes mostram o que aconteceu
 
 
 ## Botão de treino
@@ -27,33 +27,60 @@ func _ready() -> void:
 	
 	upgrade = UpgradeClicker01.new()
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
+	## A tela muda ao romper de reino, ferir/tratar o corpo ou gastar/recuperar Fôlego
+	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
+	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
+	HandlerFolego.ref.folego_alterado.connect(atualizar_info)
 	atualizar_info()
 
 
-## Cultivar 1 Energia Interna e
-## somar o bônus do Upgrade (1 + nível, calculado em power())
+## Energia gerada por clique (a conta fica em Scripts/calculos/ganhos.gd)
+func ganho() -> int:
+	return Ganhos.treino(upgrade.level)
+
+## Cultiva a Energia Interna de um treino (valor calculado em ganho())
 func cultivar_interna() -> void:
-	HandlerInterna.ref.cultivar_interna(upgrade.power())
+	HandlerInterna.ref.cultivar_interna(ganho())
 
-## Mostra quanto cada clique gera (Label "Info", abaixo do botão)
+## Mostra o ganho (Label "Info"), a análise detalhada e trava o botão sem Fôlego
 func atualizar_info() -> void:
-	$Info.text = "+%s Energia Interna por clique" % upgrade.power()
+	button.disabled = not HandlerFolego.ref.pode_treinar()
+	
+	if button.disabled:
+		$Info.text = "Sem Fôlego. Medite para recuperar."
+	else:
+		$Info.text = "+%s Energia Interna por clique" % ganho()
+	
+	$Analise.text = Ganhos.analise_treino(upgrade.level)
 
-## Ativa quando o Botão é pressionado
+## Ativa quando o Botão é pressionado: um treino completo
+## 1. gasta Fôlego (e interrompe a meditação)  2. gera energia  3. arrisca um ferimento
 func _on_button_pressed() -> void:
+	if HandlerFolego.ref.gastar_treino() != OK:
+		return
+	
+	var recebido : int = ganho()
 	cultivar_interna()
-	mostrar_numero_flutuante(upgrade.power())
+	mostrar_numero_flutuante("+%s" % recebido, Color(0.9, 0.9, 0.9))
+	
+	var ferimento : Dictionary = HandlerCorpo.ref.arriscar_treino()
+	if not ferimento.is_empty():
+		var nome : String = HandlerCorpo.NOMES_PARTES[ferimento["parte"]]
+		mostrar_numero_flutuante("-%s %s" % [ferimento["dano"], nome], Color(Ganhos.COR_PENALIDADE), 34.0)
 
-## Cria um "+N" no lugar do mouse, que sobe, some e se apaga sozinho
+## Cria um texto no lugar do mouse, que sobe, some e se apaga sozinho
 ## Cada clique cria uma Label nova, por isso vários podem aparecer juntos
-func mostrar_numero_flutuante(quantity : int) -> void:
+## "altura" desloca o texto para baixo, para o dano não cobrir o ganho
+func mostrar_numero_flutuante(texto : String, cor : Color, altura : float = 0.0) -> void:
 	var numero : Label = Label.new()
-	numero.text = "+%s" % quantity
+	numero.text = texto
 	numero.add_theme_font_size_override("font_size", 22)
+	numero.add_theme_color_override("font_color", cor)
+	numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(numero)
 	
 	## Posição do mouse, com um pequeno desvio para os números não se empilharem
-	numero.position = get_local_mouse_position() + Vector2(randf_range(-30.0, 30.0), -30.0)
+	numero.position = get_local_mouse_position() + Vector2(randf_range(-30.0, 30.0), -30.0 + altura)
 	
 	## Tween = animação por código. "set_parallel" faz subir e sumir ao mesmo tempo
 	var tween : Tween = numero.create_tween()

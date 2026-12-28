@@ -56,6 +56,11 @@ func buy() -> void:
 	if HandlerInterna.ref.consumir_interna(cost()) == OK:
 		level += 1
 
+## Linha extra da tela de Habilidades: o quanto ela rende agora, já com
+## bônus e penalidades. Cada Upgrade escreve a sua (aceita BBCode)
+func analise() -> String:
+	return ""
+
 ## Retorna na Descrição contendo Efeitos e Custos (e o Nível atual)
 func description() -> String:
 	var cost_text : String = "MÁXIMO" if is_maxed() else str(cost())

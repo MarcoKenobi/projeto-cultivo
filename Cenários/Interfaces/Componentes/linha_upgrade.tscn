@@ -14,7 +14,7 @@ theme_override_constants/margin_right = 10
 script = ExtResource("1_linha")
 
 [node name="Caixa" type="Control" parent="."]
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(0, 172)
 layout_mode = 2
 
 [node name="Panel" type="Panel" parent="Caixa"]

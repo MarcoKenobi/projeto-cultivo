@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/Componentes/label_interna.gd" id="2_upg0w"]
 [ext_resource type="Texture2D" uid="uid://cgna5kner0fe8" path="res://assets/Icons/dumbbell.svg" id="3_dumb"]
 [ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/Componentes/botao_com_dica.gd" id="4_dica"]
+[ext_resource type="PackedScene" path="res://Cenários/Interfaces/Componentes/barra_folego.tscn" id="5_folego"]
 
 [node name="TelaClicker" type="Control" unique_id=72442575 node_paths=PackedStringArray("button")]
 layout_mode = 3
@@ -65,5 +66,37 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
 horizontal_alignment = 1
+
+[node name="BarraFolego" parent="." instance=ExtResource("5_folego")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -88.0
+offset_top = 90.0
+offset_right = 88.0
+offset_bottom = 124.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Analise" type="RichTextLabel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 140.0
+offset_right = 260.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+scroll_active = false
 
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://lom4t8scyt77" path="res://Scripts/handlers/handler_interna.gd" id="2_0fujs"]
 [ext_resource type="Script" path="res://Scripts/handlers/handler_recursos.gd" id="3_recur"]
 [ext_resource type="Script" path="res://Scripts/handlers/handler_corpo.gd" id="4_corpo"]
+[ext_resource type="Script" path="res://Scripts/handlers/handler_reinos.gd" id="5_reinos"]
+[ext_resource type="Script" path="res://Scripts/handlers/handler_folego.gd" id="6_folego"]
 [ext_resource type="PackedScene" uid="uid://curg2mos4lg3f" path="res://Cenários/Interfaces/interface.tscn" id="2_3g4le"]
 
 [node name="Jogo" type="Node" unique_id=1070737904]
@@ -19,5 +21,11 @@ script = ExtResource("3_recur")
 
 [node name="Corpo" type="Node" parent="Handlers"]
 script = ExtResource("4_corpo")
+
+[node name="Reinos" type="Node" parent="Handlers"]
+script = ExtResource("5_reinos")
+
+[node name="Folego" type="Node" parent="Handlers"]
+script = ExtResource("6_folego")
 
 [node name="Interface" parent="." unique_id=466593709 instance=ExtResource("2_3g4le")]

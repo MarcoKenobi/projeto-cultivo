@@ -14,6 +14,10 @@ func _init() -> void:
 	base_cost = 15
 	growth = 1.6
 
+## O quanto a habilidade rende agora na Meditação
+func analise() -> String:
+	return Ganhos.analise_habilidade_meditacao(level)
+
 ## Energia gerada a cada ciclo de meditação (1 + nível)
 func power() -> int:
 	return 1 + level

@@ -30,6 +30,9 @@ func _ready() -> void:
 	botao.pressed.connect(_on_comprar)
 	HandlerInterna.ref.interna_cultivada.connect(atualizar)
 	HandlerInterna.ref.interna_consumida.connect(atualizar)
+	## O rendimento mostrado muda ao romper de reino ou ferir/curar o corpo
+	HandlerReinos.ref.reino_rompido.connect(atualizar)
+	HandlerCorpo.ref.saude_alterada.connect(atualizar.unbind(2))
 	atualizar()
 
 ## Atualiza textos e botão
@@ -37,7 +40,7 @@ func _ready() -> void:
 func atualizar(_quantity : int = -1) -> void:
 	icone.texture = upgrade.icon
 	titulo.text = upgrade.title
-	descricao.text = upgrade.description()
+	descricao.text = "%s\n%s" % [upgrade.description(), upgrade.analise()]
 	
 	botao.text = "Máximo" if upgrade.is_maxed() else "Adquirir"
 	botao.icon = ICONE_MAXIMO if upgrade.is_maxed() else ICONE_ADQUIRIR

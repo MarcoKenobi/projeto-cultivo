@@ -23,6 +23,9 @@
 [ext_resource type="Texture2D" uid="uid://b2tqw6q5jskoy" path="res://assets/Icons/swords.svg" id="swords"]
 [ext_resource type="Texture2D" uid="uid://ctwnlf47gynjc" path="res://assets/Icons/target.svg" id="target"]
 [ext_resource type="Texture2D" uid="uid://b1bi83b1lmetb" path="res://assets/Icons/zap.svg" id="zap"]
+[ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/painel_reino.gd" id="reino"]
+[ext_resource type="Texture2D" path="res://assets/Icons/arrow-up.svg" id="arrow"]
+[ext_resource type="PackedScene" path="res://Cenários/Telas/Corpo/corpo.tscn" id="corpo"]
 
 [node name="Interface" type="Control" unique_id=466593709]
 texture_filter = 4
@@ -119,6 +122,31 @@ flat = true
 icon_alignment = 1
 script = ExtResource("botao")
 
+[node name="Reino" type="MarginContainer" parent="HBoxContainer/Menu/Margem/Lista"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 8
+
+[node name="Painel" type="VBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Reino"]
+layout_mode = 2
+theme_override_constants/separation = 6
+script = ExtResource("reino")
+
+[node name="NomeReino" type="Label" parent="HBoxContainer/Menu/Margem/Lista/Reino/Painel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.68, 0.68, 1)
+theme_override_font_sizes/font_size = 14
+text = "Mortal (x1)"
+autowrap_mode = 3
+
+[node name="BotaoRomper" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Reino/Painel"]
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 18
+text = "Romper (100)"
+icon = ExtResource("arrow")
+script = ExtResource("botao")
+
 [node name="Separador1" type="HSeparator" parent="HBoxContainer/Menu/Margem/Lista" unique_id=1545196261]
 layout_mode = 2
 theme_override_constants/separation = 8
@@ -192,7 +220,7 @@ script = ExtResource("botao")
 
 [node name="LinkCorpo" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Habilidades" unique_id=1824467879]
 layout_mode = 2
-tooltip_text = "Acompanhe a saúde de cada parte do seu corpo, para tratá-las ou aprimorá-las. (Em breve)
+tooltip_text = "Acompanhe a saúde de cada parte do seu corpo, para tratá-las ou aprimorá-las.
 \"A Energia Interna pode mover montanhas, mas não impede uma flechada no joelho.\""
 theme_override_font_sizes/font_size = 17
 text = "Corpo e Saúde"
@@ -369,14 +397,11 @@ titulo = "Conversar e Interagir"
 descricao = "Em breve: pessoas, diálogos e relações."
 icone = ExtResource("messages")
 
-[node name="TelaCorpo" parent="HBoxContainer/Visão" unique_id=223541629 node_paths=PackedStringArray("user_interface") instance=ExtResource("construcao")]
+[node name="TelaCorpo" parent="HBoxContainer/Visão" unique_id=223541629 node_paths=PackedStringArray("user_interface") instance=ExtResource("corpo")]
 visible = false
 layout_mode = 1
 user_interface = NodePath("../../..")
 view = 5
-titulo = "Corpo e Saúde"
-descricao = "Em breve: a condição de cada parte do corpo."
-icone = ExtResource("body")
 
 [node name="MenuConfiguracoes" parent="." unique_id=171262100 instance=ExtResource("config")]
 visible = false

@@ -15,7 +15,17 @@ func _init() -> void:
 	growth = 2.0
 	max_level = 5
 
+## Segundos de um ciclo sem nenhum nível
+const INTERVALO_BASE : float = 2.0
+## Segundos a menos por nível (10% do intervalo base)
+const REDUCAO_POR_NIVEL : float = 0.2
+
 ## Segundos entre cada ciclo de meditação
-## Começa em 1.0s e chega a 0.5s no nível 5
+## Começa em 2.0s e chega a 1.0s no nível 5
 func interval() -> float:
-	return 1.0 - 0.1 * level
+	return INTERVALO_BASE - REDUCAO_POR_NIVEL * level
+
+## Mostra o tempo atual do ciclo, em verde quando já está reduzido
+func analise() -> String:
+	var texto : String = "Ciclo atual: %.1f s" % interval()
+	return Ganhos.bonus(texto) if level > 0 else texto

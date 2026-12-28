@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/Componentes/label_interna.gd" id="2_yf55o"]
 [ext_resource type="Texture2D" uid="uid://dp20p188vllsm" path="res://assets/Icons/flower-2.svg" id="3_flor"]
 [ext_resource type="Script" uid="uid://biqnkr3mrgapj" path="res://Cenários/Interfaces/Componentes/botao_com_dica.gd" id="4_dica"]
+[ext_resource type="PackedScene" path="res://Cenários/Interfaces/Componentes/barra_folego.tscn" id="5_folego"]
 
 [node name="TelaGerador" type="Control" unique_id=1992589004 node_paths=PackedStringArray("button", "timer", "progresso")]
 layout_mode = 3
@@ -86,6 +87,38 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
 horizontal_alignment = 1
+
+[node name="BarraFolego" parent="." instance=ExtResource("5_folego")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -88.0
+offset_top = 96.0
+offset_right = 88.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Analise" type="RichTextLabel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = 146.0
+offset_right = 260.0
+offset_bottom = 316.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+scroll_active = false
 
 [node name="Timer" type="Timer" parent="." unique_id=2127807015]
 

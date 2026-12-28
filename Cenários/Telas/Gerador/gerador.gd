@@ -38,6 +38,11 @@ func _ready() -> void:
 	upgrade_power = UpgradeGerador01.new()
 	upgrade_speed = UpgradeGerador02.new()
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
+	## A análise muda ao romper de reino, ferir/curar o corpo ou mudar o Fôlego
+	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
+	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
+	## Um treino pesado interrompe a meditação
+	HandlerFolego.ref.esforco_feito.connect(interromper)
 	atualizar_info()
 
 
@@ -50,9 +55,13 @@ func _process(_delta : float) -> void:
 	
 	progresso.value = 1.0 - timer.time_left / timer.wait_time
 
+## Energia gerada por ciclo (a conta fica em Scripts/calculos/ganhos.gd)
+func ganho() -> int:
+	return Ganhos.meditacao(upgrade_power.level)
+
 ## Cultivar e armazenar Energia Interna
 func cultivar_interna() -> void:
-	HandlerInterna.ref.cultivar_interna(upgrade_power.power())
+	HandlerInterna.ref.cultivar_interna(ganho())
 
 ## Gatilho de quando o botão é pressionado: liga ou desliga (signal "toggled")
 ## Ligado inicia o timer da geração, desligado para o timer
@@ -69,14 +78,22 @@ func _on_button_toggled(toggled_on : bool) -> void:
 	
 	atualizar_info()
 
-## Mostra o estado e o ganho da meditação (Label "Info")
+## Para a meditação (desligar o botão já chama _on_button_toggled)
+func interromper() -> void:
+	button.button_pressed = false
+
+## Mostra o estado, o ganho (Label "Info") e a análise detalhada
 func atualizar_info() -> void:
 	var estado : String = "Meditando" if button.button_pressed else "Em repouso"
-	$Info.text = "%s: +%s a cada %.1f s" % [estado, upgrade_power.power(), upgrade_speed.interval()]
+	$Info.text = "%s: +%s a cada %.1f s" % [estado, ganho(), upgrade_speed.interval()]
+	$Analise.text = Ganhos.analise_meditacao(upgrade_power.level, upgrade_speed)
 
-## Gatilho de quando o Timer conta 1 segundo (ou menos, com Upgrade)
+## Gatilho de quando o Timer termina um ciclo de meditação
+## Gera energia, recupera Fôlego e trata ferimentos aos poucos
 func _on_timer_timeout() -> void:
 	cultivar_interna()
+	HandlerFolego.ref.descansar()
+	HandlerCorpo.ref.descansar()
 	## Aplica a velocidade atual no próximo ciclo
 	timer.start(upgrade_speed.interval())
 

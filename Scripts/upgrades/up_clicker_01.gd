@@ -16,6 +16,14 @@ func _init() -> void:
 	## Custo inicial
 	base_cost = 5
 
-## Energia gerada a cada clique de treino (1 + nível)
+## Energia de um clique sem nenhum nível (antes de bônus e penalidades)
+const GANHO_BASE : int = 2
+
+## Energia gerada a cada clique de treino (base + nível)
+## Reino e ferimentos são aplicados em Scripts/calculos/ganhos.gd
 func power() -> int:
-	return 1 + level
+	return GANHO_BASE + level
+
+## O quanto a habilidade rende agora no Treino
+func analise() -> String:
+	return Ganhos.analise_habilidade_treino(level)
