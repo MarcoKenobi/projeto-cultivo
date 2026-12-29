@@ -7,6 +7,8 @@ extends Label
 @export var recurso : String
 ## Nome mostrado em tela (ex: "Energia Inata")
 @export var nome_em_tela : String
+## Opcional: campo de data.gd com o limite do recurso (mostra "valor / limite")
+@export var campo_limite : String
 
 ## Escreve o valor atual e passa a ouvir mudanças do HandlerRecursos
 func _ready() -> void:
@@ -16,6 +18,8 @@ func _ready() -> void:
 ## Atualiza o texto para a quantidade atual
 func atualizar(_recurso_alterado : String = "") -> void:
 	text = "%s : %s" % [nome_em_tela, HandlerRecursos.ref.quantidade(recurso)]
+	if not campo_limite.is_empty():
+		text += " / %s" % HandlerRecursos.ref.quantidade(campo_limite)
 
 ## Mostra a dica no padrão do jogo (veja dica.gd)
 func _make_custom_tooltip(for_text : String) -> Object:

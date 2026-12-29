@@ -30,7 +30,11 @@
 | flower-2 | Botão MEDITAR (parado) | gerador.tscn > Grade/Acao1 E gerador.gd (ICONE_MEDITAR) |
 | pause | Ação em andamento | gerador.gd e exploracao.gd (ICONE_PARAR) |
 | backpack | Menu: Inventário | interface.tscn > Habilidades/LinkInventario |
-| sprout | Item Ervas e botão Coletar ervas | handler_inventario.gd e exploracao.gd |
+| sprout | Itens de ervas e ação Coletar ervas | handler_inventario.gd, exploracao.tscn e exploracao.gd |
+| glass-water | Ação Tomar água fresca | exploracao.tscn e exploracao.gd |
+| book-open | Ação Estudar | exploracao.tscn > Grade/Estudo e cartao_estudo.gd |
+| bug | Item Carcaça de Buggo | handler_inventario.gd |
+| scroll-text | Botão LOG da barra superior | barra_acoes.gd |
 | brain | Habilidade Fortalecer Concentração | up_clicker_01.gd (icon) |
 | turtle | Habilidade Respiração da Tartaruga | up_gerador_01.gd (icon) |
 | wind | Recurso: Fôlego e habilidade Circulação dos Meridianos | interface.tscn > Recursos/Lista/Folego/Icone e up_gerador_02.gd |
@@ -43,6 +47,9 @@
 | folder-open | Botão Carregar | menu_configuracoes.tscn > Carregar |
 
 ## Resolução (padrão do projeto: 64 px)
+**Todo ícone novo precisa de `Mipmaps > Generate` ligado** (aba Importar > Reimportar).
+Sem isso ele fica serrilhado e destoa dos outros.
+
 Todo SVG, atual ou futuro, deve ter `width="64" height="64"`.
 - Nos botões, o tamanho em tela é limitado por `Button/constants/icon_max_width` (24) no tema.
 - Nos TextureRect, use `Custom Minimum Size` e `Expand Mode = Ignore Size`.

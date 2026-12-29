@@ -1,0 +1,178 @@
+class_name HandlerLog
+extends Node
+## LOG de eventos: danos e acontecimentos importantes, em frases
+##
+## Danos:
+## - um golpe de DANO_RELEVANTE ou mais é anotado na hora
+## - golpes menores são somados, e o total é anotado alguns segundos depois
+##   que os danos param
+##
+## FRASE NOVA: escreva em FRASES (com {marcadores}) e chame registrar()
+## Cada lista pode ter várias versões: uma é sorteada
+
+## Quantos eventos são guardados
+const MAXIMO : int = 100
+## Dano de um único golpe que merece uma frase própria
+const DANO_RELEVANTE : int = 10
+## Segundos sem novos danos até anotar o total acumulado
+const SEGUNDOS_PARA_SOMAR : float = 4.0
+
+## Cor usada em nomes de lugares, itens e reinos
+const COR_DESTAQUE : String = "#ffffff"
+
+const FRASES : Dictionary = {
+	"golpe_forte": ["Um golpe pesado atingiu {parte}: {dano} de dano."],
+	"ferimentos": [
+		"O esforço cobrou o seu preço: {danos}.",
+		"Pequenos ferimentos se acumularam: {danos}.",
+	],
+	"inutilizado": ["Seu {parte} não responde mais. Ele está {estado} até ser tratado."],
+	"buggos_fuga": [
+		"Um grupo de {criatura} surgiu enquanto você coletava ervas. Você conseguiu fugir, mas não ileso: {danos}.",
+		"{criatura} territoriais avançaram pelo mato. Correr foi a única saída, e custou {danos}.",
+	],
+	"buggos_vitoria": [
+		"Um {criatura} solitário atacou. Você pisoteou e se atracou com ele até o fim, saindo ferido ({danos}).",
+	],
+	"carcaca": ["Vitória! Você guardou uma {item}."],
+	"carcaca_sem_espaco": ["Você venceu, mas não há onde guardar outra {item}."],
+	"descoberta_ervas": ["Você encontrou um {lugar}. Agora é possível colhê-las."],
+	"descoberta_agua": ["Você achou um {lugar}! Beber dele recupera o Fôlego depressa."],
+	"estudo_ervas": ["Seus olhos mudaram: nos caules e na seiva há {item} que antes pareciam iguais."],
+	"estudo": ["Você terminou de estudar {item}."],
+	"rompimento": ["Um grande dia: você rompeu para {reino}!"],
+}
+
+## A Referência única desse Handler
+static var ref : HandlerLog
+
+## Danos pequenos ainda não anotados, por parte
+var _acumulado : Dictionary = {}
+## Conta o silêncio depois do último dano
+var _espera : Timer
+
+## O Check único desse Handler
+func _enter_tree() -> void:
+	if not ref:
+		ref = self
+		return
+	
+	queue_free()
+
+## Disparado quando um evento novo é anotado
+signal evento_registrado
+
+## Cria o contador e passa a ouvir os acontecimentos
+func _ready() -> void:
+	_espera = Timer.new()
+	_espera.one_shot = true
+	_espera.timeout.connect(_anotar_acumulado)
+	add_child(_espera)
+	
+	HandlerCorpo.ref.dano_sofrido.connect(_on_dano_sofrido)
+	HandlerBuggos.ref.ataque.connect(_on_ataque)
+	HandlerExploracao.ref.descoberta.connect(_on_descoberta)
+	HandlerEstudo.ref.estudo_alterado.connect(_on_estudo_alterado)
+	HandlerReinos.ref.reino_rompido.connect(_on_reino_rompido)
+
+## Todos os eventos, do mais novo para o mais antigo
+func eventos() -> Array:
+	return Jogo.ref.data.eventos
+
+## O evento mais novo ("" se ainda não houve nenhum)
+func ultimo() -> String:
+	return "" if eventos().is_empty() else eventos()[0]
+
+## Anota um evento (aceita BBCode)
+func registrar(texto : String) -> void:
+	eventos().push_front(texto)
+	if eventos().size() > MAXIMO:
+		eventos().resize(MAXIMO)
+	
+	evento_registrado.emit()
+
+## Sorteia uma versão da frase e preenche os marcadores
+func _frase(chave : String, valores : Dictionary = {}) -> String:
+	var versoes : Array = FRASES[chave]
+	return String(versoes.pick_random()).format(valores)
+
+## Destaca um nome
+func _destaque(texto : String) -> String:
+	return "[color=%s]%s[/color]" % [COR_DESTAQUE, texto]
+
+## "-4 em braço esquerdo, -2 em torso", em vermelho
+func _lista_danos(danos : Dictionary) -> String:
+	if danos.is_empty():
+		return "nada além do susto"
+	
+	var pedacos : PackedStringArray = PackedStringArray()
+	for parte in danos:
+		var nome : String = HandlerCorpo.NOMES_PARTES[parte]
+		pedacos.append("-%s em %s" % [danos[parte], nome.to_lower()])
+	
+	return Ganhos.penalidade(", ".join(pedacos))
+
+## Golpe forte é anotado na hora; os pequenos entram na soma
+func _on_dano_sofrido(parte : String, quantidade : int, anotar : bool) -> void:
+	if anotar:
+		if quantidade >= DANO_RELEVANTE:
+			var nome : String = HandlerCorpo.NOMES_PARTES[parte]
+			registrar(_frase("golpe_forte", {"parte": nome.to_lower(), "dano": Ganhos.penalidade(str(quantidade))}))
+		else:
+			_acumulado[parte] = _acumulado.get(parte, 0) + quantidade
+			## Cada dano novo recomeça a contagem
+			_espera.start(SEGUNDOS_PARA_SOMAR)
+	
+	if HandlerCorpo.ref.vida(parte) <= 0:
+		_anotar_inutilizado(parte)
+
+## Braços e pernas zerados ganham um aviso
+func _anotar_inutilizado(parte : String) -> void:
+	if not (parte.begins_with("braco") or parte.begins_with("perna")):
+		return
+	
+	var nome : String = HandlerCorpo.NOMES_PARTES[parte]
+	var estado : String = "inutilizada" if parte.begins_with("perna") else "inutilizado"
+	var frase : String = _frase("inutilizado", {"parte": nome.to_lower(), "estado": estado})
+	## "Seu perna" não existe
+	if parte.begins_with("perna"):
+		frase = frase.replace("Seu ", "Sua ").replace("Ele está", "Ela está")
+	
+	registrar(Ganhos.penalidade(frase))
+
+## Anota a soma dos danos pequenos
+func _anotar_acumulado() -> void:
+	if _acumulado.is_empty():
+		return
+	
+	registrar(_frase("ferimentos", {"danos": _lista_danos(_acumulado)}))
+	_acumulado.clear()
+
+func _on_ataque(venceu : bool, danos : Dictionary, carcaca : bool) -> void:
+	var criatura : String = _destaque("Buggo" if venceu else "Buggos")
+	var chave : String = "buggos_vitoria" if venceu else "buggos_fuga"
+	var texto : String = _frase(chave, {"criatura": criatura, "danos": _lista_danos(danos)})
+	
+	if venceu:
+		var item : String = _destaque(HandlerInventario.ref.nome("carcaca_buggo"))
+		texto += " " + Ganhos.bonus(_frase("carcaca" if carcaca else "carcaca_sem_espaco", {"item": item}))
+	
+	registrar(texto)
+
+func _on_descoberta(etapa : int) -> void:
+	if etapa == 1:
+		registrar(_frase("descoberta_ervas", {"lugar": _destaque("campo com ervas")}))
+	elif etapa == 2:
+		registrar(_frase("descoberta_agua", {"lugar": _destaque("riacho de água fresca")}))
+
+func _on_estudo_alterado(item : String) -> void:
+	if not HandlerEstudo.ref.completo(item):
+		return
+	
+	if item == "ervas":
+		registrar(_frase("estudo_ervas", {"item": _destaque("ervas verdes e azuis")}))
+	else:
+		registrar(_frase("estudo", {"item": _destaque(HandlerInventario.ref.nome(item))}))
+
+func _on_reino_rompido(_reino : int) -> void:
+	registrar(Ganhos.bonus(_frase("rompimento", {"reino": HandlerReinos.ref.nome()})))

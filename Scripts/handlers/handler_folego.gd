@@ -43,7 +43,15 @@ func gastar_treino() -> Error:
 	
 	return Error.OK
 
-## Recupera o Fôlego de um ciclo de meditação (nunca acima do máximo)
-func descansar() -> void:
-	Jogo.ref.data.folego = mini(folego() + RECUPERACAO_POR_CICLO, FOLEGO_MAXIMO)
+## Retorna se o Fôlego está no máximo
+func cheio() -> bool:
+	return folego() >= FOLEGO_MAXIMO
+
+## Recupera uma quantidade de Fôlego (nunca acima do máximo)
+func recuperar(quantity : int) -> void:
+	Jogo.ref.data.folego = mini(folego() + quantity, FOLEGO_MAXIMO)
 	folego_alterado.emit()
+
+## Recupera o Fôlego de um ciclo de meditação
+func descansar() -> void:
+	recuperar(RECUPERACAO_POR_CICLO)

@@ -1,0 +1,180 @@
+class_name BarraAcoes
+extends PanelContainer
+## Barra no topo da tela, ligada ao menu lateral, dividida ao meio:
+## - esquerda: a ação mais recente, para acompanhar e acionar de qualquer tela
+## - direita: botão do LOG de eventos e a última mensagem anotada
+##
+## O lado da ação é um "espelho" do cartão verdadeiro: copia texto, ícone,
+## andamento e estado, e o clique aciona o botão do próprio cartão
+##
+## As duas metades se alinham sozinhas com as colunas das telas (nó "Visão")
+
+const BOTAO_DICA : Script = preload("res://Cenários/Interfaces/Componentes/botao_com_dica.gd")
+const ICONE_LOG : Texture2D = preload("res://assets/Icons/scroll-text.svg")
+
+## Margens das grades das telas dentro de "Visão" (offset_left e offset_right)
+const GRADE_ESQUERDA : float = 6.0
+const GRADE_DIREITA : float = 8.0
+
+## Nome da ação mostrada ("" = nenhuma)
+var _acao : String = ""
+## Nós da barra
+var _margem : MarginContainer
+var _botao : Button
+var _titulo : Label
+var _info : Label
+var _progresso : ProgressBar
+var _botao_log : Button
+var _mensagem : RichTextLabel
+
+## Nó "Visão" da Interface, usado para alinhar a barra
+@onready var _visao : Control = get_parent().get_node("HBoxContainer/Visão")
+
+## Monta a barra e passa a ouvir as ações e o LOG
+func _ready() -> void:
+	_margem = MarginContainer.new()
+	for lado in ["margin_top", "margin_bottom"]:
+		_margem.add_theme_constant_override(lado, 4)
+	add_child(_margem)
+	
+	var linha : HBoxContainer = HBoxContainer.new()
+	## Somado à largura do separador, dá o mesmo vão das colunas das telas (10)
+	linha.add_theme_constant_override("separation", 3)
+	_margem.add_child(linha)
+	
+	_montar_acao(_criar_metade(linha))
+	linha.add_child(VSeparator.new())
+	_montar_log(_criar_metade(linha))
+	
+	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
+	HandlerLog.ref.evento_registrado.connect(atualizar_log)
+	_visao.resized.connect(_alinhar, CONNECT_DEFERRED)
+	resized.connect(_alinhar, CONNECT_DEFERRED)
+	_alinhar.call_deferred()
+	atualizar_log()
+
+## Uma metade da barra, com o conteúdo centralizado
+func _criar_metade(linha : HBoxContainer) -> HBoxContainer:
+	var metade : HBoxContainer = HBoxContainer.new()
+	metade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	metade.alignment = BoxContainer.ALIGNMENT_CENTER
+	metade.add_theme_constant_override("separation", 10)
+	linha.add_child(metade)
+	return metade
+
+## Botão à esquerda; nome, frase e barra de andamento à direita
+func _montar_acao(metade : HBoxContainer) -> void:
+	_botao = _criar_botao(190)
+	_botao.visible = false
+	_botao.pressed.connect(_on_acao_pressed)
+	metade.add_child(_botao)
+	
+	var coluna : VBoxContainer = VBoxContainer.new()
+	coluna.custom_minimum_size = Vector2(200, 0)
+	coluna.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	coluna.add_theme_constant_override("separation", 1)
+	metade.add_child(coluna)
+	
+	_titulo = _criar_texto(Color(0.85, 0.85, 0.85))
+	_titulo.text = "Nenhuma ação recente"
+	coluna.add_child(_titulo)
+	
+	_info = _criar_texto(Color(0.55, 0.55, 0.55))
+	coluna.add_child(_info)
+	
+	_progresso = ProgressBar.new()
+	_progresso.custom_minimum_size = Vector2(0, 4)
+	_progresso.max_value = 1.0
+	_progresso.step = 0.001
+	_progresso.show_percentage = false
+	_progresso.visible = false
+	coluna.add_child(_progresso)
+
+## Botão do LOG e, ao lado, a última mensagem
+func _montar_log(metade : HBoxContainer) -> void:
+	_botao_log = _criar_botao(100)
+	_botao_log.text = "LOG"
+	_botao_log.icon = ICONE_LOG
+	_botao_log.pressed.connect(_on_log_pressed)
+	metade.add_child(_botao_log)
+	
+	_mensagem = RichTextLabel.new()
+	_mensagem.custom_minimum_size = Vector2(300, 48)
+	_mensagem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_mensagem.bbcode_enabled = true
+	_mensagem.scroll_active = false
+	_mensagem.clip_contents = true
+	_mensagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mensagem.add_theme_font_size_override("normal_font_size", 12)
+	metade.add_child(_mensagem)
+
+## Botão da barra, de largura fixa
+func _criar_botao(largura : int) -> Button:
+	var botao : Button = Button.new()
+	botao.set_script(BOTAO_DICA)
+	botao.custom_minimum_size = Vector2(largura, 40)
+	botao.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	botao.focus_mode = Control.FOCUS_NONE
+	botao.clip_text = true
+	botao.add_theme_font_size_override("font_size", 14)
+	return botao
+
+## Texto pequeno, cortado com "..." se não couber
+func _criar_texto(cor : Color) -> Label:
+	var label : Label = Label.new()
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", cor)
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return label
+
+## Ajusta as margens para as metades coincidirem com as colunas das telas
+func _alinhar() -> void:
+	var esquerda : float = _visao.global_position.x + GRADE_ESQUERDA - global_position.x
+	var direita : float = (global_position.x + size.x) - (_visao.global_position.x + _visao.size.x - GRADE_DIREITA)
+	_margem.add_theme_constant_override("margin_left", maxi(0, roundi(esquerda)))
+	_margem.add_theme_constant_override("margin_right", maxi(0, roundi(direita)))
+
+## Mostra a última mensagem do LOG (a dica do botão traz o texto completo)
+func atualizar_log() -> void:
+	var ultimo : String = HandlerLog.ref.ultimo()
+	_mensagem.text = ultimo if not ultimo.is_empty() else "Nada aconteceu ainda."
+	
+	var sem_cores : RegEx = RegEx.create_from_string("\\[[^\\]]*\\]")
+	_botao_log.tooltip_text = "Abrir o LOG de eventos.\n%s" % sem_cores.sub(ultimo, "", true)
+
+## Guarda a ação mais recente
+func _on_atividade_iniciada(nome : String) -> void:
+	if HandlerAtividade.ref.cartao(nome) != null:
+		_acao = nome
+
+## A cada quadro, copia o estado do cartão verdadeiro
+func _process(_delta : float) -> void:
+	if _acao.is_empty():
+		return
+	
+	var cartao : CartaoAcao = HandlerAtividade.ref.cartao(_acao)
+	_botao.visible = true
+	_botao.text = cartao.botao.text
+	_botao.icon = cartao.botao.icon
+	_botao.tooltip_text = cartao.botao.tooltip_text
+	_botao.disabled = cartao.botao.disabled
+	_titulo.text = cartao.nome_acao + (" (em andamento)" if cartao.botao.button_pressed else "")
+	_info.text = cartao.info.text
+	_progresso.visible = cartao.mostrar_progresso
+	_progresso.value = cartao.progresso.value
+
+## Aciona o botão verdadeiro da ação
+func _on_acao_pressed() -> void:
+	var cartao : CartaoAcao = HandlerAtividade.ref.cartao(_acao)
+	if cartao == null or cartao.botao.disabled:
+		return
+	
+	if cartao.botao.toggle_mode:
+		cartao.botao.button_pressed = not cartao.botao.button_pressed
+	else:
+		cartao.botao.pressed.emit()
+
+## Abre a tela do LOG
+func _on_log_pressed() -> void:
+	(get_parent() as Interface).Pedido_Navegador.emit(Interface.Views.LOG)

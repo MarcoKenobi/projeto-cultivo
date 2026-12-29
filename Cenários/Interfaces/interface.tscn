@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/label_folego.gd" id="folego"]
 [ext_resource type="Texture2D" path="res://assets/Icons/wind.svg" id="wind"]
 [ext_resource type="Texture2D" path="res://assets/Icons/backpack.svg" id="backpack"]
+[ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/barra_acoes.gd" id="barra"]
+[ext_resource type="PackedScene" path="res://Cenários/Telas/Log/log.tscn" id="log"]
 
 [node name="Interface" type="Control" unique_id=466593709]
 texture_filter = 4
@@ -324,10 +326,11 @@ tooltip_text = "Energia que nasce com cada ser, ela influencia o seu potencial d
 \"Uns nascem com uma chama, outros com uma fornalha. Nenhum deles escolheu sua origem, mas podem escolher seu destino.\""
 mouse_filter = 0
 theme_override_font_sizes/font_size = 16
-text = "Energia Inata : 0"
+text = "Energia Inata : 100 / 100"
 script = ExtResource("recurso")
 recurso = "energia_inata"
 nome_em_tela = "Energia Inata"
+campo_limite = "energia_inata_limite"
 
 [node name="Condicionamento" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista" unique_id=1022899528]
 layout_mode = 2
@@ -404,9 +407,10 @@ theme_override_constants/margin_bottom = 10
 [node name="VSeparator" type="VSeparator" parent="HBoxContainer/MarginContainer" unique_id=1791374989]
 layout_mode = 2
 
-[node name="Visão" type="Control" parent="HBoxContainer" unique_id=172384955]
+[node name="Visão" type="MarginContainer" parent="HBoxContainer" unique_id=172384955]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_top = 68
 
 [node name="TelaClicker" parent="HBoxContainer/Visão" unique_id=72442575 node_paths=PackedStringArray("user_interface") instance=ExtResource("1_18yvo")]
 layout_mode = 1
@@ -450,6 +454,23 @@ visible = false
 layout_mode = 1
 user_interface = NodePath("../../..")
 view = 6
+
+[node name="TelaLog" parent="HBoxContainer/Visão" node_paths=PackedStringArray("user_interface") instance=ExtResource("log")]
+visible = false
+layout_mode = 2
+user_interface = NodePath("../../..")
+view = 7
+
+[node name="BarraAcoes" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 289.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 68.0
+grow_horizontal = 2
+script = ExtResource("barra")
 
 [node name="MenuConfiguracoes" parent="." unique_id=171262100 instance=ExtResource("config")]
 visible = false

@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://c757euolttoaf"]
 
 [ext_resource type="Script" uid="uid://232cbrxo552u" path="res://Cenários/Telas/Gerador/gerador.gd" id="1_4q2ja"]
-[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/Componentes/label_interna.gd" id="2_yf55o"]
 [ext_resource type="Texture2D" uid="uid://dp20p188vllsm" path="res://assets/Icons/flower-2.svg" id="3_flor"]
 [ext_resource type="PackedScene" path="res://Cenários/Interfaces/Componentes/cartao_acao.tscn" id="4_cartao"]
 
@@ -14,29 +13,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_4q2ja")
 
-[node name="Label" type="Label" parent="." unique_id=1938785999]
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 40.0
-offset_bottom = 120.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 28
-text = "Energia Interna"
-horizontal_alignment = 1
-vertical_alignment = 1
-script = ExtResource("2_yf55o")
-
 [node name="Grade" type="GridContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 130.0
-offset_right = -16.0
-offset_bottom = -16.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/h_separation = 10
@@ -45,6 +30,7 @@ columns = 2
 
 [node name="Acao1" parent="Grade" instance=ExtResource("4_cartao")]
 layout_mode = 2
+nome_acao = "Meditação"
 texto_botao = "MEDITAR"
 icone_botao = ExtResource("3_flor")
 dica_botao = "Clique para começar ou parar de meditar.

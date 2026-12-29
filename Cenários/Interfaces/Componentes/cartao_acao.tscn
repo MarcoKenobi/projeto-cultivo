@@ -5,7 +5,7 @@
 
 [node name="CartaoAcao" type="PanelContainer"]
 offset_right = 400.0
-offset_bottom = 240.0
+offset_bottom = 120.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("1_cartao")
@@ -29,33 +29,43 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 20
 script = ExtResource("2_dica")
 
-[node name="Progresso" type="ProgressBar" parent="Margem/Conteudo"]
-custom_minimum_size = Vector2(220, 4)
+[node name="Zona" type="VBoxContainer" parent="Margem/Conteudo"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Progresso" type="ProgressBar" parent="Margem/Conteudo/Zona"]
+custom_minimum_size = Vector2(220, 6)
 layout_mode = 2
 size_flags_horizontal = 4
-mouse_filter = 2
 max_value = 1.0
 step = 0.001
 show_percentage = false
 
-[node name="Info" type="Label" parent="Margem/Conteudo"]
+[node name="Info" type="Label" parent="Margem/Conteudo/Zona"]
 layout_mode = 2
+mouse_filter = 0
 theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="AlternarDetalhes" type="Button" parent="Margem/Conteudo"]
+[node name="Janela" type="PanelContainer" parent="."]
+visible = false
+top_level = true
+z_index = 100
 layout_mode = 2
-size_flags_horizontal = 4
-focus_mode = 0
-theme_type_variation = &"BotaoMenu"
-theme_override_font_sizes/font_size = 14
-toggle_mode = true
-text = "Ver detalhes"
-flat = true
+mouse_filter = 2
 
-[node name="Detalhes" type="RichTextLabel" parent="Margem/Conteudo"]
+[node name="Margem" type="MarginContainer" parent="Janela"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Detalhes" type="RichTextLabel" parent="Janela/Margem"]
+custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/normal_font_size = 14

@@ -1,19 +1,26 @@
 class_name TelaExploracao
 extends Control
 ## Tela de Estudo e Exploração
-## Primeira ação: "Explorar os campos". Depois de algumas explorações completas,
-## o campo de ervas é descoberto e a mesma ação vira "Coletar ervas"
 ##
-## As duas funcionam como a meditação: liga e desliga, e a barra mostra o andamento
+## Primeiro lugar (campos): as ações ao ar livre, uma abaixo da outra
+## - "Explorar os campos": a cada etapa concluída libera uma ação nova
+## - "Coletar ervas": aparece na 1ª etapa
+## - "Tomar água fresca": aparece na 2ª etapa, recupera Fôlego rápido
+## As três funcionam como a meditação: liga e desliga, e a barra mostra o andamento
+##
+## Lugar de baixo: "Estudar" (cartao_estudo.gd)
 
-## Segundos de cada exploração
-const DURACAO_EXPLORAR : float = 4.0
-## Segundos para coletar uma erva
-const DURACAO_COLETAR : float = 3.0
+## Segundos de cada ciclo, por ação
+const DURACOES : Dictionary = {"explorar": 4.0, "coletar": 3.0, "agua": 1.0}
+## Fôlego recuperado a cada ciclo tomando água
+const FOLEGO_POR_AGUA : int = 5
 
-## Ícones do botão
-const ICONE_EXPLORAR : Texture2D = preload("res://assets/Icons/compass.svg")
-const ICONE_COLETAR : Texture2D = preload("res://assets/Icons/sprout.svg")
+## Ícones dos botões
+const ICONES : Dictionary = {
+	"explorar": preload("res://assets/Icons/compass.svg"),
+	"coletar": preload("res://assets/Icons/sprout.svg"),
+	"agua": preload("res://assets/Icons/glass-water.svg"),
+}
 const ICONE_PARAR : Texture2D = preload("res://assets/Icons/pause.svg")
 
 ##Referência para Interface do Usuário
@@ -21,92 +28,164 @@ const ICONE_PARAR : Texture2D = preload("res://assets/Icons/pause.svg")
 ## Referência para Visão/Views na navegação
 @export var view: Interface.Views
 
-## Cartão da ação (primeiro lugar da grade)
-@onready var cartao : CartaoAcao = $Grade/Acao1
-## Botão e barra (ficam dentro do cartão)
-@onready var button : Button = cartao.botao
-@onready var progresso : ProgressBar = cartao.progresso
-## Timer de cada ciclo
+## Cartões das ações, guardados pelo nome da ação
+@onready var _cartoes : Dictionary = {
+	"explorar": $Grade/Campos/Lista/Explorar,
+	"coletar": $Grade/Campos/Lista/Coletar,
+	"agua": $Grade/Campos/Lista/Agua,
+}
+## Timer de cada ciclo (só uma ação acontece por vez)
 @onready var timer : Timer = $Timer
 
-## Liga os sinais e Faz pedido da Navegação
+## Ação em andamento ("" = nenhuma)
+var _ativa : String = ""
+## Último item coletado, para mostrar na frase
+var _ultima_coleta : String = ""
+## Um ataque interrompeu a coleta (a frase avisa até a próxima coleta)
+var _atacado : bool = false
+
+## Liga os sinais, registra os cartões e Faz pedido da Navegação
 func _ready() -> void:
 	visible = false
 	
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
-	button.toggled.connect(_on_button_toggled)
+	for nome in _cartoes:
+		var cartao : CartaoAcao = _cartoes[nome]
+		cartao.botao.toggled.connect(_on_botao_alternado.bind(nome))
+		HandlerAtividade.ref.registrar(nome, cartao)
+	
 	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
+	HandlerFolego.ref.folego_alterado.connect(atualizar_info)
+	HandlerInventario.ref.inventario_alterado.connect(atualizar_info.unbind(1))
+	HandlerEstudo.ref.estudo_alterado.connect(_on_estudo_alterado)
 	atualizar_info()
 
-## Preenche a barra enquanto a ação está em andamento
+## Preenche a barra da ação em andamento
 func _process(_delta : float) -> void:
-	if timer.is_stopped():
-		progresso.value = 0.0
-		return
-	
-	progresso.value = 1.0 - timer.time_left / timer.wait_time
+	for nome in _cartoes:
+		var andamento : float = 0.0
+		if nome == _ativa and not timer.is_stopped():
+			andamento = 1.0 - timer.time_left / timer.wait_time
+		_cartoes[nome].progresso.value = andamento
 
-## Segundos do ciclo atual (explorar ou coletar)
-func duracao() -> float:
-	return DURACAO_COLETAR if HandlerExploracao.ref.campo_descoberto() else DURACAO_EXPLORAR
-
-## Liga ou desliga a ação
-func _on_button_toggled(toggled_on : bool) -> void:
-	if toggled_on:
-		HandlerAtividade.ref.iniciar("exploracao")
-		timer.start(duracao())
-	else:
+## Liga ou desliga uma ação
+func _on_botao_alternado(ligado : bool, nome : String) -> void:
+	if ligado:
+		## Primeiro avisa (isso desliga a ação anterior), depois começa a nova
+		HandlerAtividade.ref.iniciar(nome)
+		_ativa = nome
+		if nome == "coletar":
+			_atacado = false
+		timer.start(DURACOES[nome])
+	elif _ativa == nome:
+		_ativa = ""
 		timer.stop()
 	
 	atualizar_info()
 
 ## Para quando o personagem começa outra coisa
-func _on_atividade_iniciada(nome : String) -> void:
-	if nome != "exploracao":
-		button.button_pressed = false
+func _on_atividade_iniciada(iniciada : String) -> void:
+	for nome in _cartoes:
+		if nome != iniciada:
+			_cartoes[nome].botao.button_pressed = false
 
-## Fim de um ciclo: conta a exploração ou guarda uma erva
+## Fim de um ciclo: cada ação faz a sua parte e decide se continua
 func _on_timer_timeout() -> void:
-	if not HandlerExploracao.ref.campo_descoberto():
-		HandlerExploracao.ref.registrar_exploracao()
-		## Descobriu agora: para, para o jogador ver a ação nova
-		if HandlerExploracao.ref.campo_descoberto():
-			button.button_pressed = false
-			return
-	else:
-		HandlerInventario.ref.adicionar("ervas")
-		## Sem espaço: para de coletar
-		if HandlerInventario.ref.cheio("ervas"):
-			button.button_pressed = false
+	var continuar : bool = true
+	match _ativa:
+		"explorar":
+			## Ao descobrir algo novo, para, para o jogador ver a ação nova
+			continuar = not HandlerExploracao.ref.registrar_exploracao()
+		"coletar":
+			## Um Buggo pode aparecer: o personagem larga a coleta para correr ou lutar
+			if HandlerBuggos.ref.arriscar_ataque():
+				_atacado = true
+				_ultima_coleta = ""
+				Flutuante.mostrar(user_interface, "Buggos!", Color(Ganhos.COR_PENALIDADE))
+				continuar = false
+			else:
+				_ultima_coleta = HandlerExploracao.ref.coletar()
+				continuar = HandlerExploracao.ref.pode_coletar()
+		"agua":
+			HandlerFolego.ref.recuperar(FOLEGO_POR_AGUA)
+			continuar = not HandlerFolego.ref.cheio()
+		_:
 			return
 	
-	timer.start(duracao())
+	if continuar:
+		timer.start(DURACOES[_ativa])
+		atualizar_info()
+	else:
+		_cartoes[_ativa].botao.button_pressed = false
+
+## Ajusta botões, frases e o que já está liberado
+func atualizar_info() -> void:
+	_atualizar_explorar()
+	_atualizar_coletar()
+	_atualizar_agua()
+
+func _atualizar_explorar() -> void:
+	var acabou : bool = HandlerExploracao.ref.concluida()
+	_atualizar_botao("explorar", "Explorar os campos", acabou)
+	
+	var info : Label = _cartoes["explorar"].info
+	if acabou:
+		info.text = "Nada novo por aqui, por enquanto."
+	else:
+		info.text = "Explorações: %s / %s" % [HandlerExploracao.ref.exploracoes(), HandlerExploracao.ref.meta()]
+
+func _atualizar_coletar() -> void:
+	_cartoes["coletar"].visible = HandlerExploracao.ref.ervas_descobertas()
+	var sem_espaco : bool = not HandlerExploracao.ref.pode_coletar()
+	_atualizar_botao("coletar", "Coletar ervas", sem_espaco)
+	
+	var info : Label = _cartoes["coletar"].info
+	var so_medicinais : bool = not HandlerEstudo.ref.completo("ervas")
+	if _atacado:
+		info.text = "Ataque de Buggos! Veja o LOG."
+	elif sem_espaco and so_medicinais:
+		info.text = "Já há ervas o bastante para estudar."
+	elif sem_espaco:
+		info.text = "Sem espaço no inventário."
+	elif not _ultima_coleta.is_empty():
+		var quantos : int = HandlerInventario.ref.quantidade(_ultima_coleta)
+		info.text = "Coletou: %s (%s / %s)" % [HandlerInventario.ref.nome(_ultima_coleta), quantos, HandlerInventario.ref.maximo(_ultima_coleta)]
+	elif not so_medicinais:
+		info.text = "Agora você sabe separar o que colhe."
+	else:
+		var em_maos : int = HandlerInventario.ref.quantidade("ervas")
+		info.text = "Ervas: %s / %s" % [em_maos, em_maos + HandlerExploracao.ref.ervas_que_faltam()]
+
+func _atualizar_agua() -> void:
+	_cartoes["agua"].visible = HandlerExploracao.ref.agua_descoberta()
+	var cheio : bool = HandlerFolego.ref.cheio()
+	_atualizar_botao("agua", "Tomar água fresca", cheio)
+	
+	var info : Label = _cartoes["agua"].info
+	if cheio:
+		info.text = "Fôlego cheio."
+	else:
+		info.text = "Riacho: +%s de Fôlego por segundo" % FOLEGO_POR_AGUA
+
+## Texto, ícone e trava de um botão. Em andamento nunca fica travado
+func _atualizar_botao(nome : String, texto : String, travado : bool) -> void:
+	var botao : Button = _cartoes[nome].botao
+	botao.disabled = travado and not botao.button_pressed
+	botao.text = "PARAR" if botao.button_pressed else texto
+	botao.icon = ICONE_PARAR if botao.button_pressed else ICONES[nome]
+
+## Avisa quando um estudo termina, pois coisas podem mudar
+func _on_estudo_alterado(item : String) -> void:
+	if HandlerEstudo.ref.completo(item):
+		var aviso : String = "Estudo completo: %s" % HandlerInventario.ref.nome(item)
+		Flutuante.mostrar(user_interface, aviso, Color(Ganhos.COR_BONUS))
+		if item == "ervas":
+			_ultima_coleta = ""
+	
 	atualizar_info()
 
-## Ajusta o botão e o texto conforme a fase da exploração
-func atualizar_info() -> void:
-	var descoberto : bool = HandlerExploracao.ref.campo_descoberto()
-	button.disabled = descoberto and HandlerInventario.ref.cheio("ervas")
-	
-	if button.button_pressed:
-		button.text = "PARAR"
-		button.icon = ICONE_PARAR
-	elif descoberto:
-		button.text = "Coletar ervas"
-		button.icon = ICONE_COLETAR
-	else:
-		button.text = "Explorar os campos"
-		button.icon = ICONE_EXPLORAR
-	
-	if not descoberto:
-		cartao.info.text = "Explorações: %s / %s" % [HandlerExploracao.ref.exploracoes(), HandlerExploracao.EXPLORACOES_NECESSARIAS]
-	elif button.disabled:
-		cartao.info.text = "Inventário cheio de ervas."
-	else:
-		cartao.info.text = "Ervas: %s / %s" % [HandlerInventario.ref.quantidade("ervas"), HandlerInventario.ref.maximo("ervas")]
-
 ## Aguarda pedido para ativar visão dessa Cena na Navegação
-## A ação continua rodando mesmo com a tela escondida
+## As ações continuam rodando mesmo com a tela escondida
 func _on_Pedido_Navegador(requested_view : Interface.Views) -> void:
 	if requested_view == view:
 		atualizar_info()

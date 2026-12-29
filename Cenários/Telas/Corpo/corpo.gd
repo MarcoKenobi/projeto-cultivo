@@ -16,8 +16,9 @@ extends Control
 ## Texto com os efeitos dos ferimentos
 @onready var efeitos : RichTextLabel = $Centro/Layout/Efeitos
 
-## Barra e número de cada parte, guardados pelo nome da parte
+## Barra, trecho bloqueado e número de cada parte, guardados pelo nome da parte
 var _barras : Dictionary = {}
+var _bloqueios : Dictionary = {}
 var _valores : Dictionary = {}
 ## Preenchimento vermelho usado nas partes feridas
 var _barra_ferida : StyleBoxFlat
@@ -36,7 +37,9 @@ func _ready() -> void:
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 	atualizar()
 
-## Uma linha: nome da parte, barra e "vida / máximo"
+## Uma linha: nome da parte, barra e "vida / limite"
+## A barra inteira vale o potencial: o limite atual fica à esquerda, e o resto,
+## escuro, é o trecho que ainda precisa ser conquistado
 func _criar_linha(parte : String) -> void:
 	var linha : HBoxContainer = HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 12)
@@ -46,12 +49,24 @@ func _criar_linha(parte : String) -> void:
 	nome.custom_minimum_size = Vector2(150, 0)
 	linha.add_child(nome)
 	
+	var faixa : HBoxContainer = HBoxContainer.new()
+	faixa.custom_minimum_size = Vector2(220, 10)
+	faixa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	faixa.add_theme_constant_override("separation", 0)
+	linha.add_child(faixa)
+	
 	var barra : ProgressBar = ProgressBar.new()
-	barra.custom_minimum_size = Vector2(220, 10)
-	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	barra.max_value = HandlerCorpo.VIDA_MAXIMA
+	barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	## A ProgressBar não estica na vertical sozinha: sem isto vira uma linha fina
+	barra.size_flags_vertical = Control.SIZE_FILL
+	barra.custom_minimum_size = Vector2(0, 10)
 	barra.show_percentage = false
-	linha.add_child(barra)
+	faixa.add_child(barra)
+	
+	var bloqueio : ColorRect = ColorRect.new()
+	bloqueio.color = Color(0.17, 0.17, 0.17)
+	bloqueio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	faixa.add_child(bloqueio)
 	
 	var valor : Label = Label.new()
 	valor.custom_minimum_size = Vector2(90, 0)
@@ -60,6 +75,7 @@ func _criar_linha(parte : String) -> void:
 	
 	lista.add_child(linha)
 	_barras[parte] = barra
+	_bloqueios[parte] = bloqueio
 	_valores[parte] = valor
 
 ## Atualiza barras, números e o resumo dos efeitos
@@ -67,12 +83,21 @@ func _criar_linha(parte : String) -> void:
 func atualizar() -> void:
 	for parte in _barras:
 		var vida : int = HandlerCorpo.ref.vida(parte)
+		var limite : int = HandlerCorpo.ref.limite(parte)
 		var barra : ProgressBar = _barras[parte]
+		var bloqueio : ColorRect = _bloqueios[parte]
 		var valor : Label = _valores[parte]
-		barra.value = vida
-		valor.text = "%s / %s" % [vida, HandlerCorpo.VIDA_MAXIMA]
 		
-		if vida < HandlerCorpo.VIDA_MAXIMA:
+		## A largura de cada trecho segue a proporção limite / potencial
+		var resto : int = HandlerCorpo.ref.potencial() - limite
+		barra.max_value = limite
+		barra.value = vida
+		barra.size_flags_stretch_ratio = maxi(1, limite)
+		bloqueio.visible = resto > 0
+		bloqueio.size_flags_stretch_ratio = maxi(1, resto)
+		valor.text = "%s / %s" % [vida, limite]
+		
+		if HandlerCorpo.ref.ferida(parte):
 			barra.add_theme_stylebox_override("fill", _barra_ferida)
 			valor.add_theme_color_override("font_color", Color(Ganhos.COR_PENALIDADE))
 		else:
@@ -85,6 +110,7 @@ func atualizar() -> void:
 		for parte in HandlerCorpo.ref.bracos_inutilizados():
 			texto += "\n" + Ganhos.penalidade("%s inutilizado" % HandlerCorpo.NOMES_PARTES[parte])
 	
+	texto += "\n\nPotencial de nascença (Energia Inata): %s. O trecho escuro ainda não foi alcançado." % HandlerCorpo.ref.potencial()
 	efeitos.text = "[center]%s[/center]" % texto
 
 ## Funcão que Ativa a visão dessa Cena na Navegação

@@ -46,6 +46,10 @@ func _ready() -> void:
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
 	## Outra ação (treino, exploração) interrompe a meditação
 	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
+	## Comprar habilidade gasta energia: atualiza depois que o nível subir
+	HandlerInterna.ref.interna_consumida.connect(atualizar_info.unbind(1), CONNECT_DEFERRED)
+	## Para a barra superior poder mostrar e acionar a meditação
+	HandlerAtividade.ref.registrar("meditacao", cartao)
 	atualizar_info()
 
 

@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://b2vuf2ffb4xph"]
 
 [ext_resource type="Script" uid="uid://bp56ap7esmigp" path="res://Cenários/Telas/Clicker/clicker.gd" id="1_cpq3n"]
-[ext_resource type="Script" uid="uid://cqx6uutmmpgw8" path="res://Cenários/Interfaces/Componentes/label_interna.gd" id="2_upg0w"]
 [ext_resource type="Texture2D" uid="uid://cgna5kner0fe8" path="res://assets/Icons/dumbbell.svg" id="3_dumb"]
 [ext_resource type="PackedScene" path="res://Cenários/Interfaces/Componentes/cartao_acao.tscn" id="4_cartao"]
 
@@ -14,29 +13,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_cpq3n")
 
-[node name="Label" type="Label" parent="." unique_id=1295889412]
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 40.0
-offset_bottom = 120.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 28
-text = "Energia Interna"
-horizontal_alignment = 1
-vertical_alignment = 1
-script = ExtResource("2_upg0w")
-
 [node name="Grade" type="GridContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 130.0
-offset_right = -16.0
-offset_bottom = -16.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/h_separation = 10
@@ -45,6 +30,7 @@ columns = 2
 
 [node name="Acao1" parent="Grade" instance=ExtResource("4_cartao")]
 layout_mode = 2
+nome_acao = "Treino"
 texto_botao = "TREINAR"
 icone_botao = ExtResource("3_dumb")
 dica_botao = "Cada clique é uma sequência de treino.

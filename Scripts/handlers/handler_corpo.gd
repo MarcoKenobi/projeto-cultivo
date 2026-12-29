@@ -8,9 +8,12 @@ extends Node
 ##     HandlerCorpo.ref.tratar("braco_esquerdo", 5)
 ## Os nomes das partes são os de "saude_corpo" em data.gd
 ## A morte do personagem ainda NÃO foi criada
+##
+## DURABILIDADE:
+## - potencial: o limite de Energia Inata (nascimento), igual para todas as partes
+## - limite(parte): o quanto a parte aguenta hoje = potencial x teto da parte (%)
+## Reduzir a Energia Inata reduz o limite de todas as partes, sozinho
 
-## Vida máxima de cada parte
-const VIDA_MAXIMA : int = 100
 ## Menor eficiência dos braços (0.1 = 10%), para o treino nunca parar de vez
 const EFICIENCIA_MINIMA_BRACOS : float = 0.1
 ## Quanto um braço inutilizado (vida 0) ainda derruba a eficiência, além da média
@@ -52,16 +55,34 @@ func _enter_tree() -> void:
 
 ## Disparado quando a vida de uma parte muda (as futuras barras vão ouvir)
 signal saude_alterada(parte : String, vida : int)
+## Disparado a cada dano sofrido. "anotar" diz se o LOG deve registrá-lo
+## (false quando quem causou o dano já escreve a própria frase)
+signal dano_sofrido(parte : String, quantidade : int, anotar : bool)
 
-## Retorna a vida atual de uma parte
+## Retorna o potencial de uma parte (limite de Energia Inata do personagem)
+func potencial() -> int:
+	return Jogo.ref.data.energia_inata_limite
+
+## Retorna a durabilidade máxima que a parte aguenta hoje
+func limite(parte : String) -> int:
+	return roundi(potencial() * Jogo.ref.data.teto_corpo[parte] / 100.0)
+
+## Retorna a vida atual de uma parte (nunca acima do limite)
 func vida(parte : String) -> int:
-	return Jogo.ref.data.saude_corpo[parte]
+	return mini(Jogo.ref.data.saude_corpo[parte], limite(parte))
+
+## Retorna se a parte está abaixo do seu limite
+func ferida(parte : String) -> bool:
+	return vida(parte) < limite(parte)
 
 ## Retorna o quanto os braços rendem, pela média dos dois (1.0 = 100%)
+## Cada braço conta em relação ao próprio limite: braço sem ferimentos = 100%
 ## Um braço zerado não pode ser usado, e pesa mais do que a metade
 ## Usado pelo Treino: braços feridos geram menos energia
 func eficiencia_bracos() -> float:
-	var media : float = (vida("braco_esquerdo") + vida("braco_direito")) / (2.0 * VIDA_MAXIMA)
+	var esquerdo : float = vida("braco_esquerdo") / float(maxi(1, limite("braco_esquerdo")))
+	var direito : float = vida("braco_direito") / float(maxi(1, limite("braco_direito")))
+	var media : float = (esquerdo + direito) / 2.0
 	if not bracos_inutilizados().is_empty():
 		media *= FATOR_BRACO_INUTILIZADO
 	
@@ -107,24 +128,31 @@ func descansar() -> void:
 	
 	_ciclos_descanso = 0
 	var mais_ferida : String = ""
-	var menor_vida : int = VIDA_MAXIMA
+	var menor_proporcao : float = 1.0
 	for parte in NOMES_PARTES:
-		if vida(parte) < menor_vida:
-			menor_vida = vida(parte)
+		var proporcao : float = vida(parte) / float(maxi(1, limite(parte)))
+		if proporcao < menor_proporcao:
+			menor_proporcao = proporcao
 			mais_ferida = parte
 	
 	if not mais_ferida.is_empty():
 		tratar(mais_ferida, 1)
 
-## Causa dano a uma parte (nunca abaixo de 0)
-func ferir(parte : String, quantity : int) -> void:
-	_definir_vida(parte, vida(parte) - quantity)
+## Causa dano a uma parte (nunca abaixo de 0). Retorna o dano realmente sofrido
+func ferir(parte : String, quantity : int, anotar : bool = true) -> int:
+	var antes : int = vida(parte)
+	_definir_vida(parte, antes - quantity)
+	var sofrido : int = antes - vida(parte)
+	if sofrido > 0:
+		dano_sofrido.emit(parte, sofrido, anotar)
+	
+	return sofrido
 
-## Recupera a vida de uma parte (nunca acima do máximo)
+## Recupera a vida de uma parte (nunca acima do limite)
 func tratar(parte : String, quantity : int) -> void:
 	_definir_vida(parte, vida(parte) + quantity)
 
 ## Único lugar que altera a vida: limita o valor e avisa quem estiver ouvindo
 func _definir_vida(parte : String, valor : int) -> void:
-	Jogo.ref.data.saude_corpo[parte] = clampi(valor, 0, VIDA_MAXIMA)
+	Jogo.ref.data.saude_corpo[parte] = clampi(valor, 0, limite(parte))
 	saude_alterada.emit(parte, vida(parte))

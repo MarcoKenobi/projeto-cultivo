@@ -73,14 +73,33 @@ Para ativar Conversa, troque a cópia `Tela...` em `Visão` pela cena definitiva
 
 ### Nova ação (cartão)
 As telas de Treino, Meditação e Exploração têm uma `Grade` de 4 lugares.
-1. Troque um `Espaco...` por uma instância de `Componentes/cartao_acao.tscn`.
-2. Preencha no Inspetor: texto, ícone, dica, alternável, progresso e detalhes.
+1. Coloque uma instância de `Componentes/cartao_acao.tscn` em um dos lugares.
+2. Preencha no Inspetor: nome da ação, texto, ícone, dica, alternável, progresso e detalhes
+   (`Compacto` serve para empilhar várias, como nos campos).
 3. No script da tela, ligue o signal do `botao` do cartão.
-4. Ações se excluem: chame `HandlerAtividade.ref.iniciar("nome")` ao começar, e pare a sua
+4. Registre o cartão: `HandlerAtividade.ref.registrar("nome", cartao)`. A barra superior passa
+   a mostrá-lo sozinha.
+5. Ações se excluem: chame `HandlerAtividade.ref.iniciar("nome")` ao começar, e pare a sua
    quando `atividade_iniciada` trouxer outro nome.
 
-### Novo item de inventário
-Passo a passo no topo de `handlers/handler_inventario.gd`.
+### Barra superior, detalhes e textos flutuantes
+- Barra superior (ação recente + LOG): `Componentes/barra_acoes.gd`.
+- Janela de detalhes (passar o mouse na barra de andamento ou na frase): `cartao_acao.gd`.
+- Números e avisos que somem: `Flutuante.mostrar(...)`, em `Componentes/flutuante.gd`.
+
+### Exploração, itens e estudo
+- Etapas, liberações e chances da coleta: `handlers/handler_exploracao.gd`.
+- Itens e suas dicas: `handlers/handler_inventario.gd` (passo a passo no topo).
+- Estudo (níveis): `handlers/handler_estudo.gd`; tela em `Telas/Exploracao/cartao_estudo.gd`.
+
+### LOG e Buggos
+- Frases, limite de dano e tempo de soma: `handlers/handler_log.gd`; tela em `Telas/Log/`.
+- Chances e dano dos ataques na coleta: `handlers/handler_buggos.gd`.
+- Evento novo: escreva a frase em `FRASES` e chame `HandlerLog.ref.registrar(...)`.
+
+### Durabilidade do corpo
+Limite de cada parte = Energia Inata (nascimento) x `teto_corpo` (%) em `data.gd`.
+Para melhorar uma parte no futuro, aumente o teto dela (até 100).
 
 ### Reinos de Cultivo
 Nomes, custos e multiplicadores ficam na lista `REINOS` em `Scripts/handlers/handler_reinos.gd`.
@@ -94,8 +113,6 @@ Um bônus ou penalidade novo entra na função do ganho E na função de anális
 ### Fôlego, ferimentos e cura
 - Fôlego (máximo, custo, recuperação): `handlers/handler_folego.gd`; aparece no menu lateral.
 - Ferimentos (chance, dano, cura no descanso, braço inutilizado): `handlers/handler_corpo.gd`.
-- Exploração (quantas até achar ervas): `handlers/handler_exploracao.gd`; durações em
-  `Telas/Exploracao/exploracao.gd`.
 - Telas: `Telas/Corpo/` (durabilidade) e `Telas/Inventario/`.
 
 ### Dicas (tooltips)

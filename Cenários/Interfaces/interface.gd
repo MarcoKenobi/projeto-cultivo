@@ -20,6 +20,10 @@ extends Control
 ## - "Recursos": uma linha (ícone + texto) para cada recurso, incluindo o Fôlego
 ## - "BotaoConfiguracoes": abre o nó MenuConfiguracoes
 ##
+## Barra superior (BarraAcoes): à esquerda a ação mais recente, à direita o LOG
+## (Componentes/barra_acoes.gd). "Visão" é um MarginContainer: a margem de cima
+## reserva o espaço da barra, e as telas não precisam de título no topo
+##
 ## Para criar uma tela nova, veja res://Cenários/GUIA_DO_PROJETO.md
 ## (nomes novos em "Views" sempre no FINAL, pois as cenas guardam o número)
 
@@ -32,6 +36,7 @@ enum Views {
 	CONVERSA,
 	CORPO,
 	INVENTARIO,
+	LOG,
 }
 
 ## Sinal quando algo pede Navegação (Inclui a "view alvo")

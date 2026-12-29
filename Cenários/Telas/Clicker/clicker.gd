@@ -2,7 +2,8 @@ class_name TelaClicker
 extends Control
 ## Tela de Treino (clicker)
 ## Treino é a ação "ativa" do jogo: cada clique gasta Fôlego, gera Energia Interna
-## e pode ferir um dos braços. Números flutuantes mostram o que aconteceu
+## e pode ferir um dos braços. Números flutuantes (Componentes/flutuante.gd)
+## mostram o que aconteceu
 
 
 ## Cartão da ação TREINAR (primeiro lugar da grade)
@@ -34,6 +35,10 @@ func _ready() -> void:
 	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
 	HandlerFolego.ref.folego_alterado.connect(atualizar_info)
+	## Comprar habilidade gasta energia: atualiza depois que o nível subir
+	HandlerInterna.ref.interna_consumida.connect(atualizar_info.unbind(1), CONNECT_DEFERRED)
+	## Para a barra superior poder mostrar e acionar o treino
+	HandlerAtividade.ref.registrar("treino", cartao)
 	atualizar_info()
 
 
@@ -50,7 +55,7 @@ func atualizar_info() -> void:
 	button.disabled = not HandlerFolego.ref.pode_treinar()
 	
 	if button.disabled:
-		cartao.info.text = "Sem Fôlego. Medite para recuperar."
+		cartao.info.text = "Sem Fôlego. Descanse."
 	else:
 		cartao.info.text = "+%s Energia Interna por clique" % ganho()
 	
@@ -65,39 +70,15 @@ func _on_button_pressed() -> void:
 	HandlerAtividade.ref.iniciar("treino")
 	var recebido : int = ganho()
 	cultivar_interna()
-	mostrar_numero_flutuante("+%s" % recebido, Color(0.9, 0.9, 0.9))
+	Flutuante.mostrar(user_interface, "+%s" % recebido, Color(0.9, 0.9, 0.9))
 	
 	## Cada braço ferido ganha o seu aviso, um abaixo do outro
 	var ferimentos : Dictionary = HandlerCorpo.ref.arriscar_treino()
 	var altura : float = 34.0
 	for parte in ferimentos:
 		var aviso : String = "-%s %s" % [ferimentos[parte], HandlerCorpo.NOMES_PARTES[parte]]
-		mostrar_numero_flutuante(aviso, Color(Ganhos.COR_PENALIDADE), altura)
+		Flutuante.mostrar(user_interface, aviso, Color(Ganhos.COR_PENALIDADE), altura)
 		altura += 28.0
-
-## Cria um texto no lugar do mouse, que sobe, some e se apaga sozinho
-## Cada clique cria uma Label nova, por isso vários podem aparecer juntos
-## "altura" desloca o texto para baixo, para o dano não cobrir o ganho
-func mostrar_numero_flutuante(texto : String, cor : Color, altura : float = 0.0) -> void:
-	var numero : Label = Label.new()
-	numero.text = texto
-	numero.add_theme_font_size_override("font_size", 22)
-	numero.add_theme_color_override("font_color", cor)
-	numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(numero)
-	
-	## Posição do mouse, com um pequeno desvio para os números não se empilharem
-	numero.position = get_local_mouse_position() + Vector2(randf_range(-30.0, 30.0), -30.0 + altura)
-	
-	## Tween = animação por código. "set_parallel" faz subir e sumir ao mesmo tempo
-	var tween : Tween = numero.create_tween()
-	tween.set_parallel(true)
-	## Sobe 60 pixels em 0.8 segundo
-	tween.tween_property(numero, "position:y", numero.position.y - 60.0, 0.8)
-	## Transparência vai até 0 (invisível)
-	tween.tween_property(numero, "modulate:a", 0.0, 0.8)
-	## "chain" espera a animação acabar, então apaga a Label da memória
-	tween.chain().tween_callback(numero.queue_free)
 
 ## Funcão que Ativa a visão dessa Cena na Navegação
 ## Atualiza o texto antes de mostrar, pois o Upgrade pode ter sido comprado
