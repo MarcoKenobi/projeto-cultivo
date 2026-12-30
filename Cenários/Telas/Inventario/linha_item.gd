@@ -13,6 +13,8 @@ func montar(item : String) -> void:
 	
 	var icone : TextureRect = TextureRect.new()
 	icone.texture = dados["icone"]
+	## Os ícones são brancos: modulate os pinta sem precisar de outro arquivo
+	icone.modulate = HandlerInventario.ref.cor(item)
 	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icone.custom_minimum_size = Vector2(20, 20)

@@ -21,6 +21,14 @@ func _enter_tree() -> void:
 	
 	queue_free()
 
+## Uma receita é descoberta quando o personagem já sabe separar o ingrediente
+## (ou já tem o ingrediente ou o produto). Só as descobertas aparecem em tela
+func descoberta(item : String) -> bool:
+	var ingrediente : String = RECEITAS[item]["ingrediente"]
+	return HandlerEstudo.ref.completo("ervas") \
+		or HandlerInventario.ref.quantidade(ingrediente) > 0 \
+		or HandlerInventario.ref.quantidade(item) > 0
+
 ## Retorna se há ingredientes e espaço para preparar
 func pode_preparar(item : String) -> bool:
 	var receita : Dictionary = RECEITAS[item]

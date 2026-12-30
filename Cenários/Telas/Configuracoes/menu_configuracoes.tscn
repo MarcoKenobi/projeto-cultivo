@@ -203,7 +203,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.68, 0.68, 1)
 text = "Marco: programação e direção criativa
 Claude (Anthropic): assistência de programação e interface
-Gemini (Google): ideias de balanceamento e código
+DeepSeek: progressão e balanceamento
+Gemini (Google): assistência geral
 Qwen Code (Alibaba): análise de código"
 
 [node name="Separador" type="HSeparator" parent="Centro/Janela/Margem/Lista/Abas/Créditos/Rolagem/Lista" unique_id=1492803771]

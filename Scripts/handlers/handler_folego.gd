@@ -48,6 +48,16 @@ func gastar_treino() -> Error:
 	
 	return Error.OK
 
+## Gasta uma quantidade qualquer de Fôlego (FAILED se não houver)
+func gastar(quantity : int) -> Error:
+	if folego() < quantity:
+		return Error.FAILED
+	
+	Jogo.ref.data.folego = folego() - quantity
+	folego_alterado.emit()
+	
+	return Error.OK
+
 ## Retorna se o Fôlego está no máximo
 func cheio() -> bool:
 	return folego() >= maximo()

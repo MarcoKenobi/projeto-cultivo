@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_estudo.gd" id="7_estudo"]
 [ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_preparo.gd" id="8_preparo"]
 [ext_resource type="Texture2D" path="res://assets/Icons/bandage.svg" id="9_atadura"]
+[ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_analise.gd" id="10_analise"]
 
 [node name="TelaExploracao" type="Control"]
 layout_mode = 3
@@ -49,10 +50,11 @@ size_flags_vertical = 0
 nome_acao = "Exploração"
 texto_botao = "Explorar os campos"
 icone_botao = ExtResource("3_compass")
-dica_botao = "Percorra os arredores em busca de algo útil.
+dica_botao = "Percorra os arredores em busca de algo útil. Gasta Condicionamento para ir mais rápido.
 \"A montanha não esconde seus tesouros, apenas espera quem caminhe devagar o bastante.\""
 alternavel = true
 mostrar_progresso = true
+mostrar_detalhes = true
 compacto = true
 
 [node name="Coletar" parent="Grade/Campos/Lista" instance=ExtResource("2_cartao")]
@@ -62,10 +64,11 @@ size_flags_vertical = 0
 nome_acao = "Coleta"
 texto_botao = "Coletar ervas"
 icone_botao = ExtResource("4_sprout")
-dica_botao = "Colha as ervas do lugar que você encontrou.
+dica_botao = "Colha as ervas do lugar que você encontrou. Gasta Condicionamento para ir mais rápido.
 \"Colha com calma: a raiz arrancada com pressa não volta a crescer.\""
 alternavel = true
 mostrar_progresso = true
+mostrar_detalhes = true
 compacto = true
 
 [node name="Agua" parent="Grade/Campos/Lista" instance=ExtResource("2_cartao")]
@@ -86,24 +89,62 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Estudo" parent="Grade" instance=ExtResource("2_cartao")]
-script = ExtResource("7_estudo")
+[node name="Estudo" type="PanelContainer" parent="Grade"]
 layout_mode = 2
-nome_acao = "Estudo"
-texto_botao = "Estudar"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Lista" type="VBoxContainer" parent="Grade/Estudo"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Analisar" parent="Grade/Estudo/Lista" instance=ExtResource("2_cartao")]
+script = ExtResource("10_analise")
+visible = false
+layout_mode = 2
+size_flags_vertical = 0
+nome_acao = "Análise"
+texto_botao = "Analisar"
 icone_botao = ExtResource("6_livro")
-dica_botao = "Clique para começar ou parar de estudar o item escolhido: cada nível gasta uma unidade.
+dica_botao = "Examine o item escolhido para descobrir as funções dele, ou quem sabe até seus segredos ocultos. Cada nível gasta uma unidade; a Concentração acelera.
 \"Antes de usar uma coisa, um sábio pergunta o que ela é.\""
 alternavel = true
 mostrar_progresso = true
+mostrar_detalhes = true
+compacto = true
 
-[node name="Preparo" parent="Grade" instance=ExtResource("2_cartao")]
-script = ExtResource("8_preparo")
+[node name="Estudar" parent="Grade/Estudo/Lista" instance=ExtResource("2_cartao")]
+script = ExtResource("7_estudo")
 layout_mode = 2
-nome_acao = "Preparo"
-texto_botao = "Preparar"
+size_flags_vertical = 0
+nome_acao = "Estudo"
+texto_botao = "Estudar"
+icone_botao = ExtResource("6_livro")
+dica_botao = "Aprenda o básico sobre o mundo para expandir o seu conhecimento. Não gasta itens; a Concentração acelera.
+\"Quem não conhece o nome das coisas passa por elas sem vê-las.\""
+alternavel = true
+mostrar_progresso = true
+mostrar_detalhes = true
+compacto = true
+
+[node name="Producao" type="PanelContainer" parent="Grade"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Cartao" parent="Grade/Producao" instance=ExtResource("2_cartao")]
+script = ExtResource("8_preparo")
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+nome_acao = "Produção"
+texto_botao = "Produzir"
 icone_botao = ExtResource("9_atadura")
-dica_botao = "Clique para começar ou parar de preparar a receita escolhida: cada unidade gasta ervas já identificadas.
+dica_botao = "Produza a receita escolhida, uma unidade por ciclo, com ervas já identificadas. Gasta Fôlego para ir mais rápido.
 \"A mesma folha é mato na mão de um e remédio na mão de outro.\""
 alternavel = true
 mostrar_progresso = true
+mostrar_detalhes = true
+compacto = true
+

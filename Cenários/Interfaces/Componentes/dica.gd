@@ -21,11 +21,24 @@ const TAMANHO_EXPLICACAO : int = 16
 const TAMANHO_FRASE : int = 15
 ## Fontes do sistema usadas na dica (a primeira que existir)
 const FONTES : PackedStringArray = ["Segoe UI", "Noto Sans", "sans-serif"]
+## Uma linha que começa com esta marca vira um rótulo (ex: "Consumível"),
+## pequeno e azul, no canto de baixo da caixa
+const MARCA_ROTULO : String = "§"
+const TAMANHO_ROTULO : int = 12
+const COR_ROTULO : Color = Color(0.55, 0.78, 1.0)
 
 ## Cria a caixa: explicação em cima, frase em itálico embaixo
 static func criar(texto : String) -> Control:
 	var explicacao : String = texto
 	var frase : String = ""
+	var rotulo : String = ""
+	
+	## Separa o rótulo, que fica sempre no fim do texto
+	var marca : int = texto.find("\n" + MARCA_ROTULO)
+	if marca >= 0:
+		rotulo = texto.substr(marca + 2)
+		texto = texto.substr(0, marca)
+		explicacao = texto
 	
 	## Procura onde começa uma linha com aspas
 	var corte : int = texto.find("\n\"")
@@ -41,6 +54,11 @@ static func criar(texto : String) -> Control:
 		var label : Label = _texto(frase, TAMANHO_FRASE, Color(0.65, 0.65, 0.65))
 		label.add_theme_font_override("font", _fonte(true))
 		caixa.add_child(label)
+	
+	if not rotulo.is_empty():
+		var canto : Label = _texto(rotulo, TAMANHO_ROTULO, COR_ROTULO)
+		canto.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		caixa.add_child(canto)
 	
 	return caixa
 

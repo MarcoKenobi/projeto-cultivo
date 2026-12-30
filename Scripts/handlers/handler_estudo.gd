@@ -9,6 +9,13 @@ extends Node
 ## Níveis da barra de estudo de cada item
 const NIVEL_MAXIMO : int = 10
 
+## Temas de estudo (não gastam item). TEMA NOVO: basta adicionar aqui
+## O progresso fica junto dos itens, em data.estudos, então a chave não pode
+## repetir o nome de um item
+const TEMAS : Dictionary = {
+	"basicos": {"nome": "Princípios Básicos"},
+}
+
 ## A Referência única desse Handler
 static var ref : HandlerEstudo
 
@@ -22,6 +29,20 @@ func _enter_tree() -> void:
 
 ## Disparado quando o nível de estudo de um item muda
 signal estudo_alterado(item : String)
+## Disparado quando o nível de um tema muda
+signal tema_estudado(tema : String)
+
+## "Analisar" é liberado ao completar os Princípios Básicos
+func analise_liberada() -> bool:
+	return completo("basicos")
+
+## Sobe 1 nível de um tema (nada acontece se já estiver completo)
+func estudar_tema(tema : String) -> void:
+	if not TEMAS.has(tema) or completo(tema):
+		return
+	
+	Jogo.ref.data.estudos[tema] = nivel(tema) + 1
+	tema_estudado.emit(tema)
 
 ## Retorna o nível de estudo de um item
 func nivel(item : String) -> int:

@@ -14,14 +14,17 @@ extends Control
 ## Referência para Visão/Views na navegação
 @export var view: Interface.Views
 
+## Largura de cada lado da barra, e largura da barra por ponto de limite
+const LARGURA_LADO : int = 200
+const PIXELS_POR_PONTO : float = 2.4
+
 ## Lista onde as linhas entram
 @onready var lista : VBoxContainer = $Centro/Layout/Partes
 ## Texto com os efeitos dos ferimentos
 @onready var efeitos : RichTextLabel = $Centro/Layout/Efeitos
 
-## Barra, trecho bloqueado e número de cada parte, guardados pelo nome da parte
+## Barra e número de cada parte, guardados pelo nome da parte
 var _barras : Dictionary = {}
-var _bloqueios : Dictionary = {}
 var _valores : Dictionary = {}
 ## Botão de emplasto de cada parte, e o botão do chá
 var _emplastos : Dictionary = {}
@@ -52,50 +55,43 @@ func _ready() -> void:
 	atualizar()
 
 ## Uma linha: nome da parte, barra e "vida / limite"
-## A barra inteira vale o potencial: o limite atual fica à esquerda, e o resto,
-## escuro, é o trecho que ainda precisa ser conquistado
+## Os dois lados da barra têm a mesma largura, então ela fica no centro da tela
+## e cresce para os dois lados quando o limite aumentar
 func _criar_linha(parte : String) -> void:
 	var linha : HBoxContainer = HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 12)
+	linha.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	## Altura fixa: a linha não muda quando o botão aparece ou some
+	linha.custom_minimum_size = Vector2(0, 30)
 	
 	var nome : Label = Label.new()
 	nome.text = HandlerCorpo.NOMES_PARTES[parte]
-	nome.custom_minimum_size = Vector2(150, 0)
+	nome.custom_minimum_size = Vector2(LARGURA_LADO, 0)
+	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	linha.add_child(nome)
 	
-	var faixa : HBoxContainer = HBoxContainer.new()
-	faixa.custom_minimum_size = Vector2(220, 10)
-	faixa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	faixa.add_theme_constant_override("separation", 0)
-	linha.add_child(faixa)
-	
 	var barra : ProgressBar = ProgressBar.new()
-	barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	## A ProgressBar não estica na vertical sozinha: sem isto vira uma linha fina
-	barra.size_flags_vertical = Control.SIZE_FILL
-	barra.custom_minimum_size = Vector2(0, 10)
+	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	barra.show_percentage = false
-	faixa.add_child(barra)
+	linha.add_child(barra)
 	
-	var bloqueio : ColorRect = ColorRect.new()
-	bloqueio.color = Color(0.17, 0.17, 0.17)
-	bloqueio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	faixa.add_child(bloqueio)
+	var lado : HBoxContainer = HBoxContainer.new()
+	lado.custom_minimum_size = Vector2(LARGURA_LADO, 0)
+	lado.add_theme_constant_override("separation", 10)
+	linha.add_child(lado)
 	
 	var valor : Label = Label.new()
-	valor.custom_minimum_size = Vector2(90, 0)
-	valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	linha.add_child(valor)
+	valor.custom_minimum_size = Vector2(60, 0)
+	lado.add_child(valor)
 	
 	var emplasto : Button = _criar_botao(130)
 	emplasto.icon = HandlerInventario.ITENS["emplasto"]["icone"]
 	emplasto.pressed.connect(HandlerCura.ref.aplicar.bind(parte))
-	linha.add_child(emplasto)
+	lado.add_child(emplasto)
 	_emplastos[parte] = emplasto
 	
 	lista.add_child(linha)
 	_barras[parte] = barra
-	_bloqueios[parte] = bloqueio
 	_valores[parte] = valor
 
 ## Botão pequeno com a dica no padrão do jogo
@@ -107,15 +103,21 @@ func _criar_botao(largura : int) -> Button:
 	botao.add_theme_constant_override("icon_max_width", 16)
 	return botao
 
-## Textos e travas dos botões de cura
+## Textos, travas e quem aparece
+## Os botões só aparecem com o item em mãos (ou agindo) e com ferimento
 func _atualizar_botoes() -> void:
 	var quantos : int = HandlerInventario.ref.quantidade("emplasto")
+	var ha_ferida : bool = false
 	for parte in _emplastos:
 		var botao : Button = _emplastos[parte]
+		var ferida : bool = HandlerCorpo.ref.ferida(parte)
+		ha_ferida = ha_ferida or ferida
+		botao.visible = HandlerCura.ref.aplicando(parte) or (ferida and quantos > 0)
 		botao.text = "Agindo..." if HandlerCura.ref.aplicando(parte) else "Emplasto (%s)" % quantos
 		botao.disabled = not HandlerCura.ref.pode_aplicar(parte)
 		botao.tooltip_text = HandlerInventario.ref.dica("emplasto")
 	
+	_botao_cha.visible = HandlerCura.ref.tomando_cha() or (ha_ferida and HandlerInventario.ref.quantidade("cha") > 0)
 	if HandlerCura.ref.tomando_cha():
 		_botao_cha.text = "O chá está agindo..."
 	else:
@@ -132,16 +134,12 @@ func atualizar() -> void:
 		var vida : int = HandlerCorpo.ref.vida(parte)
 		var limite : int = HandlerCorpo.ref.limite(parte)
 		var barra : ProgressBar = _barras[parte]
-		var bloqueio : ColorRect = _bloqueios[parte]
 		var valor : Label = _valores[parte]
 		
-		## A largura de cada trecho segue a proporção limite / potencial
-		var resto : int = HandlerCorpo.ref.potencial() - limite
+		## A largura da barra acompanha o limite da parte
+		barra.custom_minimum_size = Vector2(limite * PIXELS_POR_PONTO, 10)
 		barra.max_value = limite
 		barra.value = vida
-		barra.size_flags_stretch_ratio = maxi(1, limite)
-		bloqueio.visible = resto > 0
-		bloqueio.size_flags_stretch_ratio = maxi(1, resto)
 		valor.text = "%s / %s" % [vida, limite]
 		
 		if HandlerCorpo.ref.ferida(parte):
@@ -157,7 +155,6 @@ func atualizar() -> void:
 		for parte in HandlerCorpo.ref.bracos_inutilizados():
 			texto += "\n" + Ganhos.penalidade("%s inutilizado" % HandlerCorpo.NOMES_PARTES[parte])
 	
-	texto += "\n\nPotencial de nascença (Energia Inata): %s. O trecho escuro ainda não foi alcançado." % HandlerCorpo.ref.potencial()
 	efeitos.text = "[center]%s[/center]" % texto
 
 ## Funcão que Ativa a visão dessa Cena na Navegação

@@ -6,14 +6,15 @@ extends Node
 ## - "nome": o que aparece em tela
 ## - "maximo": quanto se pode carregar
 ## - "icone": imagem do item
+## - "cor" (opcional): pinta o ícone, que é branco; sem ela continua branco
 ## - "dica": texto do tooltip (padrão de dica.gd)
 ## - "dica_estudada" (opcional): tooltip depois de estudar o item por completo
-## - "estudavel" (opcional): false = ainda não aparece no Estudo
+## - "estudavel" (opcional): false = ainda não aparece no Analisar
 ## - "tags" (opcional): rótulos mostrados no tooltip, ex: "Consumível"
 ## - "toxicidade" (todo "Consumível"): % somada ao usar; 0 não aparece em tela
 ## Nomes que ainda vão mudar (ex: "Erva verde") só precisam mudar aqui;
 ## as chaves ("emplasto", "cha"...) ficam como estão
-## O Inventário e o Estudo passam a mostrar o item sozinhos
+## O Inventário e o Analisar passam a mostrar o item sozinhos
 
 const ICONE_ERVA : Texture2D = preload("res://assets/Icons/sprout.svg")
 const TAG_CONSUMIVEL : String = "Consumível"
@@ -30,12 +31,14 @@ const ITENS : Dictionary = {
 		"nome": "Ervas verdes",
 		"maximo": 10,
 		"icone": ICONE_ERVA,
+		"cor": Color(0.62, 0.82, 0.55),
 		"dica": "Um verde discreto no caule e na seiva, que só olhos treinados percebem.\n\"De longe são todas iguais. De perto também, para quem não aprendeu a olhar.\"",
 	},
 	"ervas_azuis": {
 		"nome": "Ervas azuis",
 		"maximo": 10,
 		"icone": ICONE_ERVA,
+		"cor": Color(0.55, 0.74, 0.92),
 		"dica": "Um azul quase invisível no caule e na seiva, que só olhos treinados percebem.\n\"O céu também se esconde dentro das coisas pequenas.\"",
 	},
 	"restos_ervas": {
@@ -102,18 +105,18 @@ func dica(item : String) -> String:
 	
 	var rotulos : PackedStringArray = PackedStringArray()
 	for tag in dados.get("tags", []):
-		rotulos.append("[%s]" % tag)
+		rotulos.append(tag)
 	if toxicidade(item) > 0:
 		rotulos.append("Toxicidade: %s%%" % toxicidade(item))
 	if rotulos.is_empty():
 		return texto
 	
-	## Os rótulos entram antes da frase entre aspas (veja dica.gd)
-	var corte : int = texto.find("\n\"")
-	if corte < 0:
-		return texto + "\n" + " ".join(rotulos)
-	
-	return texto.substr(0, corte) + "\n" + " ".join(rotulos) + texto.substr(corte)
+	## Os rótulos vão no fim, marcados para dica.gd mostrá-los à parte
+	return texto + "\n" + Dica.MARCA_ROTULO + "  •  ".join(rotulos)
+
+## Retorna a cor do ícone do item (branco = sem pintura)
+func cor(item : String) -> Color:
+	return ITENS[item].get("cor", Color.WHITE)
 
 ## Retorna o nome do item
 func nome(item : String) -> String:

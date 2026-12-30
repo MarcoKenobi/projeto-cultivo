@@ -39,7 +39,8 @@ const FRASES : Dictionary = {
 	"descoberta_ervas": ["Você encontrou um {lugar}. Agora é possível colhê-las."],
 	"descoberta_agua": ["Você achou um {lugar}! Beber dele recupera o Fôlego depressa."],
 	"estudo_ervas": ["Seus olhos mudaram: nos caules e na seiva há {item} que antes pareciam iguais."],
-	"estudo": ["Você terminou de estudar {item}."],
+	"estudo": ["Você terminou de analisar {item}."],
+	"basicos": ["Os fundamentos se encaixaram: agora você consegue analisar o que carrega."],
 	"rompimento": ["Um grande dia: você rompeu para {reino}!"],
 }
 
@@ -73,6 +74,7 @@ func _ready() -> void:
 	HandlerBuggos.ref.ataque.connect(_on_ataque)
 	HandlerExploracao.ref.descoberta.connect(_on_descoberta)
 	HandlerEstudo.ref.estudo_alterado.connect(_on_estudo_alterado)
+	HandlerEstudo.ref.tema_estudado.connect(_on_tema_estudado)
 	HandlerReinos.ref.reino_rompido.connect(_on_reino_rompido)
 
 ## Todos os eventos, do mais novo para o mais antigo
@@ -175,6 +177,10 @@ func _on_estudo_alterado(item : String) -> void:
 		registrar(_frase("estudo_ervas", {"item": nomes}))
 	else:
 		registrar(_frase("estudo", {"item": _destaque(HandlerInventario.ref.nome(item), item)}))
+
+func _on_tema_estudado(tema : String) -> void:
+	if tema == "basicos" and HandlerEstudo.ref.completo(tema):
+		registrar(_frase("basicos"))
 
 func _on_reino_rompido(_reino : int) -> void:
 	registrar(Ganhos.bonus(_frase("rompimento", {"reino": "[hint=reino]%s[/hint]" % HandlerReinos.ref.nome()})))

@@ -1,41 +1,34 @@
 class_name CartaoEstudo
 extends CartaoAcao
-## Cartão "Estudar": escolha um item do inventário e deixe o personagem estudar
-## Funciona como a meditação: liga e desliga. Cada ciclo gasta 1 item e sobe
-## 1 nível na barra de estudo daquele item. Gasta Concentração para ir mais rápido
-## (Scripts/calculos/impulso.gd). As regras ficam no HandlerEstudo
+## Cartão "Estudar": o personagem aprende sobre temas do mundo (sem gastar itens)
+## Funciona como a meditação: liga e desliga. Cada ciclo sobe 1 nível do tema
+## Gasta Concentração para ir mais rápido (Scripts/calculos/impulso.gd)
+## Os temas ficam em HandlerEstudo.TEMAS. Um tema completo continua na lista
+## Completar os "Princípios Básicos" libera o "Analisar" (cartao_analise.gd)
 
 ## Segundos de cada nível de estudo
 const DURACAO : float = 3.0
 ## Texto do menu enquanto nada foi escolhido
-const CONVITE : String = "Selecione um item para estudar"
-## Dica mostrada no pé do cartão
-const DICA_DE_ESTUDO : String = "Estude um item para descobrir as funções dele, ou quem sabe até mesmo seus segredos ocultos..."
+const CONVITE : String = "Selecione um tema de estudo"
 
 const ICONE_ESTUDAR : Texture2D = preload("res://assets/Icons/book-open.svg")
 const ICONE_PAUSA : Texture2D = preload("res://assets/Icons/pause.svg")
 
-## Menu de escolha do item e barra de nível (criados aqui)
+## Menu de escolha do tema e barra de nível (criados aqui)
 var seletor : OptionButton
 var barra_nivel : ProgressBar
 ## Segundos já passados do ciclo atual
 var _andamento : float = 0.0
 ## Aceleração por Concentração
 var _impulso : Impulso = Impulso.new("concentracao")
-## Itens que estão no menu, na mesma ordem
-var _itens : Array[String] = []
+## Temas que estão no menu, na mesma ordem
+var _temas : Array = HandlerEstudo.TEMAS.keys()
 
-## Monta o menu, a barra de nível e a dica, liga os sinais e registra o cartão
+## Monta a barra de nível e o menu, liga os sinais e registra o cartão
 func _ready() -> void:
 	super._ready()
 	var conteudo : VBoxContainer = $Margem/Conteudo
-	
-	seletor = OptionButton.new()
-	seletor.focus_mode = Control.FOCUS_NONE
-	seletor.custom_minimum_size = Vector2(300, 0)
-	seletor.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	conteudo.add_child(seletor)
-	conteudo.move_child(seletor, 0)
+	botao.custom_minimum_size.y = 34
 	
 	barra_nivel = ProgressBar.new()
 	barra_nivel.custom_minimum_size = Vector2(220, 8)
@@ -44,18 +37,20 @@ func _ready() -> void:
 	barra_nivel.show_percentage = false
 	conteudo.add_child(barra_nivel)
 	
-	var dica : Label = Label.new()
-	dica.text = DICA_DE_ESTUDO
-	dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dica.add_theme_font_size_override("font_size", 13)
-	dica.add_theme_color_override("font_color", Color(0.45, 0.45, 0.45))
-	conteudo.add_child(dica)
+	seletor = OptionButton.new()
+	seletor.focus_mode = Control.FOCUS_NONE
+	seletor.custom_minimum_size = Vector2(300, 0)
+	seletor.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for tema in _temas:
+		seletor.add_item(HandlerEstudo.TEMAS[tema]["nome"])
+	seletor.select(-1)
+	seletor.text = CONVITE
+	conteudo.add_child(seletor)
 	
-	seletor.item_selected.connect(_on_item_selecionado)
+	seletor.item_selected.connect(_on_tema_selecionado)
 	botao.toggled.connect(_on_alternado)
-	HandlerInventario.ref.inventario_alterado.connect(atualizar.unbind(1))
-	HandlerEstudo.ref.estudo_alterado.connect(atualizar.unbind(1))
+	HandlerEstudo.ref.tema_estudado.connect(atualizar.unbind(1))
+	HandlerRecursos.ref.recurso_alterado.connect(atualizar.unbind(1))
 	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
 	HandlerAtividade.ref.registrar("estudo", self)
 	atualizar()
@@ -71,15 +66,15 @@ func _process(delta : float) -> void:
 	
 	progresso.value = _andamento / DURACAO
 
-## Retorna o item escolhido no menu ("" se não houver)
-func item_escolhido() -> String:
-	if seletor.selected < 0 or seletor.selected >= _itens.size():
+## Retorna o tema escolhido no menu ("" se não houver)
+func tema_escolhido() -> String:
+	if seletor.selected < 0:
 		return ""
 	
-	return _itens[seletor.selected]
+	return _temas[seletor.selected]
 
-## Trocar de item interrompe o estudo
-func _on_item_selecionado(_indice : int) -> void:
+## Trocar de tema interrompe o estudo
+func _on_tema_selecionado(_indice : int) -> void:
 	botao.button_pressed = false
 	atualizar()
 
@@ -96,60 +91,28 @@ func _on_atividade_iniciada(nome : String) -> void:
 	if nome != "estudo":
 		botao.button_pressed = false
 
-## Fim do ciclo: gasta o item e sobe o nível
+## Fim do ciclo: sobe o nível; para quando o tema fica completo
 func _on_ciclo_completo() -> void:
-	var item : String = item_escolhido()
-	HandlerEstudo.ref.estudar(item)
+	var tema : String = tema_escolhido()
+	HandlerEstudo.ref.estudar_tema(tema)
 	
-	if item.is_empty() or not HandlerEstudo.ref.pode_estudar(item):
+	if tema.is_empty() or HandlerEstudo.ref.completo(tema):
 		botao.button_pressed = false
 
-## Atualiza o menu, as barras, o texto e o botão
+## Atualiza a barra, o texto, o botão e a janela de detalhes
 func atualizar() -> void:
-	_atualizar_menu()
-	var item : String = item_escolhido()
-	var pode : bool = not item.is_empty() and HandlerEstudo.ref.pode_estudar(item)
+	var tema : String = tema_escolhido()
+	var pode : bool = not tema.is_empty() and not HandlerEstudo.ref.completo(tema)
 	
 	botao.disabled = not pode and not botao.button_pressed
 	botao.text = "PARAR" if botao.button_pressed else texto_botao
 	botao.icon = ICONE_PAUSA if botao.button_pressed else ICONE_ESTUDAR
+	detalhes.text = Ganhos.analise_impulso("Concentração", HandlerRecursos.ref.quantidade("concentracao"), DURACAO)
 	
-	if item.is_empty():
+	if tema.is_empty():
 		barra_nivel.value = 0
-		info.text = "Nada para estudar ainda." if _itens.is_empty() else "Nenhum item selecionado."
+		info.text = "Nenhum tema selecionado."
 		return
 	
-	var nivel : int = HandlerEstudo.ref.nivel(item)
-	barra_nivel.value = nivel
-	
-	if HandlerEstudo.ref.completo(item):
-		info.text = "%s: estudo completo." % HandlerInventario.ref.nome(item)
-	else:
-		info.text = "Estudo: %s / %s  (em mãos: %s)" % [nivel, HandlerEstudo.NIVEL_MAXIMO, HandlerInventario.ref.quantidade(item)]
-
-## O menu lista o que o personagem carrega ou já começou a estudar
-## Nada vem escolhido: é o jogador quem seleciona
-## Só é refeito quando a lista muda, mantendo o item escolhido
-func _atualizar_menu() -> void:
-	var lista : Array[String] = []
-	for item in HandlerInventario.ITENS:
-		if not HandlerInventario.ref.estudavel(item):
-			continue
-		if HandlerInventario.ref.quantidade(item) > 0 or HandlerEstudo.ref.nivel(item) > 0:
-			lista.append(item)
-	
-	seletor.disabled = lista.is_empty()
-	if lista == _itens and seletor.item_count > 0:
-		return
-	
-	var anterior : String = item_escolhido()
-	_itens = lista
-	seletor.clear()
-	
-	for item in _itens:
-		seletor.add_item(HandlerInventario.ref.nome(item))
-	
-	var indice : int = _itens.find(anterior)
-	seletor.select(indice)
-	if indice < 0:
-		seletor.text = CONVITE if not _itens.is_empty() else "Nenhum item para estudar"
+	barra_nivel.value = HandlerEstudo.ref.nivel(tema)
+	info.text = "Estudo: %s / %s" % [HandlerEstudo.ref.nivel(tema), HandlerEstudo.NIVEL_MAXIMO]

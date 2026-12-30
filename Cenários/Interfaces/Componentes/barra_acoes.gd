@@ -1,31 +1,24 @@
 class_name BarraAcoes
 extends PanelContainer
 ## Barra no topo da tela, ligada ao menu lateral, dividida ao meio:
-## - esquerda: a ação ANTERIOR (a que o personagem fazia antes da atual), para
-##   voltar a ela de qualquer tela. Um treino acionado pela barra continua nela,
-##   para dar para clicar várias vezes (função a repensar no futuro)
+## - esquerda: a ação mais recente que NÃO pertence à tela aberta (para não
+##   duplicar o botão que já está à vista). Ativada pela barra, ela continua ali,
+##   em andamento (função a repensar no futuro)
 ## - direita: botão do Diário (o LOG, no código) e a última mensagem anotada
 ##
 ## O lado da ação é um "espelho" do cartão verdadeiro: copia texto, ícone,
 ## andamento e estado, e o clique aciona o botão do próprio cartão
 ##
-## As duas metades se alinham sozinhas com as colunas das telas (nó "Visão")
+## A borda esquerda fica à mesma distância da linha divisória que o menu lateral
 
 const BOTAO_DICA : Script = preload("res://Cenários/Interfaces/Componentes/botao_com_dica.gd")
 const ICONE_LOG : Texture2D = preload("res://assets/Icons/scroll-text.svg")
 
-## Margens das grades das telas dentro de "Visão" (offset_left e offset_right)
-const GRADE_ESQUERDA : float = 6.0
-const GRADE_DIREITA : float = 8.0
-
-## Ação mostrada na barra: a anterior ("" = nenhuma)
+## Ações já feitas, da mais recente para a mais antiga
+var _historico : Array[String] = []
+## Ação mostrada agora na barra ("" = nenhuma)
 var _acao : String = ""
-## Ação que o personagem começou por último
-var _atual : String = ""
-## Ligado enquanto o clique na barra aciona a ação
-var _pela_barra : bool = false
 ## Nós da barra
-var _margem : MarginContainer
 var _botao : Button
 var _titulo : Label
 var _info : Label
@@ -33,20 +26,22 @@ var _progresso : ProgressBar
 var _botao_log : Button
 var _mensagem : RichTextLabel
 
-## Nó "Visão" da Interface, usado para alinhar a barra
+## Nó "Visão" da Interface, o menu lateral e a linha entre os dois
 @onready var _visao : Control = get_parent().get_node("HBoxContainer/Visão")
+@onready var _menu : Control = get_parent().get_node("HBoxContainer/Menu")
+@onready var _linha_divisoria : Control = get_parent().get_node("HBoxContainer/MarginContainer/VSeparator")
 
 ## Monta a barra e passa a ouvir as ações e o LOG
 func _ready() -> void:
-	_margem = MarginContainer.new()
+	var margem : MarginContainer = MarginContainer.new()
 	for lado in ["margin_top", "margin_bottom"]:
-		_margem.add_theme_constant_override(lado, 4)
-	add_child(_margem)
+		margem.add_theme_constant_override(lado, 4)
+	add_child(margem)
 	
 	var linha : HBoxContainer = HBoxContainer.new()
 	## Somado à largura do separador, dá o mesmo vão das colunas das telas (10)
 	linha.add_theme_constant_override("separation", 3)
-	_margem.add_child(linha)
+	margem.add_child(linha)
 	
 	_montar_acao(_criar_metade(linha))
 	linha.add_child(VSeparator.new())
@@ -54,8 +49,10 @@ func _ready() -> void:
 	
 	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
 	HandlerLog.ref.evento_registrado.connect(atualizar_log)
+	## Não ouvir o "resized" da própria barra: alinhar muda o tamanho dela, e
+	## isso já travou o jogo (alinhar chamava alinhar sem parar)
 	_visao.resized.connect(_alinhar, CONNECT_DEFERRED)
-	resized.connect(_alinhar, CONNECT_DEFERRED)
+	(get_parent() as Control).resized.connect(_alinhar, CONNECT_DEFERRED)
 	_alinhar.call_deferred()
 	atualizar_log()
 
@@ -76,7 +73,7 @@ func _montar_acao(metade : HBoxContainer) -> void:
 	metade.add_child(_botao)
 	
 	var coluna : VBoxContainer = VBoxContainer.new()
-	coluna.custom_minimum_size = Vector2(200, 0)
+	coluna.custom_minimum_size = Vector2(170, 0)
 	coluna.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coluna.add_theme_constant_override("separation", 1)
 	metade.add_child(coluna)
@@ -98,14 +95,17 @@ func _montar_acao(metade : HBoxContainer) -> void:
 
 ## Botão do LOG e, ao lado, a última mensagem
 func _montar_log(metade : HBoxContainer) -> void:
-	_botao_log = _criar_botao(100)
+	_botao_log = _criar_botao(90)
+	## Sem cortar o texto: o botão nunca fica menor que ícone + "Diário"
+	_botao_log.clip_text = false
+	_botao_log.add_theme_constant_override("icon_max_width", 16)
 	_botao_log.text = "Diário"
 	_botao_log.icon = ICONE_LOG
 	_botao_log.pressed.connect(_on_log_pressed)
 	metade.add_child(_botao_log)
 	
 	_mensagem = TextoComDicas.new()
-	_mensagem.custom_minimum_size = Vector2(300, 48)
+	_mensagem.custom_minimum_size = Vector2(270, 48)
 	_mensagem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_mensagem.bbcode_enabled = true
 	_mensagem.scroll_active = false
@@ -135,12 +135,13 @@ func _criar_texto(cor : Color) -> Label:
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return label
 
-## Ajusta as margens para as metades coincidirem com as colunas das telas
+## Coloca a borda esquerda tão longe da linha quanto o menu lateral está dela
+## Não ligar isto ao "resized" da própria barra (já travou o jogo)
 func _alinhar() -> void:
-	var esquerda : float = _visao.global_position.x + GRADE_ESQUERDA - global_position.x
-	var direita : float = (global_position.x + size.x) - (_visao.global_position.x + _visao.size.x - GRADE_DIREITA)
-	_margem.add_theme_constant_override("margin_left", maxi(0, roundi(esquerda)))
-	_margem.add_theme_constant_override("margin_right", maxi(0, roundi(direita)))
+	var pai : Control = get_parent() as Control
+	var fim_do_menu : float = _menu.global_position.x + _menu.size.x
+	var linha : float = _linha_divisoria.global_position.x + _linha_divisoria.size.x / 2.0
+	offset_left = linha + (linha - fim_do_menu) - pai.global_position.x
 
 ## Mostra a última mensagem do LOG (a dica do botão traz o texto completo)
 func atualizar_log() -> void:
@@ -150,22 +151,34 @@ func atualizar_log() -> void:
 	var sem_cores : RegEx = RegEx.create_from_string("\\[[^\\]]*\\]")
 	_botao_log.tooltip_text = "Abrir o Diário.\n%s" % sem_cores.sub(ultimo, "", true)
 
-## Guarda a ação anterior. Repetir a mesma ação (cliques de treino) não muda nada
+## Guarda a ordem das ações feitas, sem repetir
 func _on_atividade_iniciada(nome : String) -> void:
-	var novo : CartaoAcao = HandlerAtividade.ref.cartao(nome)
-	if novo == null or nome == _atual:
+	if HandlerAtividade.ref.cartao(nome) == null:
 		return
 	
-	_acao = nome if _pela_barra and not novo.botao.toggle_mode else _atual
-	_atual = nome
+	_historico.erase(nome)
+	_historico.push_front(nome)
+
+## A ação mais recente que pode aparecer ("" se nenhuma)
+## Cartão visível = a tela dele está aberta
+func _escolher() -> String:
+	for nome in _historico:
+		if not HandlerAtividade.ref.cartao(nome).is_visible_in_tree():
+			return nome
+	
+	return ""
 
 ## A cada quadro, copia o estado do cartão verdadeiro
 func _process(_delta : float) -> void:
+	_acao = _escolher()
+	_botao.visible = not _acao.is_empty()
 	if _acao.is_empty():
+		_titulo.text = "Nenhuma ação recente"
+		_info.text = ""
+		_progresso.visible = false
 		return
 	
 	var cartao : CartaoAcao = HandlerAtividade.ref.cartao(_acao)
-	_botao.visible = true
 	_botao.text = cartao.botao.text
 	_botao.icon = cartao.botao.icon
 	_botao.tooltip_text = cartao.botao.tooltip_text
@@ -181,12 +194,10 @@ func _on_acao_pressed() -> void:
 	if cartao == null or cartao.botao.disabled:
 		return
 	
-	_pela_barra = true
 	if cartao.botao.toggle_mode:
 		cartao.botao.button_pressed = not cartao.botao.button_pressed
 	else:
 		cartao.botao.pressed.emit()
-	_pela_barra = false
 
 ## Abre a tela do LOG
 func _on_log_pressed() -> void:

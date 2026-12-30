@@ -83,7 +83,8 @@ As telas de Treino, Meditação e Exploração têm uma `Grade` de 4 lugares.
    quando `atividade_iniciada` trouxer outro nome.
 
 ### Barra superior, detalhes e textos flutuantes
-- Barra superior (ação anterior + Diário): `Componentes/barra_acoes.gd`.
+- Barra superior (ação de outra tela + Diário): `Componentes/barra_acoes.gd`.
+  Só mostra ações de outras telas; ativada pela barra, a ação continua nela.
 - Janela de detalhes (passar o mouse na barra de andamento ou na frase): `cartao_acao.gd`.
 - Números e avisos que somem: `Flutuante.mostrar(...)`, em `Componentes/flutuante.gd`.
 
@@ -101,9 +102,19 @@ As telas de Treino, Meditação e Exploração têm uma `Grade` de 4 lugares.
 - Evento novo: escreva a frase em `FRASES` e chame `HandlerLog.ref.registrar(...)`.
 - "Buggo" é o apelido popular; os mais sábios usam "Besouro-Couraça" ("Besouros-Couraça").
 
-### Preparo e cura
+### Produzir e cura
+- "Produzir" em tela; no código continua "preparo".
 - Receitas: `RECEITAS` em `handlers/handler_preparo.gd`; cartão em `Telas/Exploracao/cartao_preparo.gd`.
-- Emplasto e chá (valores e duração): `handlers/handler_cura.gd`; botões em `Telas/Corpo/`.
+- Nada vem pré-selecionado, e só aparece o que foi descoberto.
+- Emplasto e chá (valores e duração): `handlers/handler_cura.gd`; botões em `Telas/Corpo/`
+  (só aparecem com o item em mãos e uma parte ferida).
+
+### Estudar e Analisar
+- "Estudar" (`cartao_estudo.gd`): temas em `HandlerEstudo.TEMAS`, sem gastar itens.
+- "Analisar" (`cartao_analise.gd`): o antigo estudo de itens; liberado com "Princípios Básicos" 10/10.
+
+### Rótulos nos tooltips
+Linha começada por `Dica.MARCA_ROTULO`, no fim do texto, aparece pequena e azul no canto.
 
 ### Consumíveis e toxicidade
 Todo item usado no corpo leva `"tags": [TAG_CONSUMIVEL]` e `"toxicidade"` (em %, até 100).

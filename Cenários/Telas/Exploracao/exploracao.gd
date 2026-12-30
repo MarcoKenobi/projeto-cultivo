@@ -8,7 +8,8 @@ extends Control
 ## - "Tomar água fresca": aparece na 2ª etapa, recupera Fôlego rápido
 ## As três funcionam como a meditação: liga e desliga, e a barra mostra o andamento
 ##
-## Lugares de baixo: "Estudar" (cartao_estudo.gd) e "Preparar" (cartao_preparo.gd)
+## Lugares de baixo: "Analisar" e "Estudar" (cartao_analise.gd, cartao_estudo.gd)
+## e "Produzir" (cartao_preparo.gd)
 ##
 ## Explorar e coletar gastam Condicionamento Físico para andar mais rápido
 ## (Scripts/calculos/impulso.gd). Tomar água não gasta
@@ -63,6 +64,9 @@ func _ready() -> void:
 	HandlerFolego.ref.folego_alterado.connect(atualizar_info)
 	HandlerInventario.ref.inventario_alterado.connect(atualizar_info.unbind(1))
 	HandlerEstudo.ref.estudo_alterado.connect(_on_estudo_alterado)
+	HandlerEstudo.ref.tema_estudado.connect(_on_tema_estudado)
+	## A janela de detalhes mostra quanto Condicionamento resta
+	HandlerRecursos.ref.recurso_alterado.connect(atualizar_info.unbind(1))
 	atualizar_info()
 
 ## Avança a ação em andamento e preenche a barra dela
@@ -133,6 +137,10 @@ func atualizar_info() -> void:
 	_atualizar_explorar()
 	_atualizar_coletar()
 	_atualizar_agua()
+	
+	for nome in ["explorar", "coletar"]:
+		_cartoes[nome].detalhes.text = Ganhos.analise_impulso("Condicionamento",
+			HandlerRecursos.ref.quantidade("condicionamento_fisico"), DURACOES[nome])
 
 func _atualizar_explorar() -> void:
 	var acabou : bool = HandlerExploracao.ref.concluida()
@@ -154,7 +162,7 @@ func _atualizar_coletar() -> void:
 	if _atacado:
 		info.text = "Ataque de Buggos! Veja o Diário."
 	elif sem_espaco and so_medicinais:
-		info.text = "Já há ervas o bastante para estudar."
+		info.text = "Já há ervas o bastante para analisar."
 	elif sem_espaco:
 		info.text = "Sem espaço no inventário."
 	elif not _ultima_coleta.is_empty():
@@ -184,10 +192,15 @@ func _atualizar_botao(nome : String, texto : String, travado : bool) -> void:
 	botao.text = "PARAR" if botao.button_pressed else texto
 	botao.icon = ICONE_PARAR if botao.button_pressed else ICONES[nome]
 
-## Avisa quando um estudo termina, pois coisas podem mudar
+## Avisa quando os Princípios Básicos liberam o "Analisar"
+func _on_tema_estudado(tema : String) -> void:
+	if tema == "basicos" and HandlerEstudo.ref.completo(tema):
+		Flutuante.mostrar(user_interface, "Nova função: Analisar", Color(Ganhos.COR_BONUS))
+
+## Avisa quando uma análise termina, pois coisas podem mudar
 func _on_estudo_alterado(item : String) -> void:
 	if HandlerEstudo.ref.completo(item):
-		var aviso : String = "Estudo completo: %s" % HandlerInventario.ref.nome(item)
+		var aviso : String = "Análise completa: %s" % HandlerInventario.ref.nome(item)
 		Flutuante.mostrar(user_interface, aviso, Color(Ganhos.COR_BONUS))
 		if item == "ervas":
 			_ultima_coleta = ""

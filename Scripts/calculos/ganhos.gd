@@ -119,6 +119,15 @@ static func _linha_impurezas(linhas : PackedStringArray) -> void:
 	if HandlerToxicidade.ref.impuro():
 		linhas.append(penalidade("%s: -%s%%" % [HandlerToxicidade.NOME_ESTADO, roundi(HandlerToxicidade.PENALIDADE_GERACAO * 100.0)]))
 
+## Janela de detalhes das ações que um recurso acelera (veja impulso.gd)
+static func analise_impulso(recurso : String, em_maos : int, duracao : float) -> String:
+	var linhas : PackedStringArray = PackedStringArray()
+	linhas.append("Normal: %.1f s por ciclo" % duracao)
+	linhas.append(bonus("Com %s: %.1f s por ciclo" % [recurso, duracao / (1.0 + Impulso.BONUS)]))
+	linhas.append("Custo: 1 de %s por segundo, gasto sozinho enquanto houver" % recurso)
+	linhas.append("Em mãos: %s" % em_maos)
+	return "\n".join(linhas)
+
 ## Adiciona a linha do multiplicador de Reino (só quando existe bônus)
 static func _linha_reino(linhas : PackedStringArray) -> void:
 	var mult : int = HandlerReinos.ref.multiplicador()
