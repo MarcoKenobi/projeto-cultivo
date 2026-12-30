@@ -8,11 +8,8 @@ func montar(item : String) -> void:
 	add_theme_constant_override("separation", 12)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	
-	## Depois de estudado por completo, o item pode ter outra dica
-	var dica : String = dados["dica"]
-	if HandlerEstudo.ref.completo(item) and dados.has("dica_estudada"):
-		dica = dados["dica_estudada"]
-	tooltip_text = dica
+	## A dica já traz tags, toxicidade e a versão depois do estudo
+	tooltip_text = HandlerInventario.ref.dica(item)
 	
 	var icone : TextureRect = TextureRect.new()
 	icone.texture = dados["icone"]

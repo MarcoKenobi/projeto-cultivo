@@ -9,10 +9,12 @@ extends Resource
 ## Limite de Energia Inata, definido no nascimento
 ## A durabilidade máxima de todas as partes do corpo acompanha este número
 @export var energia_inata_limite : int = 100
-## Condicionamento Físico disponível (ainda não é gerado)
+## Condicionamento Físico: ganho no Treino, gasto na Exploração
 @export var condicionamento_fisico : int = 0
-## Concentração disponível (ainda não é gerada)
+## Concentração: ganha na Meditação, gasta no Estudo
 @export var concentracao : int = 0
+## Toxicidade no sangue, em % (handler_toxicidade.gd)
+@export var toxicidade : int = 0
 ## Reino de Cultivo atual (número da lista em handler_reinos.gd, 0 = Mortal)
 @export var reino : int = 0
 ## Fôlego atual, gasto no treino e recuperado na meditação (máximo em handler_folego.gd)

@@ -166,6 +166,7 @@ theme_override_constants/separation = 0
 layout_mode = 2
 theme_type_variation = &"BotaoMenu"
 tooltip_text = "Sente-se, respire e deixe a energia da natureza se acumular dentro do seu corpo.
+Gera Energia Interna, recupera Fôlego, trata ferimentos aos poucos e acumula Concentração.
 \"Existe algo que une o céu e a terra, respire fundo e perceba...\""
 theme_override_font_sizes/font_size = 17
 text = "Meditação e Descanso"
@@ -178,6 +179,7 @@ script = ExtResource("botao")
 layout_mode = 2
 theme_type_variation = &"BotaoMenu"
 tooltip_text = "Fortaleça o corpo para cultivar Energia Interna.
+Gasta Fôlego, acumula Condicionamento Físico e pode ferir os braços.
 \"O primeiro templo de um cultivador é o seu próprio corpo.\""
 theme_override_font_sizes/font_size = 17
 text = "Treinar Artes Marciais"
@@ -189,7 +191,7 @@ script = ExtResource("botao")
 [node name="LinkEstudo" type="Button" parent="HBoxContainer/Menu/Margem/Lista/Acoes" unique_id=1768440576]
 layout_mode = 2
 theme_type_variation = &"BotaoMenu"
-tooltip_text = "Estude manuscritos e explore o mundo. (Estudo em breve)
+tooltip_text = "Estude manuscritos e explore o mundo.
 \"Quem só treina o punho nunca encontra a caverna do mestre esquecido.\""
 theme_override_font_sizes/font_size = 17
 text = "Estudo e Exploração"
@@ -347,6 +349,7 @@ stretch_mode = 5
 [node name="LabelCondicionamento" type="Label" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Condicionamento" unique_id=1561074869]
 layout_mode = 2
 tooltip_text = "Mede o preparo do seu corpo para suportar treinos e técnicas.
+Ganho ao Treinar (1 a cada 3 cliques). Gasto ao explorar e coletar: 1 por segundo, 50% mais rápido.
 \"Armazenar muita energia num corpo fraco é como guardar vinho bom em uma jarra rachada.\""
 mouse_filter = 0
 theme_override_font_sizes/font_size = 16
@@ -370,6 +373,7 @@ stretch_mode = 5
 [node name="LabelConcentracao" type="Label" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista/Concentracao" unique_id=1762010314]
 layout_mode = 2
 tooltip_text = "Mede o foco da sua mente, necessário para estudar e dominar técnicas.
+Ganha ao Meditar (1 a cada 2 ciclos). Gasta ao Estudar: 1 por segundo, 50% mais rápido.
 \"A mente pode até mesmo perseguir dois coelhos, mas o corpo alcançará apenas um.\""
 mouse_filter = 0
 theme_override_font_sizes/font_size = 16

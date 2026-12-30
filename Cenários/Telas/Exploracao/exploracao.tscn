@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/Icons/glass-water.svg" id="5_agua"]
 [ext_resource type="Texture2D" path="res://assets/Icons/book-open.svg" id="6_livro"]
 [ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_estudo.gd" id="7_estudo"]
+[ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_preparo.gd" id="8_preparo"]
+[ext_resource type="Texture2D" path="res://assets/Icons/bandage.svg" id="9_atadura"]
 
 [node name="TelaExploracao" type="Control"]
 layout_mode = 3
@@ -95,12 +97,13 @@ dica_botao = "Clique para começar ou parar de estudar o item escolhido: cada n�
 alternavel = true
 mostrar_progresso = true
 
-[node name="Espaco4" type="PanelContainer" parent="Grade"]
+[node name="Preparo" parent="Grade" instance=ExtResource("2_cartao")]
+script = ExtResource("8_preparo")
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="Timer" type="Timer" parent="."]
-one_shot = true
-
-[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+nome_acao = "Preparo"
+texto_botao = "Preparar"
+icone_botao = ExtResource("9_atadura")
+dica_botao = "Clique para começar ou parar de preparar a receita escolhida: cada unidade gasta ervas já identificadas.
+\"A mesma folha é mato na mão de um e remédio na mão de outro.\""
+alternavel = true
+mostrar_progresso = true

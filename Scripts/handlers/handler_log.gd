@@ -96,9 +96,10 @@ func _frase(chave : String, valores : Dictionary = {}) -> String:
 	var versoes : Array = FRASES[chave]
 	return String(versoes.pick_random()).format(valores)
 
-## Destaca um nome
-func _destaque(texto : String) -> String:
-	return "[color=%s]%s[/color]" % [COR_DESTAQUE, texto]
+## Destaca um nome. A "chave" liga o termo à explicação dele (glossario.gd),
+## que aparece ao passar o mouse
+func _destaque(texto : String, chave : String) -> String:
+	return "[hint=%s][color=%s]%s[/color][/hint]" % [chave, COR_DESTAQUE, texto]
 
 ## "-4 em braço esquerdo, -2 em torso", em vermelho
 func _lista_danos(danos : Dictionary) -> String:
@@ -149,30 +150,31 @@ func _anotar_acumulado() -> void:
 	_acumulado.clear()
 
 func _on_ataque(venceu : bool, danos : Dictionary, carcaca : bool) -> void:
-	var criatura : String = _destaque("Buggo" if venceu else "Buggos")
+	var criatura : String = _destaque("Buggo" if venceu else "Buggos", "buggo")
 	var chave : String = "buggos_vitoria" if venceu else "buggos_fuga"
 	var texto : String = _frase(chave, {"criatura": criatura, "danos": _lista_danos(danos)})
 	
 	if venceu:
-		var item : String = _destaque(HandlerInventario.ref.nome("carcaca_buggo"))
+		var item : String = _destaque(HandlerInventario.ref.nome("carcaca_buggo"), "carcaca_buggo")
 		texto += " " + Ganhos.bonus(_frase("carcaca" if carcaca else "carcaca_sem_espaco", {"item": item}))
 	
 	registrar(texto)
 
 func _on_descoberta(etapa : int) -> void:
 	if etapa == 1:
-		registrar(_frase("descoberta_ervas", {"lugar": _destaque("campo com ervas")}))
+		registrar(_frase("descoberta_ervas", {"lugar": _destaque("campo com ervas", "campo")}))
 	elif etapa == 2:
-		registrar(_frase("descoberta_agua", {"lugar": _destaque("riacho de água fresca")}))
+		registrar(_frase("descoberta_agua", {"lugar": _destaque("riacho de água fresca", "riacho")}))
 
 func _on_estudo_alterado(item : String) -> void:
 	if not HandlerEstudo.ref.completo(item):
 		return
 	
 	if item == "ervas":
-		registrar(_frase("estudo_ervas", {"item": _destaque("ervas verdes e azuis")}))
+		var nomes : String = "%s e %s" % [_destaque("ervas verdes", "ervas_verdes"), _destaque("azuis", "ervas_azuis")]
+		registrar(_frase("estudo_ervas", {"item": nomes}))
 	else:
-		registrar(_frase("estudo", {"item": _destaque(HandlerInventario.ref.nome(item))}))
+		registrar(_frase("estudo", {"item": _destaque(HandlerInventario.ref.nome(item), item)}))
 
 func _on_reino_rompido(_reino : int) -> void:
-	registrar(Ganhos.bonus(_frase("rompimento", {"reino": HandlerReinos.ref.nome()})))
+	registrar(Ganhos.bonus(_frase("rompimento", {"reino": "[hint=reino]%s[/hint]" % HandlerReinos.ref.nome()})))

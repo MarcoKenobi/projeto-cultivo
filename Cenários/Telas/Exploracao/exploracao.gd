@@ -8,7 +8,10 @@ extends Control
 ## - "Tomar água fresca": aparece na 2ª etapa, recupera Fôlego rápido
 ## As três funcionam como a meditação: liga e desliga, e a barra mostra o andamento
 ##
-## Lugar de baixo: "Estudar" (cartao_estudo.gd)
+## Lugares de baixo: "Estudar" (cartao_estudo.gd) e "Preparar" (cartao_preparo.gd)
+##
+## Explorar e coletar gastam Condicionamento Físico para andar mais rápido
+## (Scripts/calculos/impulso.gd). Tomar água não gasta
 
 ## Segundos de cada ciclo, por ação
 const DURACOES : Dictionary = {"explorar": 4.0, "coletar": 3.0, "agua": 1.0}
@@ -34,8 +37,10 @@ const ICONE_PARAR : Texture2D = preload("res://assets/Icons/pause.svg")
 	"coletar": $Grade/Campos/Lista/Coletar,
 	"agua": $Grade/Campos/Lista/Agua,
 }
-## Timer de cada ciclo (só uma ação acontece por vez)
-@onready var timer : Timer = $Timer
+## Segundos já passados do ciclo atual (só uma ação acontece por vez)
+var _andamento : float = 0.0
+## Aceleração por Condicionamento Físico
+var _impulso : Impulso = Impulso.new("condicionamento_fisico")
 
 ## Ação em andamento ("" = nenhuma)
 var _ativa : String = ""
@@ -60,12 +65,18 @@ func _ready() -> void:
 	HandlerEstudo.ref.estudo_alterado.connect(_on_estudo_alterado)
 	atualizar_info()
 
-## Preenche a barra da ação em andamento
-func _process(_delta : float) -> void:
+## Avança a ação em andamento e preenche a barra dela
+func _process(delta : float) -> void:
+	if not _ativa.is_empty():
+		_andamento += delta if _ativa == "agua" else _impulso.avancar(delta)
+		if _andamento >= DURACOES[_ativa]:
+			_andamento = 0.0
+			_on_ciclo_completo()
+	
 	for nome in _cartoes:
 		var andamento : float = 0.0
-		if nome == _ativa and not timer.is_stopped():
-			andamento = 1.0 - timer.time_left / timer.wait_time
+		if nome == _ativa:
+			andamento = _andamento / DURACOES[nome]
 		_cartoes[nome].progresso.value = andamento
 
 ## Liga ou desliga uma ação
@@ -76,10 +87,10 @@ func _on_botao_alternado(ligado : bool, nome : String) -> void:
 		_ativa = nome
 		if nome == "coletar":
 			_atacado = false
-		timer.start(DURACOES[nome])
+		_andamento = 0.0
 	elif _ativa == nome:
 		_ativa = ""
-		timer.stop()
+		_andamento = 0.0
 	
 	atualizar_info()
 
@@ -90,7 +101,7 @@ func _on_atividade_iniciada(iniciada : String) -> void:
 			_cartoes[nome].botao.button_pressed = false
 
 ## Fim de um ciclo: cada ação faz a sua parte e decide se continua
-func _on_timer_timeout() -> void:
+func _on_ciclo_completo() -> void:
 	var continuar : bool = true
 	match _ativa:
 		"explorar":
@@ -113,7 +124,6 @@ func _on_timer_timeout() -> void:
 			return
 	
 	if continuar:
-		timer.start(DURACOES[_ativa])
 		atualizar_info()
 	else:
 		_cartoes[_ativa].botao.button_pressed = false
@@ -142,7 +152,7 @@ func _atualizar_coletar() -> void:
 	var info : Label = _cartoes["coletar"].info
 	var so_medicinais : bool = not HandlerEstudo.ref.completo("ervas")
 	if _atacado:
-		info.text = "Ataque de Buggos! Veja o LOG."
+		info.text = "Ataque de Buggos! Veja o Diário."
 	elif sem_espaco and so_medicinais:
 		info.text = "Já há ervas o bastante para estudar."
 	elif sem_espaco:

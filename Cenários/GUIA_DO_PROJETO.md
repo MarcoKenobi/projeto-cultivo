@@ -83,7 +83,7 @@ As telas de Treino, Meditação e Exploração têm uma `Grade` de 4 lugares.
    quando `atividade_iniciada` trouxer outro nome.
 
 ### Barra superior, detalhes e textos flutuantes
-- Barra superior (ação recente + LOG): `Componentes/barra_acoes.gd`.
+- Barra superior (ação anterior + Diário): `Componentes/barra_acoes.gd`.
 - Janela de detalhes (passar o mouse na barra de andamento ou na frase): `cartao_acao.gd`.
 - Números e avisos que somem: `Flutuante.mostrar(...)`, em `Componentes/flutuante.gd`.
 
@@ -92,10 +92,27 @@ As telas de Treino, Meditação e Exploração têm uma `Grade` de 4 lugares.
 - Itens e suas dicas: `handlers/handler_inventario.gd` (passo a passo no topo).
 - Estudo (níveis): `handlers/handler_estudo.gd`; tela em `Telas/Exploracao/cartao_estudo.gd`.
 
-### LOG e Buggos
+### Diário (LOG) e Buggos
+**Em tela o LOG se chama "Diário".** No código continua "log" (`HandlerLog`, `Telas/Log/`,
+`Views.LOG`). Todo texto novo para o jogador deve dizer "Diário".
 - Frases, limite de dano e tempo de soma: `handlers/handler_log.gd`; tela em `Telas/Log/`.
+- Dicas dos termos destacados: `calculos/glossario.gd` e `_destaque(texto, chave)`.
 - Chances e dano dos ataques na coleta: `handlers/handler_buggos.gd`.
 - Evento novo: escreva a frase em `FRASES` e chame `HandlerLog.ref.registrar(...)`.
+- "Buggo" é o apelido popular; os mais sábios usam "Besouro-Couraça" ("Besouros-Couraça").
+
+### Preparo e cura
+- Receitas: `RECEITAS` em `handlers/handler_preparo.gd`; cartão em `Telas/Exploracao/cartao_preparo.gd`.
+- Emplasto e chá (valores e duração): `handlers/handler_cura.gd`; botões em `Telas/Corpo/`.
+
+### Consumíveis e toxicidade
+Todo item usado no corpo leva `"tags": [TAG_CONSUMIVEL]` e `"toxicidade"` (em %, até 100).
+Toxicidade 0 não aparece em tela. Com 25% ou mais: "Impurezas no Sangue", -10% de Energia Interna
+(`handlers/handler_toxicidade.gd`). Ainda falta mostrar o estado e uma forma de expurgar.
+
+### Concentração e Condicionamento Físico
+Ganhos e limites: `handlers/handler_recursos.gd`. Aceleração: `calculos/impulso.gd`.
+Fôlego máximo (e do Condicionamento): 20% da Energia Inata, em `handler_folego.gd`.
 
 ### Durabilidade do corpo
 Limite de cada parte = Energia Inata (nascimento) x `teto_corpo` (%) em `data.gd`.

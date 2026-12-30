@@ -70,6 +70,7 @@ func _on_button_pressed() -> void:
 	HandlerAtividade.ref.iniciar("treino")
 	var recebido : int = ganho()
 	cultivar_interna()
+	HandlerRecursos.ref.contar_treino()
 	Flutuante.mostrar(user_interface, "+%s" % recebido, Color(0.9, 0.9, 0.9))
 	
 	## Cada braço ferido ganha o seu aviso, um abaixo do outro

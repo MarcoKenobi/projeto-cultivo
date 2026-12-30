@@ -35,11 +35,11 @@ static func perda_bracos() -> float:
 ## Energia de um clique de treino (arredondada, nunca menor que 1)
 static func treino(nivel : int) -> int:
 	var total : float = (UpgradeClicker01.GANHO_BASE + nivel) * HandlerReinos.ref.multiplicador()
-	return maxi(1, roundi(total * HandlerCorpo.ref.eficiencia_bracos()))
+	return maxi(1, roundi(total * HandlerCorpo.ref.eficiencia_bracos() * HandlerToxicidade.ref.fator_geracao()))
 
 ## Energia de um ciclo de meditação (meditar é feito sentado: braços não interferem)
 static func meditacao(nivel : int) -> int:
-	return (1 + nivel) * HandlerReinos.ref.multiplicador()
+	return maxi(1, roundi((1 + nivel) * HandlerReinos.ref.multiplicador() * HandlerToxicidade.ref.fator_geracao()))
 
 ## Análise detalhada do Treino, uma fonte por linha
 static func analise_treino(nivel : int) -> String:
@@ -58,8 +58,10 @@ static func analise_treino(nivel : int) -> String:
 	for parte in HandlerCorpo.ref.bracos_inutilizados():
 		linhas.append(penalidade("%s inutilizado" % HandlerCorpo.NOMES_PARTES[parte]))
 	
+	_linha_impurezas(linhas)
 	linhas.append("Total: +%s por clique" % treino(nivel))
 	linhas.append("Custo: %s de Fôlego por clique" % HandlerFolego.CUSTO_TREINO)
+	linhas.append("Preparo: +1 de Condicionamento Físico a cada %s cliques" % HandlerRecursos.CLIQUES_POR_CONDICIONAMENTO)
 	linhas.append(penalidade("Risco: %s%% de ferir os braços" % roundi(HandlerCorpo.CHANCE_FERIMENTO_TREINO * 100.0)))
 	
 	return "[center]%s[/center]" % "\n".join(linhas)
@@ -78,8 +80,10 @@ static func analise_meditacao(nivel : int, velocidade : UpgradeGerador02) -> Str
 		var reducao : float = UpgradeGerador02.INTERVALO_BASE - velocidade.interval()
 		linhas.append(bonus("Circulação dos Meridianos (nível %s): -%.1f s" % [velocidade.level, reducao]))
 	
+	_linha_impurezas(linhas)
 	linhas.append("Total: +%s a cada %.1f s" % [meditacao(nivel), velocidade.interval()])
 	linhas.append("Descanso: +%s de Fôlego por ciclo" % HandlerFolego.RECUPERACAO_POR_CICLO)
+	linhas.append("Foco: +1 de Concentração a cada %s ciclos" % HandlerRecursos.CICLOS_POR_CONCENTRACAO)
 	
 	if HandlerCorpo.CICLOS_POR_RECUPERACAO > 0:
 		linhas.append("Cura: +1 no ferimento mais grave a cada %s ciclos" % HandlerCorpo.CICLOS_POR_RECUPERACAO)
@@ -109,6 +113,11 @@ static func analise_habilidade_meditacao(nivel : int) -> String:
 		texto += "  " + bonus("Reino x%s" % mult)
 	
 	return texto
+
+## Penalidade por toxicidade (só aparece com o sangue impuro)
+static func _linha_impurezas(linhas : PackedStringArray) -> void:
+	if HandlerToxicidade.ref.impuro():
+		linhas.append(penalidade("%s: -%s%%" % [HandlerToxicidade.NOME_ESTADO, roundi(HandlerToxicidade.PENALIDADE_GERACAO * 100.0)]))
 
 ## Adiciona a linha do multiplicador de Reino (só quando existe bônus)
 static func _linha_reino(linhas : PackedStringArray) -> void:

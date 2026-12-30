@@ -4,7 +4,10 @@ extends Control
 ##
 ## As linhas são criadas sozinhas a partir de "NOMES_PARTES" (handler_corpo.gd),
 ## então uma parte nova aparece aqui sem editar a cena
-## As regras de dano e cura ficam no HandlerCorpo
+## As regras de dano e cura ficam no HandlerCorpo e no HandlerCura
+##
+## Cada linha tem um botão para aplicar um emplasto naquela parte, e abaixo
+## das linhas fica o botão do chá
 
 ##Referência para Interface do Usuário
 @export var user_interface : Interface
@@ -20,6 +23,9 @@ extends Control
 var _barras : Dictionary = {}
 var _bloqueios : Dictionary = {}
 var _valores : Dictionary = {}
+## Botão de emplasto de cada parte, e o botão do chá
+var _emplastos : Dictionary = {}
+var _botao_cha : Button
 ## Preenchimento vermelho usado nas partes feridas
 var _barra_ferida : StyleBoxFlat
 
@@ -33,7 +39,15 @@ func _ready() -> void:
 	for parte in HandlerCorpo.NOMES_PARTES:
 		_criar_linha(parte)
 	
+	_botao_cha = _criar_botao(260)
+	_botao_cha.icon = HandlerInventario.ITENS["cha"]["icone"]
+	_botao_cha.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_botao_cha.pressed.connect(HandlerCura.ref.beber)
+	lista.add_child(_botao_cha)
+	
 	HandlerCorpo.ref.saude_alterada.connect(atualizar.unbind(2))
+	HandlerInventario.ref.inventario_alterado.connect(atualizar.unbind(1))
+	HandlerCura.ref.cura_alterada.connect(atualizar)
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 	atualizar()
 
@@ -73,14 +87,47 @@ func _criar_linha(parte : String) -> void:
 	valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	linha.add_child(valor)
 	
+	var emplasto : Button = _criar_botao(130)
+	emplasto.icon = HandlerInventario.ITENS["emplasto"]["icone"]
+	emplasto.pressed.connect(HandlerCura.ref.aplicar.bind(parte))
+	linha.add_child(emplasto)
+	_emplastos[parte] = emplasto
+	
 	lista.add_child(linha)
 	_barras[parte] = barra
 	_bloqueios[parte] = bloqueio
 	_valores[parte] = valor
 
+## Botão pequeno com a dica no padrão do jogo
+func _criar_botao(largura : int) -> Button:
+	var botao : Button = BotaoComDica.new()
+	botao.custom_minimum_size = Vector2(largura, 30)
+	botao.focus_mode = Control.FOCUS_NONE
+	botao.add_theme_font_size_override("font_size", 13)
+	botao.add_theme_constant_override("icon_max_width", 16)
+	return botao
+
+## Textos e travas dos botões de cura
+func _atualizar_botoes() -> void:
+	var quantos : int = HandlerInventario.ref.quantidade("emplasto")
+	for parte in _emplastos:
+		var botao : Button = _emplastos[parte]
+		botao.text = "Agindo..." if HandlerCura.ref.aplicando(parte) else "Emplasto (%s)" % quantos
+		botao.disabled = not HandlerCura.ref.pode_aplicar(parte)
+		botao.tooltip_text = HandlerInventario.ref.dica("emplasto")
+	
+	if HandlerCura.ref.tomando_cha():
+		_botao_cha.text = "O chá está agindo..."
+	else:
+		_botao_cha.text = "Beber chá (%s)" % HandlerInventario.ref.quantidade("cha")
+	_botao_cha.disabled = not HandlerCura.ref.pode_beber()
+	_botao_cha.tooltip_text = HandlerInventario.ref.dica("cha")
+
 ## Atualiza barras, números e o resumo dos efeitos
 ## Partes feridas ficam em vermelho
 func atualizar() -> void:
+	_atualizar_botoes()
+	
 	for parte in _barras:
 		var vida : int = HandlerCorpo.ref.vida(parte)
 		var limite : int = HandlerCorpo.ref.limite(parte)

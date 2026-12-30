@@ -2,8 +2,8 @@ class_name CartaoEstudo
 extends CartaoAcao
 ## Cartão "Estudar": escolha um item do inventário e deixe o personagem estudar
 ## Funciona como a meditação: liga e desliga. Cada ciclo gasta 1 item e sobe
-## 1 nível na barra de estudo daquele item
-## As regras ficam no HandlerEstudo
+## 1 nível na barra de estudo daquele item. Gasta Concentração para ir mais rápido
+## (Scripts/calculos/impulso.gd). As regras ficam no HandlerEstudo
 
 ## Segundos de cada nível de estudo
 const DURACAO : float = 3.0
@@ -15,10 +15,13 @@ const DICA_DE_ESTUDO : String = "Estude um item para descobrir as funções dele
 const ICONE_ESTUDAR : Texture2D = preload("res://assets/Icons/book-open.svg")
 const ICONE_PAUSA : Texture2D = preload("res://assets/Icons/pause.svg")
 
-## Menu de escolha do item, barra de nível (criados aqui) e contagem do ciclo
+## Menu de escolha do item e barra de nível (criados aqui)
 var seletor : OptionButton
 var barra_nivel : ProgressBar
-var _ciclo : Timer
+## Segundos já passados do ciclo atual
+var _andamento : float = 0.0
+## Aceleração por Concentração
+var _impulso : Impulso = Impulso.new("concentracao")
 ## Itens que estão no menu, na mesma ordem
 var _itens : Array[String] = []
 
@@ -49,11 +52,6 @@ func _ready() -> void:
 	dica.add_theme_color_override("font_color", Color(0.45, 0.45, 0.45))
 	conteudo.add_child(dica)
 	
-	_ciclo = Timer.new()
-	_ciclo.one_shot = true
-	_ciclo.timeout.connect(_on_ciclo_completo)
-	add_child(_ciclo)
-	
 	seletor.item_selected.connect(_on_item_selecionado)
 	botao.toggled.connect(_on_alternado)
 	HandlerInventario.ref.inventario_alterado.connect(atualizar.unbind(1))
@@ -62,10 +60,16 @@ func _ready() -> void:
 	HandlerAtividade.ref.registrar("estudo", self)
 	atualizar()
 
-## A barra de andamento mostra o ciclo atual
+## Avança o estudo em andamento; a barra mostra o ciclo atual
 func _process(delta : float) -> void:
 	super._process(delta)
-	progresso.value = 0.0 if _ciclo.is_stopped() else 1.0 - _ciclo.time_left / _ciclo.wait_time
+	if botao.button_pressed:
+		_andamento += _impulso.avancar(delta)
+		if _andamento >= DURACAO:
+			_andamento = 0.0
+			_on_ciclo_completo()
+	
+	progresso.value = _andamento / DURACAO
 
 ## Retorna o item escolhido no menu ("" se não houver)
 func item_escolhido() -> String:
@@ -83,10 +87,8 @@ func _on_item_selecionado(_indice : int) -> void:
 func _on_alternado(ligado : bool) -> void:
 	if ligado:
 		HandlerAtividade.ref.iniciar("estudo")
-		_ciclo.start(DURACAO)
-	else:
-		_ciclo.stop()
 	
+	_andamento = 0.0
 	atualizar()
 
 ## Para quando o personagem começa outra coisa
@@ -99,9 +101,7 @@ func _on_ciclo_completo() -> void:
 	var item : String = item_escolhido()
 	HandlerEstudo.ref.estudar(item)
 	
-	if not item.is_empty() and HandlerEstudo.ref.pode_estudar(item):
-		_ciclo.start(DURACAO)
-	else:
+	if item.is_empty() or not HandlerEstudo.ref.pode_estudar(item):
 		botao.button_pressed = false
 
 ## Atualiza o menu, as barras, o texto e o botão

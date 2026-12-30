@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://Scripts/handlers/handler_estudo.gd" id="10_estudo"]
 [ext_resource type="Script" path="res://Scripts/handlers/handler_buggos.gd" id="11_bug"]
 [ext_resource type="Script" path="res://Scripts/handlers/handler_log.gd" id="12_log"]
+[ext_resource type="Script" path="res://Scripts/handlers/handler_toxicidade.gd" id="13_tox"]
+[ext_resource type="Script" path="res://Scripts/handlers/handler_cura.gd" id="14_cura"]
+[ext_resource type="Script" path="res://Scripts/handlers/handler_preparo.gd" id="15_prep"]
 [ext_resource type="PackedScene" uid="uid://curg2mos4lg3f" path="res://Cenários/Interfaces/interface.tscn" id="2_3g4le"]
 
 [node name="Jogo" type="Node" unique_id=1070737904]
@@ -51,5 +54,14 @@ script = ExtResource("11_bug")
 
 [node name="Log" type="Node" parent="Handlers"]
 script = ExtResource("12_log")
+
+[node name="Toxicidade" type="Node" parent="Handlers"]
+script = ExtResource("13_tox")
+
+[node name="Cura" type="Node" parent="Handlers"]
+script = ExtResource("14_cura")
+
+[node name="Preparo" type="Node" parent="Handlers"]
+script = ExtResource("15_prep")
 
 [node name="Interface" parent="." unique_id=466593709 instance=ExtResource("2_3g4le")]

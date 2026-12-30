@@ -5,11 +5,13 @@ extends Label
 ## Escreve o valor atual e passa a ouvir o HandlerFolego
 func _ready() -> void:
 	HandlerFolego.ref.folego_alterado.connect(atualizar)
+	## O máximo acompanha a Energia Inata
+	HandlerRecursos.ref.recurso_alterado.connect(atualizar.unbind(1))
 	atualizar()
 
 ## Atualiza o texto
 func atualizar() -> void:
-	text = "Fôlego : %s / %s" % [HandlerFolego.ref.folego(), HandlerFolego.FOLEGO_MAXIMO]
+	text = "Fôlego : %s / %s" % [HandlerFolego.ref.folego(), HandlerFolego.ref.maximo()]
 
 ## Mostra a dica no padrão do jogo (veja dica.gd)
 func _make_custom_tooltip(for_text : String) -> Object:

@@ -33,7 +33,7 @@ layout_mode = 2
 nome_acao = "Treino"
 texto_botao = "TREINAR"
 icone_botao = ExtResource("3_dumb")
-dica_botao = "Cada clique é uma sequência de treino.
+dica_botao = "Cada clique é uma sequência de treino: gera Energia Interna, gasta Fôlego e pode ferir os braços. A cada 3 cliques, rende 1 de Condicionamento Físico.
 \"Mil socos hoje, mil amanhã. O corpo se lembrará mesmo que a mente esqueça.\""
 mostrar_detalhes = true
 

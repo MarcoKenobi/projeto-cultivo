@@ -18,8 +18,11 @@ func _ready() -> void:
 ## Atualiza o texto para a quantidade atual
 func atualizar(_recurso_alterado : String = "") -> void:
 	text = "%s : %s" % [nome_em_tela, HandlerRecursos.ref.quantidade(recurso)]
+	var limite : int = HandlerRecursos.ref.limite(recurso)
 	if not campo_limite.is_empty():
-		text += " / %s" % HandlerRecursos.ref.quantidade(campo_limite)
+		limite = HandlerRecursos.ref.quantidade(campo_limite)
+	if limite >= 0:
+		text += " / %s" % limite
 
 ## Mostra a dica no padrão do jogo (veja dica.gd)
 func _make_custom_tooltip(for_text : String) -> Object:

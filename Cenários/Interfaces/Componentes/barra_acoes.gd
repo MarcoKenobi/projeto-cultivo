@@ -1,8 +1,10 @@
 class_name BarraAcoes
 extends PanelContainer
 ## Barra no topo da tela, ligada ao menu lateral, dividida ao meio:
-## - esquerda: a ação mais recente, para acompanhar e acionar de qualquer tela
-## - direita: botão do LOG de eventos e a última mensagem anotada
+## - esquerda: a ação ANTERIOR (a que o personagem fazia antes da atual), para
+##   voltar a ela de qualquer tela. Um treino acionado pela barra continua nela,
+##   para dar para clicar várias vezes (função a repensar no futuro)
+## - direita: botão do Diário (o LOG, no código) e a última mensagem anotada
 ##
 ## O lado da ação é um "espelho" do cartão verdadeiro: copia texto, ícone,
 ## andamento e estado, e o clique aciona o botão do próprio cartão
@@ -16,8 +18,12 @@ const ICONE_LOG : Texture2D = preload("res://assets/Icons/scroll-text.svg")
 const GRADE_ESQUERDA : float = 6.0
 const GRADE_DIREITA : float = 8.0
 
-## Nome da ação mostrada ("" = nenhuma)
+## Ação mostrada na barra: a anterior ("" = nenhuma)
 var _acao : String = ""
+## Ação que o personagem começou por último
+var _atual : String = ""
+## Ligado enquanto o clique na barra aciona a ação
+var _pela_barra : bool = false
 ## Nós da barra
 var _margem : MarginContainer
 var _botao : Button
@@ -93,18 +99,19 @@ func _montar_acao(metade : HBoxContainer) -> void:
 ## Botão do LOG e, ao lado, a última mensagem
 func _montar_log(metade : HBoxContainer) -> void:
 	_botao_log = _criar_botao(100)
-	_botao_log.text = "LOG"
+	_botao_log.text = "Diário"
 	_botao_log.icon = ICONE_LOG
 	_botao_log.pressed.connect(_on_log_pressed)
 	metade.add_child(_botao_log)
 	
-	_mensagem = RichTextLabel.new()
+	_mensagem = TextoComDicas.new()
 	_mensagem.custom_minimum_size = Vector2(300, 48)
 	_mensagem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_mensagem.bbcode_enabled = true
 	_mensagem.scroll_active = false
 	_mensagem.clip_contents = true
-	_mensagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	## PASS: precisa do mouse para as dicas dos termos destacados
+	_mensagem.mouse_filter = Control.MOUSE_FILTER_PASS
 	_mensagem.add_theme_font_size_override("normal_font_size", 12)
 	metade.add_child(_mensagem)
 
@@ -141,12 +148,16 @@ func atualizar_log() -> void:
 	_mensagem.text = ultimo if not ultimo.is_empty() else "Nada aconteceu ainda."
 	
 	var sem_cores : RegEx = RegEx.create_from_string("\\[[^\\]]*\\]")
-	_botao_log.tooltip_text = "Abrir o LOG de eventos.\n%s" % sem_cores.sub(ultimo, "", true)
+	_botao_log.tooltip_text = "Abrir o Diário.\n%s" % sem_cores.sub(ultimo, "", true)
 
-## Guarda a ação mais recente
+## Guarda a ação anterior. Repetir a mesma ação (cliques de treino) não muda nada
 func _on_atividade_iniciada(nome : String) -> void:
-	if HandlerAtividade.ref.cartao(nome) != null:
-		_acao = nome
+	var novo : CartaoAcao = HandlerAtividade.ref.cartao(nome)
+	if novo == null or nome == _atual:
+		return
+	
+	_acao = nome if _pela_barra and not novo.botao.toggle_mode else _atual
+	_atual = nome
 
 ## A cada quadro, copia o estado do cartão verdadeiro
 func _process(_delta : float) -> void:
@@ -170,10 +181,12 @@ func _on_acao_pressed() -> void:
 	if cartao == null or cartao.botao.disabled:
 		return
 	
+	_pela_barra = true
 	if cartao.botao.toggle_mode:
 		cartao.botao.button_pressed = not cartao.botao.button_pressed
 	else:
 		cartao.botao.pressed.emit()
+	_pela_barra = false
 
 ## Abre a tela do LOG
 func _on_log_pressed() -> void:

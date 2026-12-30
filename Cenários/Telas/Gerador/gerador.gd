@@ -102,6 +102,7 @@ func atualizar_info() -> void:
 ## Gera energia, recupera Fôlego e trata ferimentos aos poucos
 func _on_timer_timeout() -> void:
 	cultivar_interna()
+	HandlerRecursos.ref.contar_meditacao()
 	HandlerFolego.ref.descansar()
 	HandlerCorpo.ref.descansar()
 	## Aplica a velocidade atual no próximo ciclo

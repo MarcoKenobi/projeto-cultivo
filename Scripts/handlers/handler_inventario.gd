@@ -9,9 +9,14 @@ extends Node
 ## - "dica": texto do tooltip (padrão de dica.gd)
 ## - "dica_estudada" (opcional): tooltip depois de estudar o item por completo
 ## - "estudavel" (opcional): false = ainda não aparece no Estudo
+## - "tags" (opcional): rótulos mostrados no tooltip, ex: "Consumível"
+## - "toxicidade" (todo "Consumível"): % somada ao usar; 0 não aparece em tela
+## Nomes que ainda vão mudar (ex: "Erva verde") só precisam mudar aqui;
+## as chaves ("emplasto", "cha"...) ficam como estão
 ## O Inventário e o Estudo passam a mostrar o item sozinhos
 
 const ICONE_ERVA : Texture2D = preload("res://assets/Icons/sprout.svg")
+const TAG_CONSUMIVEL : String = "Consumível"
 
 const ITENS : Dictionary = {
 	"ervas": {
@@ -39,12 +44,30 @@ const ITENS : Dictionary = {
 		"icone": ICONE_ERVA,
 		"dica": "Folhas que não são verdes nem azuis. Por enquanto você não vê interesse nelas.\n\"O que um coletor joga fora, um alquimista às vezes recolhe.\"",
 	},
+	"emplasto": {
+		"nome": "Emplasto de Erva verde",
+		"maximo": 10,
+		"icone": preload("res://assets/Icons/bandage.svg"),
+		"estudavel": false,
+		"tags": [TAG_CONSUMIVEL],
+		"toxicidade": 0,
+		"dica": "Erva verde amassada em uma atadura. Aplicado em uma parte ferida (em Corpo e Saúde), recupera 10 de vida ao longo de 15 segundos.\n\"Aperte com cuidado. O remédio precisa de tempo para conversar com a carne.\"",
+	},
+	"cha": {
+		"nome": "Chá de Erva verde",
+		"maximo": 10,
+		"icone": preload("res://assets/Icons/coffee.svg"),
+		"estudavel": false,
+		"tags": [TAG_CONSUMIVEL],
+		"toxicidade": 0,
+		"dica": "Uma infusão simples e caseira. Recupera 10 de vida em 5 segundos, em partes ao acaso, com preferência pelas mais feridas.\n\"O chá não pergunta onde dói, mas costuma adivinhar.\"",
+	},
 	"carcaca_buggo": {
 		"nome": "Carcaça de Buggo",
 		"maximo": 10,
 		"icone": preload("res://assets/Icons/bug.svg"),
 		"estudavel": false,
-		"dica": "O que sobrou de um Buggo que você venceu no corpo a corpo. Para uma pessoa comum, é um símbolo de vitória. Você ainda não sabe o que fazer com ela.\n\"Quem sobrevive ao primeiro inimigo nunca mais olha o mato do mesmo jeito.\"",
+		"dica": "O que sobrou de um Buggo (um Besouro-Couraça, diriam os mais sábios) que você venceu no corpo a corpo. Para uma pessoa comum, é um símbolo de vitória. Você ainda não sabe o que fazer com ela.\n\"Quem sobrevive ao primeiro inimigo nunca mais olha o mato do mesmo jeito.\"",
 	},
 }
 
@@ -65,6 +88,32 @@ signal inventario_alterado(item : String)
 ## Retorna se o item já pode ser estudado
 func estudavel(item : String) -> bool:
 	return ITENS[item].get("estudavel", true)
+
+## Retorna quanto de toxicidade o item soma ao ser usado
+func toxicidade(item : String) -> int:
+	return ITENS[item].get("toxicidade", 0)
+
+## Texto do tooltip do item, com as tags e a toxicidade (só se for maior que 0)
+func dica(item : String) -> String:
+	var dados : Dictionary = ITENS[item]
+	var texto : String = dados["dica"]
+	if HandlerEstudo.ref.completo(item) and dados.has("dica_estudada"):
+		texto = dados["dica_estudada"]
+	
+	var rotulos : PackedStringArray = PackedStringArray()
+	for tag in dados.get("tags", []):
+		rotulos.append("[%s]" % tag)
+	if toxicidade(item) > 0:
+		rotulos.append("Toxicidade: %s%%" % toxicidade(item))
+	if rotulos.is_empty():
+		return texto
+	
+	## Os rótulos entram antes da frase entre aspas (veja dica.gd)
+	var corte : int = texto.find("\n\"")
+	if corte < 0:
+		return texto + "\n" + " ".join(rotulos)
+	
+	return texto.substr(0, corte) + "\n" + " ".join(rotulos) + texto.substr(corte)
 
 ## Retorna o nome do item
 func nome(item : String) -> String:

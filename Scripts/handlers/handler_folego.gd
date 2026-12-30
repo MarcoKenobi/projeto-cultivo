@@ -4,8 +4,9 @@ extends Node
 ## Treinar gasta Fôlego, e meditar (descansar) recupera
 ## Não dá para fazer os dois ao mesmo tempo: treinar interrompe a meditação
 
-## Fôlego máximo
-const FOLEGO_MAXIMO : int = 20
+## Fôlego máximo como fração da Energia Inata (0.2 = 20%)
+## Habilidades futuras podem mudar o cálculo em maximo()
+const FRACAO_DA_INATA : float = 0.2
 ## Fôlego gasto em cada clique de treino
 const CUSTO_TREINO : int = 1
 ## Fôlego recuperado em cada ciclo de meditação
@@ -25,9 +26,13 @@ func _enter_tree() -> void:
 ## Disparado quando o Fôlego muda
 signal folego_alterado
 
-## Retorna o Fôlego atual
+## Retorna o Fôlego máximo atual (o Condicionamento Físico usa o mesmo)
+func maximo() -> int:
+	return maxi(1, roundi(Jogo.ref.data.energia_inata * FRACAO_DA_INATA))
+
+## Retorna o Fôlego atual (nunca acima do máximo)
 func folego() -> int:
-	return Jogo.ref.data.folego
+	return mini(Jogo.ref.data.folego, maximo())
 
 ## Retorna se há Fôlego para um treino
 func pode_treinar() -> bool:
@@ -45,11 +50,11 @@ func gastar_treino() -> Error:
 
 ## Retorna se o Fôlego está no máximo
 func cheio() -> bool:
-	return folego() >= FOLEGO_MAXIMO
+	return folego() >= maximo()
 
 ## Recupera uma quantidade de Fôlego (nunca acima do máximo)
 func recuperar(quantity : int) -> void:
-	Jogo.ref.data.folego = mini(folego() + quantity, FOLEGO_MAXIMO)
+	Jogo.ref.data.folego = mini(folego() + quantity, maximo())
 	folego_alterado.emit()
 
 ## Recupera o Fôlego de um ciclo de meditação

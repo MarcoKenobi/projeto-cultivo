@@ -33,7 +33,7 @@ layout_mode = 2
 nome_acao = "Meditação"
 texto_botao = "MEDITAR"
 icone_botao = ExtResource("3_flor")
-dica_botao = "Clique para começar ou parar de meditar.
+dica_botao = "Clique para começar ou parar de meditar: gera Energia Interna, recupera Fôlego, trata ferimentos aos poucos e, a cada 2 ciclos, rende 1 de Concentração.
 \"Sente-se como a montanha e aprecie a natureza da Terra, aceite o que ela oferece para você.\""
 alternavel = true
 mostrar_progresso = true
