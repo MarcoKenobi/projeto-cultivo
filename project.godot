@@ -13,7 +13,7 @@ config_version=5
 config/name="Projeto Cultivo"
 run/main_scene="uid://10r4wsx4e1qu"
 config/features=PackedStringArray("4.8", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="uid://bqxq77puivu1r"
 
 [debug]
 
