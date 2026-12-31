@@ -11,6 +11,11 @@ extends PanelContainer
 ## andamento e estado, e o clique aciona o botão do próprio cartão
 ##
 ## A borda esquerda fica à mesma distância da linha divisória que o menu lateral
+##
+## ALTURA FIXA: a barra flutua sobre as telas, em um espaço reservado pela margem
+## de cima do nó "Visão". Se ela crescer, corta o topo de todas elas. Por isso o
+## conteúdo fica dentro de um Control comum ("caixa"), que não repassa o tamanho
+## dos filhos para a barra. NÃO tire essa caixa
 
 const BOTAO_DICA : Script = preload("res://Cenários/Interfaces/Componentes/botao_com_dica.gd")
 const ICONE_LOG : Texture2D = preload("res://assets/Icons/scroll-text.svg")
@@ -38,10 +43,16 @@ var _mensagem : RichTextLabel
 
 ## Monta a barra e passa a ouvir as ações e o LOG
 func _ready() -> void:
+	## O que não couber é cortado aqui dentro, sem empurrar a barra
+	var caixa : Control = Control.new()
+	caixa.clip_contents = true
+	add_child(caixa)
+	
 	var margem : MarginContainer = MarginContainer.new()
 	for lado in ["margin_top", "margin_bottom"]:
-		margem.add_theme_constant_override(lado, 4)
-	add_child(margem)
+		margem.add_theme_constant_override(lado, 2)
+	caixa.add_child(margem)
+	margem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	
 	var linha : HBoxContainer = HBoxContainer.new()
 	## Somado à largura do separador, dá o mesmo vão das colunas das telas (10)
@@ -111,7 +122,7 @@ func _montar_log(metade : HBoxContainer) -> void:
 	metade.add_child(_botao_log)
 	
 	_mensagem = TextoComDicas.new()
-	_mensagem.custom_minimum_size = Vector2(270, 48)
+	_mensagem.custom_minimum_size = Vector2(270, 52)
 	_mensagem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_mensagem.bbcode_enabled = true
 	_mensagem.scroll_active = false
@@ -192,7 +203,8 @@ func _process(_delta : float) -> void:
 	_titulo.text = cartao.nome_acao
 	if cartao.botao.button_pressed:
 		_titulo.text += " (pausada)" if HandlerAtividade.ref.pausada else " (em andamento)"
-	_info.text = cartao.info.text
+	## Na barra a frase é sempre de uma linha só
+	_info.text = cartao.info.text.replace("\n", "  •  ")
 	_progresso.visible = cartao.mostrar_progresso
 	_progresso.value = cartao.progresso.value
 

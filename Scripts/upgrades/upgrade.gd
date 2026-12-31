@@ -25,6 +25,8 @@ var base_cost : int = 5
 var growth : float = 1.5
 ## Nível máximo (-1 = sem limite)
 var max_level : int = -1
+## Seção da tela de Habilidades onde o Upgrade aparece (ex: "Treino")
+var categoria : String = "Geral"
 
 ## Nível do Upgrade - Não guarda cópia, sempre lê e salva direto em Data
 ## Assim todas as telas enxergam o mesmo nível

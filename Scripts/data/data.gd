@@ -31,6 +31,12 @@ extends Resource
 @export var durabilidade : Dictionary = {}
 ## Receitas já descobertas (handler_preparo.gd)
 @export var receitas : Array = []
+## Itens que já passaram pelas mãos do personagem (aba Itens do Diário)
+@export var itens_vistos : Array = []
+## Criaturas encontradas: {"buggo": {"encontros": 1, "vitorias": 0}}
+@export var bestiario : Dictionary = {}
+## Efeitos já sentidos em itens incertos: {"cha_medicinal": ["cura", ...]}
+@export var efeitos_vistos : Dictionary = {}
 ## Eventos do LOG, do mais novo para o mais antigo (handler_log.gd)
 @export var eventos : Array = []
 ## Nome do personagem, digitado no topo do menu lateral

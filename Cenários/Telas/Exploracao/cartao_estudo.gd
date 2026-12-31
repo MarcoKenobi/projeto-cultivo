@@ -28,15 +28,7 @@ var _temas : Array = HandlerEstudo.TEMAS.keys()
 func _ready() -> void:
 	super._ready()
 	var conteudo : VBoxContainer = $Margem/Conteudo
-	botao.custom_minimum_size.y = 34
-	
-	barra_nivel = ProgressBar.new()
-	barra_nivel.custom_minimum_size = Vector2(220, 8)
-	barra_nivel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	barra_nivel.max_value = HandlerEstudo.NIVEL_MAXIMO
-	barra_nivel.show_percentage = false
-	conteudo.add_child(barra_nivel)
-	
+	## Ordem no cartão: menu, nível do tema, botão (igual ao Analisar, lado a lado)
 	seletor = OptionButton.new()
 	seletor.focus_mode = Control.FOCUS_NONE
 	seletor.custom_minimum_size = Vector2(300, 0)
@@ -46,6 +38,15 @@ func _ready() -> void:
 	seletor.select(-1)
 	seletor.text = CONVITE
 	conteudo.add_child(seletor)
+	conteudo.move_child(seletor, botao.get_index())
+	
+	barra_nivel = ProgressBar.new()
+	barra_nivel.custom_minimum_size = Vector2(220, 8)
+	barra_nivel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	barra_nivel.max_value = HandlerEstudo.NIVEL_MAXIMO
+	barra_nivel.show_percentage = false
+	conteudo.add_child(barra_nivel)
+	conteudo.move_child(barra_nivel, botao.get_index())
 	
 	seletor.item_selected.connect(_on_tema_selecionado)
 	botao.toggled.connect(_on_alternado)

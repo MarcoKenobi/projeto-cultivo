@@ -6,6 +6,7 @@ extends Upgrade
 ## Carrega os valores do Upgrade
 func _init() -> void:
 	data_key = "up_gerador_02"
+	categoria = "Meditação"
 	title = "Circulação dos Meridianos"
 	icon = preload("res://assets/Icons/wind.svg")
 	effect = "Meditação 10% mais rápida / Nível"

@@ -2,14 +2,14 @@ class_name TelaExploracao
 extends Control
 ## Tela de Estudo e Exploração
 ##
-## Primeiro lugar (campos): as ações ao ar livre, uma abaixo da outra
-## - "Explorar os campos": a cada etapa concluída libera uma ação nova
-## - "Coletar ervas": aparece na 1ª etapa
-## - "Tomar água fresca": aparece na 2ª etapa, recupera Vigor rápido
-## As três funcionam como a meditação: liga e desliga, e a barra mostra o andamento
-##
-## Lugares de baixo: "Analisar" e "Estudar" (cartao_analise.gd, cartao_estudo.gd)
-## e "Produzir" (cartao_preparo.gd). Em cima, à direita: "Caçar" (cartao_caca.gd)
+## Mesma grade de 4 lugares das outras telas de ação (mantém a aparência igual)
+## - Em cima, à esquerda (campos): as ações ao ar livre, uma abaixo da outra
+##   - "Explorar os campos": a cada etapa concluída libera uma ação nova
+##   - "Coletar ervas": aparece na 1ª etapa
+##   - "Tomar água fresca": aparece na 2ª etapa, recupera Vigor rápido
+##   As três funcionam como a meditação: liga e desliga, e a barra mostra o andamento
+## - Em cima, à direita (ofícios): "Caçar" e "Produzir" (cartao_caca.gd, cartao_preparo.gd)
+## - Embaixo, lado a lado: "Estudar" e "Analisar" (cartao_estudo.gd, cartao_analise.gd)
 ##
 ## Explorar e coletar gastam Condicionamento Físico para andar mais rápido
 ## (Scripts/calculos/impulso.gd). Tomar água não gasta

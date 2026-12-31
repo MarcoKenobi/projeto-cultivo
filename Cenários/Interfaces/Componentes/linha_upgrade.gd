@@ -19,10 +19,12 @@ const ICONE_MAXIMO : Texture2D = preload("res://assets/Icons/check.svg")
 var upgrade : Upgrade
 
 ## Partes da linha
-@onready var icone : TextureRect = $Caixa/Margem/Conteudo/Icone
-@onready var titulo : Label = $Caixa/Margem/Conteudo/Info/Textos/Titulo
-@onready var descricao : RichTextLabel = $Caixa/Margem/Conteudo/Info/Textos/Descricao
-@onready var botao : Button = $Caixa/Margem/Conteudo/BotaoComprar
+@onready var icone : TextureRect = $Caixa/Margem/Conteudo/Topo/Icone
+@onready var titulo : Label = $Caixa/Margem/Conteudo/Topo/Titulo
+@onready var nivel : Label = $Caixa/Margem/Conteudo/Topo/Nivel
+@onready var descricao : RichTextLabel = $Caixa/Margem/Conteudo/Descricao
+@onready var custo : Label = $Caixa/Margem/Conteudo/Rodape/Custo
+@onready var botao : Button = $Caixa/Margem/Conteudo/Rodape/BotaoComprar
 
 ## Cria o Upgrade, liga o botão e os Signals de energia
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _ready() -> void:
 	## O rendimento mostrado muda ao romper de reino ou ferir/curar o corpo
 	HandlerReinos.ref.reino_rompido.connect(atualizar)
 	HandlerCorpo.ref.saude_alterada.connect(atualizar.unbind(2))
+	HandlerToxicidade.ref.toxicidade_alterada.connect(atualizar)
 	atualizar()
 
 ## Atualiza textos e botão
@@ -40,7 +43,10 @@ func _ready() -> void:
 func atualizar(_quantity : int = -1) -> void:
 	icone.texture = upgrade.icon
 	titulo.text = upgrade.title
-	descricao.text = "%s\n%s" % [upgrade.description(), upgrade.analise()]
+	descricao.text = "%s\n%s" % [upgrade.effect, upgrade.analise()]
+	nivel.text = "Nv. %s" % upgrade.level if upgrade.max_level < 0 else "Nv. %s / %s" % [upgrade.level, upgrade.max_level]
+	custo.text = "Nível máximo" if upgrade.is_maxed() else "Custo: %s de Energia Interna" % upgrade.cost()
+	custo.modulate.a = 1.0 if upgrade.can_afford() else 0.6
 	
 	botao.text = "Máximo" if upgrade.is_maxed() else "Adquirir"
 	botao.icon = ICONE_MAXIMO if upgrade.is_maxed() else ICONE_ADQUIRIR

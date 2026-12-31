@@ -20,21 +20,22 @@ var barra_nivel : ProgressBar
 var _andamento : float = 0.0
 ## Aceleração por Concentração
 var _impulso : Impulso = Impulso.new("concentracao")
-## Itens que estão no menu, na mesma ordem
+## Itens que estão no menu, na mesma ordem (os já analisados vão para o fim)
 var _itens : Array[String] = []
+## Textos do menu, para saber quando refazer
+var _rotulos : Array[String] = []
 
 ## Monta o menu e a barra de nível, liga os sinais e registra o cartão
 func _ready() -> void:
 	super._ready()
 	var conteudo : VBoxContainer = $Margem/Conteudo
-	botao.custom_minimum_size.y = 34
-	
+	## Ordem no cartão: menu, nível do item, botão (igual ao Estudar, lado a lado)
 	seletor = OptionButton.new()
 	seletor.focus_mode = Control.FOCUS_NONE
 	seletor.custom_minimum_size = Vector2(300, 0)
 	seletor.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	conteudo.add_child(seletor)
-	conteudo.move_child(seletor, 0)
+	conteudo.move_child(seletor, botao.get_index())
 	
 	barra_nivel = ProgressBar.new()
 	barra_nivel.custom_minimum_size = Vector2(220, 8)
@@ -42,6 +43,7 @@ func _ready() -> void:
 	barra_nivel.max_value = HandlerEstudo.NIVEL_MAXIMO
 	barra_nivel.show_percentage = false
 	conteudo.add_child(barra_nivel)
+	conteudo.move_child(barra_nivel, botao.get_index())
 	
 	seletor.item_selected.connect(_on_item_selecionado)
 	botao.toggled.connect(_on_alternado)
@@ -117,37 +119,55 @@ func atualizar() -> void:
 	var nivel : int = HandlerEstudo.ref.nivel(item)
 	barra_nivel.value = nivel
 	
-	if HandlerEstudo.ref.completo(item):
-		info.text = "%s: análise completa." % HandlerInventario.ref.nome(item)
-	else:
-		var em_maos : String = str(HandlerInventario.ref.quantidade(item))
-		if HandlerInventario.ref.durabilidade(item) > 0 and HandlerInventario.ref.quantidade(item) > 0:
-			em_maos += ", %s usos" % HandlerInventario.ref.durabilidade(item)
-		info.text = "Análise: %s / %s  (em mãos: %s)" % [nivel, HandlerEstudo.NIVEL_MAXIMO, em_maos]
+	var em_maos : String = str(HandlerInventario.ref.quantidade(item))
+	if HandlerInventario.ref.durabilidade(item) > 0 and HandlerInventario.ref.quantidade(item) > 0:
+		em_maos += ", %s usos" % HandlerInventario.ref.durabilidade(item)
+	info.text = "Análise: %s / %s  (em mãos: %s)" % [nivel, HandlerEstudo.NIVEL_MAXIMO, em_maos]
 
 ## O menu lista o que o personagem carrega ou já começou a analisar
 ## Nada vem escolhido: é o jogador quem seleciona
-## Só é refeito quando a lista muda, mantendo o item escolhido
+## Os já analisados vão para o fim, marcados e sem poder ser escolhidos, e um
+## item deixa de estar selecionado quando a análise dele termina
 func _atualizar_menu() -> void:
-	var lista : Array[String] = []
+	var pendentes : Array[String] = []
+	var analisados : Array[String] = []
 	for item in HandlerInventario.ITENS:
 		if not HandlerInventario.ref.estudavel(item):
 			continue
-		if HandlerInventario.ref.quantidade(item) > 0 or HandlerEstudo.ref.nivel(item) > 0:
-			lista.append(item)
+		if HandlerEstudo.ref.completo(item):
+			analisados.append(item)
+		elif HandlerInventario.ref.quantidade(item) > 0 or HandlerEstudo.ref.nivel(item) > 0:
+			pendentes.append(item)
+	
+	var lista : Array[String] = []
+	lista.append_array(pendentes)
+	lista.append_array(analisados)
+	var rotulos : Array[String] = []
+	for item in lista:
+		var rotulo : String = HandlerInventario.ref.nome(item)
+		if item in analisados:
+			rotulo += " - Já analisado"
+		rotulos.append(rotulo)
 	
 	seletor.disabled = lista.is_empty()
-	if lista == _itens and seletor.item_count > 0:
+	if lista == _itens and rotulos == _rotulos and seletor.item_count > 0:
 		return
 	
 	var anterior : String = item_escolhido()
 	_itens = lista
+	_rotulos = rotulos
 	seletor.clear()
 	
-	for item in _itens:
-		seletor.add_item(HandlerInventario.ref.nome(item))
+	for i in _itens.size():
+		seletor.add_item(_rotulos[i])
+		seletor.set_item_disabled(i, _itens[i] in analisados)
 	
-	var indice : int = _itens.find(anterior)
+	var indice : int = -1 if anterior in analisados else _itens.find(anterior)
 	seletor.select(indice)
-	if indice < 0:
-		seletor.text = CONVITE if not _itens.is_empty() else "Nenhum item para analisar"
+	if indice >= 0:
+		return
+	
+	if _itens.is_empty():
+		seletor.text = "Nenhum item"
+	else:
+		seletor.text = "Tudo analisado" if pendentes.is_empty() else CONVITE

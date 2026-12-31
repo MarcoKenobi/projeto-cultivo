@@ -29,7 +29,7 @@ func _ready() -> void:
 	seletor.custom_minimum_size = Vector2(300, 0)
 	seletor.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	conteudo.add_child(seletor)
-	conteudo.move_child(seletor, 0)
+	conteudo.move_child(seletor, botao.get_index())
 	
 	seletor.item_selected.connect(_on_item_selecionado)
 	botao.toggled.connect(_on_alternado)

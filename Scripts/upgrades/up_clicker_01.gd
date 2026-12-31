@@ -7,6 +7,7 @@ extends Upgrade
 ## O nível é carregado da "data" pelo campo indicado em data_key
 func _init() -> void:
 	data_key = "up_clicker_01"
+	categoria = "Treino"
 	## Título ou "Nome" do Upgrade, mostrado em tela
 	title = "Fortalecer Concentração"
 	icon = preload("res://assets/Icons/brain.svg")

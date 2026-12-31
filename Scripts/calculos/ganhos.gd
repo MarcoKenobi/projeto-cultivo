@@ -93,7 +93,7 @@ static func analise_meditacao(nivel : int, velocidade : UpgradeGerador02) -> Str
 ## Linha da habilidade de Treino, na tela de Habilidades
 static func analise_habilidade_treino(nivel : int) -> String:
 	var mult : int = HandlerReinos.ref.multiplicador()
-	var eficiencia : float = HandlerCorpo.ref.eficiencia_bracos()
+	var eficiencia : float = HandlerCorpo.ref.eficiencia_bracos() * HandlerToxicidade.ref.fator_geracao()
 	var texto : String = "Rende agora: +%s (+%s por nível)" % [numero(nivel * mult * eficiencia), numero(mult * eficiencia)]
 	
 	if mult > 1:
@@ -102,17 +102,25 @@ static func analise_habilidade_treino(nivel : int) -> String:
 	if perda_bracos() > 0.0:
 		texto += "  " + penalidade("Braços -%s%%" % numero(perda_bracos()))
 	
-	return texto
+	return texto + _aviso_impurezas()
 
 ## Linha da habilidade de Meditação, na tela de Habilidades
 static func analise_habilidade_meditacao(nivel : int) -> String:
 	var mult : int = HandlerReinos.ref.multiplicador()
-	var texto : String = "Rende agora: +%s (+%s por nível)" % [nivel * mult, mult]
+	var fator : float = HandlerToxicidade.ref.fator_geracao()
+	var texto : String = "Rende agora: +%s (+%s por nível)" % [numero(nivel * mult * fator), numero(mult * fator)]
 	
 	if mult > 1:
 		texto += "  " + bonus("Reino x%s" % mult)
 	
-	return texto
+	return texto + _aviso_impurezas()
+
+## Aviso curto para as linhas de habilidade
+static func _aviso_impurezas() -> String:
+	if not HandlerToxicidade.ref.impuro():
+		return ""
+	
+	return "  " + penalidade("Impurezas -%s%%" % roundi(HandlerToxicidade.PENALIDADE_GERACAO * 100.0))
 
 ## Penalidade por toxicidade (só aparece com o sangue impuro)
 static func _linha_impurezas(linhas : PackedStringArray) -> void:

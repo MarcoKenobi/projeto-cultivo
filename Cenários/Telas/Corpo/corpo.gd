@@ -7,8 +7,9 @@ extends Control
 ## As regras de dano e cura ficam no HandlerCorpo e no HandlerCura
 ##
 ## Tratamentos: escolha um curativo e clique em "Aplicar" na parte ferida, ou
-## escolha um item e clique em "Consumir". Só aparece o que o personagem tem em
-## mãos, só quando há ferimento, e nada vem escolhido
+## escolha um item e clique em "Consumir". Nada vem escolhido
+## O curativo só aparece quando há ferimento. A linha "Item" fica sempre em tela
+## depois que o personagem tem o primeiro consumível (a quantidade vai no menu)
 
 ##Referência para Interface do Usuário
 @export var user_interface : Interface
@@ -58,6 +59,7 @@ func _ready() -> void:
 	HandlerCorpo.ref.saude_alterada.connect(atualizar.unbind(2))
 	HandlerInventario.ref.inventario_alterado.connect(atualizar.unbind(1))
 	HandlerCura.ref.cura_alterada.connect(atualizar)
+	HandlerToxicidade.ref.toxicidade_alterada.connect(atualizar)
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 	atualizar()
 
@@ -169,13 +171,15 @@ func _preencher(seletor : OptionButton, antigos : Array[String], novos : Array[S
 		for item in novos:
 			seletor.add_item(HandlerInventario.ref.nome(item))
 		seletor.select(novos.find(anterior))
-		if not anterior in novos:
-			seletor.text = convite
 	
-	## A quantidade e a descrição do escolhido ficam na dica do menu
-	var item : String = _escolhido(seletor, novos)
-	seletor.tooltip_text = "" if item.is_empty() else "Em mãos: %s\n%s" % [
-		HandlerInventario.ref.quantidade(item), HandlerInventario.ref.dica(item).replace(Dica.MARCA_ROTULO, "")]
+	## A quantidade aparece no próprio menu; a descrição fica no botão ao lado
+	for i in novos.size():
+		seletor.set_item_text(i, "%s  ×%s" % [HandlerInventario.ref.nome(novos[i]), HandlerInventario.ref.quantidade(novos[i])])
+	
+	seletor.disabled = novos.is_empty()
+	if seletor.selected < 0:
+		seletor.text = "Nada em mãos" if novos.is_empty() else convite
+	
 	return novos
 
 func _on_item_escolhido(_indice : int) -> void:
@@ -205,7 +209,7 @@ func _atualizar_tratamentos() -> void:
 	var bebida : String = _escolhido(_seletor_bebida, _bebidas)
 	
 	_linha_curativo.visible = ha_ferida and not _curativos.is_empty()
-	_linha_bebida.visible = ha_ferida and not _bebidas.is_empty()
+	_linha_bebida.visible = HandlerCura.ref.ja_teve("bebida")
 	
 	for parte in _botoes:
 		var botao : Button = _botoes[parte]
@@ -217,8 +221,14 @@ func _atualizar_tratamentos() -> void:
 			else HandlerInventario.ref.dica(curativo)
 	
 	_botao_beber.disabled = not HandlerCura.ref.pode_usar(bebida)
-	_botao_beber.tooltip_text = "Escolha um item ao lado." if bebida.is_empty() \
-		else HandlerInventario.ref.dica(bebida)
+	if _bebidas.is_empty():
+		_botao_beber.tooltip_text = "Você não tem nada para consumir."
+	elif bebida.is_empty():
+		_botao_beber.tooltip_text = "Escolha um item ao lado."
+	elif not ha_ferida and not HandlerCura.ref.incerto(bebida):
+		_botao_beber.tooltip_text = "Sem ferimentos: seria um desperdício."
+	else:
+		_botao_beber.tooltip_text = HandlerInventario.ref.dica(bebida)
 	
 	_frase_tratamento.visible = ocupado
 	_barra_tratamento.visible = ocupado
@@ -253,6 +263,17 @@ func atualizar() -> void:
 		texto = Ganhos.penalidade("Braços feridos: -%s%% de Energia Interna no Treino" % Ganhos.numero(Ganhos.perda_bracos()))
 		for parte in HandlerCorpo.ref.bracos_inutilizados():
 			texto += "\n" + Ganhos.penalidade("%s inutilizado" % HandlerCorpo.NOMES_PARTES[parte])
+	
+	## A toxicidade só aparece quando existe
+	var toxico : int = HandlerToxicidade.ref.toxicidade()
+	if toxico > 0:
+		var linha : String = "Toxicidade no sangue: %s%%" % toxico
+		if HandlerToxicidade.ref.impuro():
+			linha = Ganhos.penalidade("%s — %s: -%s%% de Energia Interna" % [linha, HandlerToxicidade.NOME_ESTADO,
+				roundi(HandlerToxicidade.PENALIDADE_GERACAO * 100.0)])
+		else:
+			linha += "  (meditar ajuda a expurgar)"
+		texto = linha if texto == "Nenhuma desvantagem ativa." else texto + "\n" + linha
 	
 	efeitos.text = "[center]%s[/center]" % texto
 

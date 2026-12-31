@@ -44,6 +44,8 @@ func _ready() -> void:
 	## A análise muda ao romper de reino, ferir/curar o corpo ou mudar o Fôlego
 	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
+	## A toxicidade pode reduzir o ganho (e a meditação a expurga)
+	HandlerToxicidade.ref.toxicidade_alterada.connect(atualizar_info)
 	## Outra ação (treino, exploração) interrompe a meditação
 	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
 	## Comprar habilidade gasta energia: atualiza depois que o nível subir

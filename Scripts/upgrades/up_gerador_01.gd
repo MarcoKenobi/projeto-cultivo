@@ -6,6 +6,7 @@ extends Upgrade
 ## Carrega os valores do Upgrade - Sem nível máximo
 func _init() -> void:
 	data_key = "up_gerador_01"
+	categoria = "Meditação"
 	title = "Respiração da Tartaruga"
 	icon = preload("res://assets/Icons/turtle.svg")
 	effect = "+1 Energia Interna por meditação / Nível"

@@ -13,6 +13,8 @@ extends Node
 ## - "tags" (opcional): rótulos mostrados no tooltip, ex: "Consumível"
 ## - "durabilidade" (itens "Troféu", futuras armas): usos de cada unidade
 ## - "toxicidade" (todo "Consumível"): % somada ao usar; 0 não aparece em tela
+## - "tags_ocultas" (opcional): marcas que o jogador só vê depois de descobrir,
+##   como TAG_TOXICO (o item PODE intoxicar; chance e valor em handler_cura.gd)
 ## Nomes que ainda vão mudar (ex: "Erva verde") só precisam mudar aqui;
 ## as chaves ("compressa", "cha"...) ficam como estão
 ## O Inventário e o Analisar passam a mostrar o item sozinhos
@@ -20,6 +22,7 @@ extends Node
 const ICONE_ERVA : Texture2D = preload("res://assets/Icons/sprout.svg")
 const TAG_CONSUMIVEL : String = "Consumível"
 const TAG_TROFEU : String = "Troféu"
+const TAG_TOXICO : String = "Tóxico"
 ## Explicação mostrada junto da tag (opcional por tag)
 const DESCRICAO_TAGS : Dictionary = {
 	TAG_TROFEU: "A recompensa por uma grande caça, conquista\nou gigantesco golpe de sorte",
@@ -78,6 +81,7 @@ const ITENS : Dictionary = {
 		"icone": preload("res://assets/Icons/coffee.svg"),
 		"estudavel": false,
 		"tags": [TAG_CONSUMIVEL],
+		"tags_ocultas": [TAG_TOXICO],
 		"toxicidade": 0,
 		"dica": "Um punhado dessas ervas que parecem medicinais, fervido. Deve ter algum efeito curativo... provavelmente.\n\"A fé tempera o chá, mas não garante o remédio.\"",
 	},
@@ -119,6 +123,14 @@ signal inventario_alterado(item : String)
 ## Retorna se o item já pode ser estudado
 func estudavel(item : String) -> bool:
 	return ITENS[item].get("estudavel", true)
+
+## Retorna se o item tem a marca oculta de Tóxico
+func toxico(item : String) -> bool:
+	return TAG_TOXICO in ITENS[item].get("tags_ocultas", [])
+
+## Retorna se o item já passou pelas mãos do personagem
+func visto(item : String) -> bool:
+	return item in Jogo.ref.data.itens_vistos
 
 ## Retorna quanto de toxicidade o item soma ao ser usado
 func toxicidade(item : String) -> int:
@@ -201,6 +213,9 @@ func adicionar(item : String, quantity : int = 1) -> Error:
 		return Error.FAILED
 	
 	Jogo.ref.data.inventario[item] = mini(quantidade(item) + quantity, maximo(item))
+	## Anotado antes do aviso, para quem ouvir já encontrar o item no Diário
+	if not visto(item):
+		Jogo.ref.data.itens_vistos.append(item)
 	inventario_alterado.emit(item)
 	
 	return Error.OK

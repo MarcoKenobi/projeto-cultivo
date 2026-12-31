@@ -44,8 +44,16 @@ const FRASES : Dictionary = {
 	"cacada_fuga": [
 		"O {criatura} que você caçava levou a melhor. Você recuou, e custou {danos}.",
 	],
-	"cha_fez_efeito": ["O chá medicinal (?) fez efeito. O corpo agradeceu."],
-	"cha_sem_efeito": ["O chá medicinal (?) era só água amarga. Nada aconteceu."],
+	"cha_cura": ["O {item} fez efeito. Um calor manso fechou parte das feridas (+{valor} de vida)."],
+	"cha_cura_sem_ferida": ["O {item} espalhou um calor curativo, mas não havia ferida para fechar."],
+	"cha_toxina": ["Uma das folhas do {item} não era o que parecia. A boca amargou e o sangue pesou (+{valor}% de Toxicidade)."],
+	"cha_clareza": ["O {item} limpou a cabeça como vento em vidraça (+{valor} de Concentração)."],
+	"cha_vigor": ["O {item} acendeu um braseiro no ventre e o cansaço recuou (+{valor} de Vigor)."],
+	"cha_colica": ["O {item} revirou suas entranhas em uma cólica violenta (-{valor} em abdômen)."],
+	"cha_qi": ["Havia uma raiz rara no {item}: um sopro morno desceu até o dantian (+{valor} de Energia Interna)."],
+	"cha_expurgo": ["O {item} fez você suar escuro e amargo, levando impurezas embora (-{valor}% de Toxicidade)."],
+	"cha_expurgo_limpo": ["O {item} fez você suar em bicas, mas não havia impureza a expulsar."],
+	"impurezas": ["Seu sangue está turvo. {estado}: a Energia Interna passa a render menos."],
 	"estudo_ervas": ["Seus olhos mudaram: nos caules e na seiva há {item} que antes pareciam iguais."],
 	"estudo": ["Você terminou de analisar {item}."],
 	"basicos": ["Os fundamentos se encaixaram: agora você consegue analisar o que carrega."],
@@ -57,6 +65,8 @@ static var ref : HandlerLog
 
 ## Danos pequenos ainda não anotados, por parte
 var _acumulado : Dictionary = {}
+## Se o sangue já estava impuro, para avisar só na mudança
+var _impuro : bool = false
 ## Conta o silêncio depois do último dano
 var _espera : Timer
 
@@ -83,7 +93,8 @@ func _ready() -> void:
 	HandlerExploracao.ref.descoberta.connect(_on_descoberta)
 	HandlerEstudo.ref.estudo_alterado.connect(_on_estudo_alterado)
 	HandlerEstudo.ref.tema_estudado.connect(_on_tema_estudado)
-	HandlerCura.ref.tratamento_terminado.connect(_on_tratamento_terminado)
+	HandlerCura.ref.efeito_sentido.connect(_on_efeito_sentido)
+	HandlerToxicidade.ref.toxicidade_alterada.connect(_on_toxicidade_alterada)
 	HandlerReinos.ref.reino_rompido.connect(_on_reino_rompido)
 
 ## Todos os eventos, do mais novo para o mais antigo
@@ -193,10 +204,28 @@ func _on_tema_estudado(tema : String) -> void:
 	if tema == "basicos" and HandlerEstudo.ref.completo(tema):
 		registrar(_frase("basicos"))
 
-## Só o chá incerto precisa de aviso: os outros sempre funcionam
-func _on_tratamento_terminado(item : String, efeito : bool) -> void:
-	if item == "cha_medicinal":
-		registrar(_frase("cha_fez_efeito" if efeito else "cha_sem_efeito"))
+## Só os itens incertos precisam de aviso: os outros sempre funcionam
+func _on_efeito_sentido(item : String, efeito : String, valor : int) -> void:
+	var chave : String = "cha_" + efeito
+	if efeito == "cura" and valor <= 0:
+		chave = "cha_cura_sem_ferida"
+	elif efeito == "expurgo" and valor <= 0:
+		chave = "cha_expurgo_limpo"
+	
+	var nome : String = _destaque(HandlerInventario.ref.nome(item), item)
+	var texto : String = _frase(chave, {"item": nome, "valor": valor})
+	if efeito == "toxina" or efeito == "colica":
+		texto = Ganhos.penalidade(texto)
+	
+	registrar(texto)
+
+## Avisa quando o sangue passa a ficar impuro
+func _on_toxicidade_alterada() -> void:
+	var agora : bool = HandlerToxicidade.ref.impuro()
+	if agora and not _impuro:
+		registrar(Ganhos.penalidade(_frase("impurezas", {"estado": HandlerToxicidade.NOME_ESTADO})))
+	
+	_impuro = agora
 
 func _on_reino_rompido(_reino : int) -> void:
 	registrar(Ganhos.bonus(_frase("rompimento", {"reino": "[hint=reino]%s[/hint]" % HandlerReinos.ref.nome()})))

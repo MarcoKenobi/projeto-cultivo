@@ -8,7 +8,6 @@
 [ext_resource type="Texture2D" path="res://assets/Icons/book-open.svg" id="6_livro"]
 [ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_estudo.gd" id="7_estudo"]
 [ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_preparo.gd" id="8_preparo"]
-[ext_resource type="Texture2D" path="res://assets/Icons/bandage.svg" id="9_atadura"]
 [ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_analise.gd" id="10_analise"]
 [ext_resource type="Texture2D" path="res://assets/Icons/search.svg" id="11_lupa"]
 [ext_resource type="Texture2D" path="res://assets/Icons/mortar.svg" id="12_pilao"]
@@ -88,16 +87,20 @@ alternavel = true
 mostrar_progresso = true
 compacto = true
 
-[node name="Caca" type="PanelContainer" parent="Grade"]
+[node name="Oficios" type="PanelContainer" parent="Grade"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Cartao" parent="Grade/Caca" instance=ExtResource("2_cartao")]
+[node name="Lista" type="VBoxContainer" parent="Grade/Oficios"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Caca" parent="Grade/Oficios/Lista" instance=ExtResource("2_cartao")]
 script = ExtResource("13_caca")
 visible = false
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 nome_acao = "Caçada"
 texto_botao = "Caçar Buggos"
 icone_botao = ExtResource("14_bug")
@@ -108,32 +111,27 @@ mostrar_progresso = true
 mostrar_detalhes = true
 compacto = true
 
-[node name="Estudo" type="PanelContainer" parent="Grade"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="Lista" type="VBoxContainer" parent="Grade/Estudo"]
-layout_mode = 2
-theme_override_constants/separation = 2
-alignment = 1
-
-[node name="Analisar" parent="Grade/Estudo/Lista" instance=ExtResource("2_cartao")]
-script = ExtResource("10_analise")
+[node name="Producao" parent="Grade/Oficios/Lista" instance=ExtResource("2_cartao")]
+script = ExtResource("8_preparo")
 visible = false
 layout_mode = 2
 size_flags_vertical = 0
-nome_acao = "Análise"
-texto_botao = "Analisar"
-icone_botao = ExtResource("11_lupa")
-dica_botao = "Examine o item escolhido para descobrir as funções dele, ou quem sabe até seus segredos ocultos. Cada nível gasta uma unidade (ou um uso). Esta ação gasta Concentração para acelerar em 50% quando possível.
-\"Antes de usar uma coisa, um sábio pergunta o que ela é.\""
+nome_acao = "Produção"
+texto_botao = "Produzir"
+icone_botao = ExtResource("12_pilao")
+dica_botao = "Produza a receita escolhida, uma unidade por ciclo. Esta ação gasta Vigor para acelerar em 50% quando possível.
+\"A mesma folha é mato na mão de um e remédio na mão de outro.\""
 alternavel = true
 mostrar_progresso = true
 mostrar_detalhes = true
 compacto = true
 
-[node name="Estudar" parent="Grade/Estudo/Lista" instance=ExtResource("2_cartao")]
+[node name="Estudo" type="PanelContainer" parent="Grade"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Estudar" parent="Grade/Estudo" instance=ExtResource("2_cartao")]
 script = ExtResource("7_estudo")
 layout_mode = 2
 size_flags_vertical = 0
@@ -147,23 +145,22 @@ mostrar_progresso = true
 mostrar_detalhes = true
 compacto = true
 
-[node name="Producao" type="PanelContainer" parent="Grade"]
+[node name="Analise" type="PanelContainer" parent="Grade"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Cartao" parent="Grade/Producao" instance=ExtResource("2_cartao")]
-script = ExtResource("8_preparo")
+[node name="Analisar" parent="Grade/Analise" instance=ExtResource("2_cartao")]
+script = ExtResource("10_analise")
 visible = false
 layout_mode = 2
-size_flags_vertical = 4
-nome_acao = "Produção"
-texto_botao = "Produzir"
-icone_botao = ExtResource("12_pilao")
-dica_botao = "Produza a receita escolhida, uma unidade por ciclo. Esta ação gasta Vigor para acelerar em 50% quando possível.
-\"A mesma folha é mato na mão de um e remédio na mão de outro.\""
+size_flags_vertical = 0
+nome_acao = "Análise"
+texto_botao = "Analisar"
+icone_botao = ExtResource("11_lupa")
+dica_botao = "Examine o item escolhido para descobrir as funções dele, ou quem sabe até seus segredos ocultos. Cada nível gasta uma unidade (ou um uso). Esta ação gasta Concentração para acelerar em 50% quando possível.
+\"Antes de usar uma coisa, um sábio pergunta o que ela é.\""
 alternavel = true
 mostrar_progresso = true
 mostrar_detalhes = true
 compacto = true
-

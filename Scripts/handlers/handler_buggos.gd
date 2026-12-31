@@ -72,7 +72,16 @@ func _encontro(chance_vitoria : float, cacando : bool) -> void:
 		PARTES_VITORIA if venceu else PARTES_FUGA)
 	
 	var carcaca : bool = venceu and HandlerInventario.ref.adicionar("carcaca_buggo") == OK
+	_registrar_no_bestiario(venceu)
 	ataque.emit(venceu, danos, carcaca, cacando)
+
+## Conta o encontro para o Bestiário do Diário
+func _registrar_no_bestiario(venceu : bool) -> void:
+	var ficha : Dictionary = Jogo.ref.data.bestiario.get("buggo", {"encontros": 0, "vitorias": 0})
+	ficha["encontros"] += 1
+	if venceu:
+		ficha["vitorias"] += 1
+	Jogo.ref.data.bestiario["buggo"] = ficha
 
 ## Reparte um dano total entre partes sorteadas do corpo
 func _ferir_ao_acaso(faixa_dano : Vector2i, faixa_partes : Vector2i) -> Dictionary:

@@ -6,79 +6,75 @@
 [ext_resource type="Texture2D" path="res://assets/Icons/arrow-up.svg" id="4_seta"]
 
 [node name="LinhaUpgrade" type="MarginContainer"]
-offset_right = 800.0
-offset_bottom = 150.0
+offset_right = 400.0
+offset_bottom = 130.0
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_right = 10
 script = ExtResource("1_linha")
 
-[node name="Caixa" type="Control" parent="."]
-custom_minimum_size = Vector2(0, 172)
+[node name="Caixa" type="PanelContainer" parent="."]
 layout_mode = 2
-
-[node name="Panel" type="Panel" parent="Caixa"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="Margem" type="MarginContainer" parent="Caixa"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
-
-[node name="Conteudo" type="HBoxContainer" parent="Caixa/Margem"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
-[node name="Icone" type="TextureRect" parent="Caixa/Margem/Conteudo"]
-custom_minimum_size = Vector2(32, 32)
+[node name="Conteudo" type="VBoxContainer" parent="Caixa/Margem"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Topo" type="HBoxContainer" parent="Caixa/Margem/Conteudo"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icone" type="TextureRect" parent="Caixa/Margem/Conteudo/Topo"]
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("3_brain")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Info" type="Control" parent="Caixa/Margem/Conteudo"]
+[node name="Titulo" type="Label" parent="Caixa/Margem/Conteudo/Topo"]
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="Textos" type="VBoxContainer" parent="Caixa/Margem/Conteudo/Info"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Titulo" type="Label" parent="Caixa/Margem/Conteudo/Info/Textos"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 text = "Nome do Upgrade"
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="Descricao" type="RichTextLabel" parent="Caixa/Margem/Conteudo/Info/Textos"]
+[node name="Nivel" type="Label" parent="Caixa/Margem/Conteudo/Topo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.62, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "Nv. 0"
+
+[node name="Descricao" type="RichTextLabel" parent="Caixa/Margem/Conteudo"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 13
 bbcode_enabled = true
-text = "Efeito, nível e custo aparecem aqui ao rodar o jogo."
+text = "Efeito e rendimento aparecem aqui ao rodar o jogo."
 fit_content = true
 
-[node name="BotaoComprar" type="Button" parent="Caixa/Margem/Conteudo"]
-custom_minimum_size = Vector2(140, 40)
+[node name="Rodape" type="HBoxContainer" parent="Caixa/Margem/Conteudo"]
 layout_mode = 2
-size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="Custo" type="Label" parent="Caixa/Margem/Conteudo/Rodape"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "Custo: 0"
+
+[node name="BotaoComprar" type="Button" parent="Caixa/Margem/Conteudo/Rodape"]
+custom_minimum_size = Vector2(112, 30)
+layout_mode = 2
 theme_override_constants/h_separation = 4
-theme_override_font_sizes/font_size = 16
+theme_override_constants/icon_max_width = 16
+theme_override_font_sizes/font_size = 13
 keep_pressed_outside = true
 text = "Adquirir"
 icon = ExtResource("4_seta")

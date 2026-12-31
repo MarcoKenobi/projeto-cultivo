@@ -119,6 +119,9 @@ func arriscar_treino() -> Dictionary:
 
 ## Chamado a cada ciclo de meditação: o descanso cura devagar a parte mais ferida
 func descansar() -> void:
+	## Meditar também expurga a toxicidade, bem devagar
+	HandlerToxicidade.ref.descansar()
+	
 	if CICLOS_POR_RECUPERACAO <= 0:
 		return
 	

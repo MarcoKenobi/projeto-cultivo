@@ -163,3 +163,21 @@ No `Tooltip Text`: a explicação e, em outra linha, a frase entre aspas. O nó 
 
 ## Créditos
 Ficam em `Telas/Configuracoes/menu_configuracoes.tscn`, no nó `Equipe`.
+
+
+## Diário com abas, chá incerto e layout em blocos (31/12/2026)
+
+- **Diário** (`Telas/Log/log.gd`): abas Histórico (padrão), Itens e Bestiário. Itens e Bestiário usam `catalogo_diario.gd`; uma aba nova (ex: Locais) só precisa montar as entradas.
+- **Dados novos** (`data.gd`): `itens_vistos`, `bestiario`, `efeitos_vistos`.
+- **Chá medicinal (?)**: um efeito sorteado por uso (pesos em `HandlerCura.EFEITOS`): cura 30, toxina 30, Concentração 10, Vigor 10, cólica 8, Energia Interna 6, expurgo 6.
+- **Tag oculta "Tóxico"**: marca que o item pode intoxicar; aparece no Diário depois de sentida. Chance e valor ficam na tabela de efeitos, não na tag.
+- **Toxicidade**: aparece em Corpo e Saúde quando maior que 0. Meditar expurga 1% a cada 6 ciclos (`CICLOS_POR_EXPURGO`; 0 desliga).
+- **Estudo e Exploração**: grade de 4 lugares; Estudar e Analisar lado a lado embaixo.
+- **Habilidades**: cartões compactos em 2 colunas, agrupados pela `categoria` de cada Upgrade.
+
+## REGRAS DE LAYOUT (conferir antes de mexer em qualquer tela)
+
+- A barra superior tem **altura fixa** (`barra_acoes.gd`, nó "caixa"). Ela flutua sobre um espaço
+  reservado (margem de cima de `Visão`): se crescer, corta o topo de todas as telas. Não remover a caixa.
+- Telas de ação usam a **mesma grade de 4 lugares**, com cartões de largura contida e centralizados.
+  Não esticar botões na largura toda.

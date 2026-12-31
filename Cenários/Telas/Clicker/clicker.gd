@@ -35,6 +35,8 @@ func _ready() -> void:
 	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
 	HandlerFolego.ref.folego_alterado.connect(atualizar_info)
+	## A toxicidade pode reduzir o ganho
+	HandlerToxicidade.ref.toxicidade_alterada.connect(atualizar_info)
 	## Durante um tratamento não dá para treinar
 	HandlerAtividade.ref.pausa_alterada.connect(atualizar_info)
 	## Comprar habilidade gasta energia: atualiza depois que o nível subir
