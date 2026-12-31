@@ -8,7 +8,7 @@ extends RefCounted
 static func texto(chave : String) -> String:
 	match chave:
 		"buggo":
-			return "Insetos parecidos com besouros, do tamanho de um tatu, resistentes e territoriais.\n\"O povo chama de Buggo. Os mais sábios, de Besouro-Couraça.\""
+			return "Insetos parecidos com besouros, do tamanho de tatus, resistentes e territoriais.\n\"O povo os chama de Buggos. Os mais sábios, de Besouros-Couraça.\""
 		"campo":
 			return HandlerAtividade.ref.cartao("coletar").dica_botao
 		"riacho":

@@ -59,12 +59,12 @@ func pode_estudar(item : String) -> bool:
 	
 	return not completo(item) and HandlerInventario.ref.quantidade(item) > 0
 
-## Gasta 1 item e sobe 1 nível
+## Gasta 1 item (ou 1 de durabilidade) e sobe 1 nível
 ## O nível sobe ANTES de gastar, para quem ouvir o inventário já ver o estudo
 func estudar(item : String) -> void:
 	if not pode_estudar(item):
 		return
 	
 	Jogo.ref.data.estudos[item] = nivel(item) + 1
-	HandlerInventario.ref.remover(item)
+	HandlerInventario.ref.usar(item)
 	estudo_alterado.emit(item)

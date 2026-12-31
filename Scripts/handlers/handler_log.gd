@@ -37,7 +37,15 @@ const FRASES : Dictionary = {
 	"carcaca": ["Vitória! Você guardou uma {item}."],
 	"carcaca_sem_espaco": ["Você venceu, mas não há onde guardar outra {item}."],
 	"descoberta_ervas": ["Você encontrou um {lugar}. Agora é possível colhê-las."],
-	"descoberta_agua": ["Você achou um {lugar}! Beber dele recupera o Fôlego depressa."],
+	"descoberta_agua": ["Você achou um {lugar}! Beber dele recupera o Vigor depressa."],
+	"cacada_vitoria": [
+		"Você rastreou um {criatura} e o venceu, saindo ferido ({danos}).",
+	],
+	"cacada_fuga": [
+		"O {criatura} que você caçava levou a melhor. Você recuou, e custou {danos}.",
+	],
+	"cha_fez_efeito": ["O chá medicinal (?) fez efeito. O corpo agradeceu."],
+	"cha_sem_efeito": ["O chá medicinal (?) era só água amarga. Nada aconteceu."],
 	"estudo_ervas": ["Seus olhos mudaram: nos caules e na seiva há {item} que antes pareciam iguais."],
 	"estudo": ["Você terminou de analisar {item}."],
 	"basicos": ["Os fundamentos se encaixaram: agora você consegue analisar o que carrega."],
@@ -75,6 +83,7 @@ func _ready() -> void:
 	HandlerExploracao.ref.descoberta.connect(_on_descoberta)
 	HandlerEstudo.ref.estudo_alterado.connect(_on_estudo_alterado)
 	HandlerEstudo.ref.tema_estudado.connect(_on_tema_estudado)
+	HandlerCura.ref.tratamento_terminado.connect(_on_tratamento_terminado)
 	HandlerReinos.ref.reino_rompido.connect(_on_reino_rompido)
 
 ## Todos os eventos, do mais novo para o mais antigo
@@ -151,9 +160,11 @@ func _anotar_acumulado() -> void:
 	registrar(_frase("ferimentos", {"danos": _lista_danos(_acumulado)}))
 	_acumulado.clear()
 
-func _on_ataque(venceu : bool, danos : Dictionary, carcaca : bool) -> void:
-	var criatura : String = _destaque("Buggo" if venceu else "Buggos", "buggo")
+func _on_ataque(venceu : bool, danos : Dictionary, carcaca : bool, cacando : bool) -> void:
+	var criatura : String = _destaque("Buggo" if venceu or cacando else "Buggos", "buggo")
 	var chave : String = "buggos_vitoria" if venceu else "buggos_fuga"
+	if cacando:
+		chave = "cacada_vitoria" if venceu else "cacada_fuga"
 	var texto : String = _frase(chave, {"criatura": criatura, "danos": _lista_danos(danos)})
 	
 	if venceu:
@@ -181,6 +192,11 @@ func _on_estudo_alterado(item : String) -> void:
 func _on_tema_estudado(tema : String) -> void:
 	if tema == "basicos" and HandlerEstudo.ref.completo(tema):
 		registrar(_frase("basicos"))
+
+## Só o chá incerto precisa de aviso: os outros sempre funcionam
+func _on_tratamento_terminado(item : String, efeito : bool) -> void:
+	if item == "cha_medicinal":
+		registrar(_frase("cha_fez_efeito" if efeito else "cha_sem_efeito"))
 
 func _on_reino_rompido(_reino : int) -> void:
 	registrar(Ganhos.bonus(_frase("rompimento", {"reino": "[hint=reino]%s[/hint]" % HandlerReinos.ref.nome()})))

@@ -1,6 +1,6 @@
 class_name LabelFolego
 extends Label
-## Mostra o Fôlego no menu lateral, junto dos outros recursos
+## Mostra o Vigor no menu lateral, junto dos outros recursos ("folego" no código)
 
 ## Escreve o valor atual e passa a ouvir o HandlerFolego
 func _ready() -> void:
@@ -11,7 +11,7 @@ func _ready() -> void:
 
 ## Atualiza o texto
 func atualizar() -> void:
-	text = "Fôlego : %s / %s" % [HandlerFolego.ref.folego(), HandlerFolego.ref.maximo()]
+	text = "Vigor : %s / %s" % [HandlerFolego.ref.folego(), HandlerFolego.ref.maximo()]
 
 ## Mostra a dica no padrão do jogo (veja dica.gd)
 func _make_custom_tooltip(for_text : String) -> Object:

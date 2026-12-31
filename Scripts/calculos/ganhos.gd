@@ -60,7 +60,7 @@ static func analise_treino(nivel : int) -> String:
 	
 	_linha_impurezas(linhas)
 	linhas.append("Total: +%s por clique" % treino(nivel))
-	linhas.append("Custo: %s de Fôlego por clique" % HandlerFolego.CUSTO_TREINO)
+	linhas.append("Custo: %s de Vigor por clique" % HandlerFolego.CUSTO_TREINO)
 	linhas.append("Preparo: +1 de Condicionamento Físico a cada %s cliques" % HandlerRecursos.CLIQUES_POR_CONDICIONAMENTO)
 	linhas.append(penalidade("Risco: %s%% de ferir os braços" % roundi(HandlerCorpo.CHANCE_FERIMENTO_TREINO * 100.0)))
 	
@@ -82,7 +82,7 @@ static func analise_meditacao(nivel : int, velocidade : UpgradeGerador02) -> Str
 	
 	_linha_impurezas(linhas)
 	linhas.append("Total: +%s a cada %.1f s" % [meditacao(nivel), velocidade.interval()])
-	linhas.append("Descanso: +%s de Fôlego por ciclo" % HandlerFolego.RECUPERACAO_POR_CICLO)
+	linhas.append("Descanso: +%s de Vigor por ciclo, além de +1 a cada %s s" % [HandlerFolego.RECUPERACAO_POR_CICLO, numero(HandlerFolego.SEGUNDOS_POR_PONTO)])
 	linhas.append("Foco: +1 de Concentração a cada %s ciclos" % HandlerRecursos.CICLOS_POR_CONCENTRACAO)
 	
 	if HandlerCorpo.CICLOS_POR_RECUPERACAO > 0:
@@ -119,13 +119,18 @@ static func _linha_impurezas(linhas : PackedStringArray) -> void:
 	if HandlerToxicidade.ref.impuro():
 		linhas.append(penalidade("%s: -%s%%" % [HandlerToxicidade.NOME_ESTADO, roundi(HandlerToxicidade.PENALIDADE_GERACAO * 100.0)]))
 
-## Janela de detalhes das ações que um recurso acelera (veja impulso.gd)
+## Frase única para o custo das ações aceleradas (veja impulso.gd)
+## Os tooltips escritos nas cenas (dica_botao) usam a mesma frase
+static func frase_impulso(recurso : String) -> String:
+	return "Esta ação gasta %s para acelerar em %s%% quando possível." % [recurso, roundi(Impulso.BONUS * 100.0)]
+
+## Janela de detalhes das ações que um recurso acelera
 static func analise_impulso(recurso : String, em_maos : int, duracao : float) -> String:
 	var linhas : PackedStringArray = PackedStringArray()
-	linhas.append("Normal: %.1f s por ciclo" % duracao)
-	linhas.append(bonus("Com %s: %.1f s por ciclo" % [recurso, duracao / (1.0 + Impulso.BONUS)]))
-	linhas.append("Custo: 1 de %s por segundo, gasto sozinho enquanto houver" % recurso)
-	linhas.append("Em mãos: %s" % em_maos)
+	linhas.append(frase_impulso(recurso))
+	linhas.append("Ciclo normal: %.1f s" % duracao)
+	linhas.append(bonus("Acelerado: %.1f s" % (duracao / (1.0 + Impulso.BONUS))))
+	linhas.append("Consumo: 1 por segundo  •  Em mãos: %s" % em_maos)
 	return "\n".join(linhas)
 
 ## Adiciona a linha do multiplicador de Reino (só quando existe bônus)

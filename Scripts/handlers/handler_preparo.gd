@@ -1,13 +1,18 @@
 class_name HandlerPreparo
 extends Node
-## Transforma ingredientes em itens (curativos, chás...)
+## Produz itens (curativos, chás...) a partir de ingredientes
 ##
 ## RECEITA NOVA: crie o item em HandlerInventario.ITENS e a entrada abaixo,
-## com a mesma chave. Ela aparece sozinha no cartão "Preparar"
+## com a mesma chave. Ela aparece sozinha no cartão "Produzir" ao ser descoberta
+## "requer" (opcional): item que precisa estar analisado por completo. Sem ele,
+## a receita é descoberta ao ter o ingrediente em mãos pela primeira vez
+## Ingrediente com durabilidade gasta usos, não unidades
 
 const RECEITAS : Dictionary = {
-	"emplasto": {"ingrediente": "ervas_verdes", "custo": 2, "segundos": 4.0},
-	"cha": {"ingrediente": "ervas_verdes", "custo": 2, "segundos": 4.0},
+	"cha_medicinal": {"ingrediente": "ervas", "custo": 2, "segundos": 4.0},
+	"compressa": {"ingrediente": "ervas_verdes", "custo": 2, "segundos": 4.0, "requer": "ervas_verdes"},
+	"cha": {"ingrediente": "ervas_verdes", "custo": 2, "segundos": 4.0, "requer": "ervas_verdes"},
+	"carne_buggo": {"ingrediente": "carcaca_buggo", "custo": 1, "segundos": 5.0, "requer": "carcaca_buggo"},
 }
 
 ## A Referência única desse Handler
@@ -21,15 +26,24 @@ func _enter_tree() -> void:
 	
 	queue_free()
 
-## Uma receita é descoberta quando o personagem já sabe separar o ingrediente
-## (ou já tem o ingrediente ou o produto). Só as descobertas aparecem em tela
+## Uma receita descoberta fica guardada (data.receitas)
 func descoberta(item : String) -> bool:
-	var ingrediente : String = RECEITAS[item]["ingrediente"]
-	return HandlerEstudo.ref.completo("ervas") \
-		or HandlerInventario.ref.quantidade(ingrediente) > 0 \
-		or HandlerInventario.ref.quantidade(item) > 0
+	if item in Jogo.ref.data.receitas:
+		return true
+	
+	var receita : Dictionary = RECEITAS[item]
+	var nova : bool
+	if receita.has("requer"):
+		nova = HandlerEstudo.ref.completo(receita["requer"])
+	else:
+		nova = HandlerInventario.ref.quantidade(receita["ingrediente"]) > 0
+	
+	if nova:
+		Jogo.ref.data.receitas.append(item)
+	
+	return nova
 
-## Retorna se há ingredientes e espaço para preparar
+## Retorna se há ingredientes e espaço para produzir
 func pode_preparar(item : String) -> bool:
 	var receita : Dictionary = RECEITAS[item]
 	return HandlerInventario.ref.quantidade(receita["ingrediente"]) >= receita["custo"] \
@@ -41,5 +55,5 @@ func preparar(item : String) -> void:
 		return
 	
 	var receita : Dictionary = RECEITAS[item]
-	HandlerInventario.ref.remover(receita["ingrediente"], receita["custo"])
+	HandlerInventario.ref.usar(receita["ingrediente"], receita["custo"])
 	HandlerInventario.ref.adicionar(item)

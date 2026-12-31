@@ -10,7 +10,7 @@ const DURACAO : float = 3.0
 ## Texto do menu enquanto nada foi escolhido
 const CONVITE : String = "Selecione um item para analisar"
 
-const ICONE_ANALISAR : Texture2D = preload("res://assets/Icons/book-open.svg")
+const ICONE_ANALISAR : Texture2D = preload("res://assets/Icons/search.svg")
 const ICONE_PAUSA : Texture2D = preload("res://assets/Icons/pause.svg")
 
 ## Menu de escolha do item e barra de nível (criados aqui)
@@ -56,7 +56,7 @@ func _ready() -> void:
 ## Avança a análise em andamento; a barra mostra o ciclo atual
 func _process(delta : float) -> void:
 	super._process(delta)
-	if botao.button_pressed:
+	if botao.button_pressed and not HandlerAtividade.ref.pausada:
 		_andamento += _impulso.avancar(delta)
 		if _andamento >= DURACAO:
 			_andamento = 0.0
@@ -120,7 +120,10 @@ func atualizar() -> void:
 	if HandlerEstudo.ref.completo(item):
 		info.text = "%s: análise completa." % HandlerInventario.ref.nome(item)
 	else:
-		info.text = "Análise: %s / %s  (em mãos: %s)" % [nivel, HandlerEstudo.NIVEL_MAXIMO, HandlerInventario.ref.quantidade(item)]
+		var em_maos : String = str(HandlerInventario.ref.quantidade(item))
+		if HandlerInventario.ref.durabilidade(item) > 0 and HandlerInventario.ref.quantidade(item) > 0:
+			em_maos += ", %s usos" % HandlerInventario.ref.durabilidade(item)
+		info.text = "Análise: %s / %s  (em mãos: %s)" % [nivel, HandlerEstudo.NIVEL_MAXIMO, em_maos]
 
 ## O menu lista o que o personagem carrega ou já começou a analisar
 ## Nada vem escolhido: é o jogador quem seleciona

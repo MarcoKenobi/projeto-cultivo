@@ -6,8 +6,9 @@ extends Control
 ## então uma parte nova aparece aqui sem editar a cena
 ## As regras de dano e cura ficam no HandlerCorpo e no HandlerCura
 ##
-## Cada linha tem um botão para aplicar um emplasto naquela parte, e abaixo
-## das linhas fica o botão do chá
+## Tratamentos: escolha um curativo e clique em "Aplicar" na parte ferida, ou
+## escolha um item e clique em "Consumir". Só aparece o que o personagem tem em
+## mãos, só quando há ferimento, e nada vem escolhido
 
 ##Referência para Interface do Usuário
 @export var user_interface : Interface
@@ -26,9 +27,19 @@ const PIXELS_POR_PONTO : float = 2.4
 ## Barra e número de cada parte, guardados pelo nome da parte
 var _barras : Dictionary = {}
 var _valores : Dictionary = {}
-## Botão de emplasto de cada parte, e o botão do chá
-var _emplastos : Dictionary = {}
-var _botao_cha : Button
+## Botão "Aplicar" de cada parte
+var _botoes : Dictionary = {}
+## Escolha do curativo e da bebida, e os itens de cada menu
+var _linha_curativo : HBoxContainer
+var _linha_bebida : HBoxContainer
+var _seletor_curativo : OptionButton
+var _seletor_bebida : OptionButton
+var _curativos : Array[String] = []
+var _bebidas : Array[String] = []
+var _botao_beber : Button
+## Andamento do tratamento
+var _frase_tratamento : Label
+var _barra_tratamento : ProgressBar
 ## Preenchimento vermelho usado nas partes feridas
 var _barra_ferida : StyleBoxFlat
 
@@ -42,11 +53,7 @@ func _ready() -> void:
 	for parte in HandlerCorpo.NOMES_PARTES:
 		_criar_linha(parte)
 	
-	_botao_cha = _criar_botao(260)
-	_botao_cha.icon = HandlerInventario.ITENS["cha"]["icone"]
-	_botao_cha.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_botao_cha.pressed.connect(HandlerCura.ref.beber)
-	lista.add_child(_botao_cha)
+	_criar_tratamentos()
 	
 	HandlerCorpo.ref.saude_alterada.connect(atualizar.unbind(2))
 	HandlerInventario.ref.inventario_alterado.connect(atualizar.unbind(1))
@@ -84,15 +91,60 @@ func _criar_linha(parte : String) -> void:
 	valor.custom_minimum_size = Vector2(60, 0)
 	lado.add_child(valor)
 	
-	var emplasto : Button = _criar_botao(130)
-	emplasto.icon = HandlerInventario.ITENS["emplasto"]["icone"]
-	emplasto.pressed.connect(HandlerCura.ref.aplicar.bind(parte))
-	lado.add_child(emplasto)
-	_emplastos[parte] = emplasto
+	var aplicar : Button = _criar_botao(130)
+	aplicar.text = "Aplicar"
+	aplicar.pressed.connect(_on_aplicar.bind(parte))
+	lado.add_child(aplicar)
+	_botoes[parte] = aplicar
 	
 	lista.add_child(linha)
 	_barras[parte] = barra
 	_valores[parte] = valor
+
+## Menus de curativo e bebida, e o andamento do tratamento
+func _criar_tratamentos() -> void:
+	_linha_curativo = _criar_linha_menu("Curativo:")
+	_seletor_curativo = _criar_seletor(_linha_curativo)
+	
+	_linha_bebida = _criar_linha_menu("Item:")
+	_seletor_bebida = _criar_seletor(_linha_bebida)
+	_botao_beber = _criar_botao(100)
+	_botao_beber.text = "Consumir"
+	_botao_beber.pressed.connect(_on_beber)
+	_linha_bebida.add_child(_botao_beber)
+	
+	_frase_tratamento = Label.new()
+	_frase_tratamento.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_frase_tratamento.add_theme_font_size_override("font_size", 14)
+	lista.add_child(_frase_tratamento)
+	
+	_barra_tratamento = ProgressBar.new()
+	_barra_tratamento.custom_minimum_size = Vector2(260, 8)
+	_barra_tratamento.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_barra_tratamento.max_value = 1.0
+	_barra_tratamento.step = 0.001
+	_barra_tratamento.show_percentage = false
+	lista.add_child(_barra_tratamento)
+
+func _criar_linha_menu(titulo : String) -> HBoxContainer:
+	var linha : HBoxContainer = HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 10)
+	linha.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var nome : Label = Label.new()
+	nome.text = titulo
+	nome.custom_minimum_size = Vector2(80, 0)
+	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	linha.add_child(nome)
+	lista.add_child(linha)
+	return linha
+
+func _criar_seletor(linha : HBoxContainer) -> OptionButton:
+	var seletor : OptionButton = OptionButton.new()
+	seletor.focus_mode = Control.FOCUS_NONE
+	seletor.custom_minimum_size = Vector2(280, 30)
+	seletor.item_selected.connect(_on_item_escolhido)
+	linha.add_child(seletor)
+	return seletor
 
 ## Botão pequeno com a dica no padrão do jogo
 func _criar_botao(largura : int) -> Button:
@@ -100,35 +152,82 @@ func _criar_botao(largura : int) -> Button:
 	botao.custom_minimum_size = Vector2(largura, 30)
 	botao.focus_mode = Control.FOCUS_NONE
 	botao.add_theme_font_size_override("font_size", 13)
-	botao.add_theme_constant_override("icon_max_width", 16)
 	return botao
 
-## Textos, travas e quem aparece
-## Os botões só aparecem com o item em mãos (ou agindo) e com ferimento
-func _atualizar_botoes() -> void:
-	var quantos : int = HandlerInventario.ref.quantidade("emplasto")
-	var ha_ferida : bool = false
-	for parte in _emplastos:
-		var botao : Button = _emplastos[parte]
-		var ferida : bool = HandlerCorpo.ref.ferida(parte)
-		ha_ferida = ha_ferida or ferida
-		botao.visible = HandlerCura.ref.aplicando(parte) or (ferida and quantos > 0)
-		botao.text = "Agindo..." if HandlerCura.ref.aplicando(parte) else "Emplasto (%s)" % quantos
-		botao.disabled = not HandlerCura.ref.pode_aplicar(parte)
-		botao.tooltip_text = HandlerInventario.ref.dica("emplasto")
+## Item escolhido em um menu ("" se nenhum)
+func _escolhido(seletor : OptionButton, itens : Array[String]) -> String:
+	if seletor.selected < 0 or seletor.selected >= itens.size():
+		return ""
 	
-	_botao_cha.visible = HandlerCura.ref.tomando_cha() or (ha_ferida and HandlerInventario.ref.quantidade("cha") > 0)
-	if HandlerCura.ref.tomando_cha():
-		_botao_cha.text = "O chá está agindo..."
-	else:
-		_botao_cha.text = "Beber chá (%s)" % HandlerInventario.ref.quantidade("cha")
-	_botao_cha.disabled = not HandlerCura.ref.pode_beber()
-	_botao_cha.tooltip_text = HandlerInventario.ref.dica("cha")
+	return itens[seletor.selected]
+
+## Refaz um menu só quando a lista muda, mantendo a escolha
+func _preencher(seletor : OptionButton, antigos : Array[String], novos : Array[String], convite : String) -> Array[String]:
+	var anterior : String = _escolhido(seletor, antigos)
+	if novos != antigos:
+		seletor.clear()
+		for item in novos:
+			seletor.add_item(HandlerInventario.ref.nome(item))
+		seletor.select(novos.find(anterior))
+		if not anterior in novos:
+			seletor.text = convite
+	
+	## A quantidade e a descrição do escolhido ficam na dica do menu
+	var item : String = _escolhido(seletor, novos)
+	seletor.tooltip_text = "" if item.is_empty() else "Em mãos: %s\n%s" % [
+		HandlerInventario.ref.quantidade(item), HandlerInventario.ref.dica(item).replace(Dica.MARCA_ROTULO, "")]
+	return novos
+
+func _on_item_escolhido(_indice : int) -> void:
+	atualizar()
+
+func _on_aplicar(parte : String) -> void:
+	HandlerCura.ref.usar(_escolhido(_seletor_curativo, _curativos), parte)
+
+func _on_beber() -> void:
+	HandlerCura.ref.usar(_escolhido(_seletor_bebida, _bebidas))
+
+## O andamento do tratamento muda a cada quadro
+func _process(_delta : float) -> void:
+	if HandlerCura.ref.ocupado():
+		_barra_tratamento.value = HandlerCura.ref.andamento()
+
+## Menus, botões e quem aparece
+func _atualizar_tratamentos() -> void:
+	_curativos = _preencher(_seletor_curativo, _curativos,
+		HandlerCura.ref.disponiveis("curativo"), "Escolha um curativo")
+	_bebidas = _preencher(_seletor_bebida, _bebidas,
+		HandlerCura.ref.disponiveis("bebida"), "Escolha o que consumir")
+	
+	var ha_ferida : bool = HandlerCura.ref.ha_ferimento()
+	var ocupado : bool = HandlerCura.ref.ocupado()
+	var curativo : String = _escolhido(_seletor_curativo, _curativos)
+	var bebida : String = _escolhido(_seletor_bebida, _bebidas)
+	
+	_linha_curativo.visible = ha_ferida and not _curativos.is_empty()
+	_linha_bebida.visible = ha_ferida and not _bebidas.is_empty()
+	
+	for parte in _botoes:
+		var botao : Button = _botoes[parte]
+		var tratando : bool = HandlerCura.ref.parte_tratada() == parte
+		botao.visible = tratando or (HandlerCorpo.ref.ferida(parte) and not _curativos.is_empty())
+		botao.text = "Aplicando..." if tratando else "Aplicar"
+		botao.disabled = not HandlerCura.ref.pode_usar(curativo, parte)
+		botao.tooltip_text = "Escolha um curativo abaixo." if curativo.is_empty() \
+			else HandlerInventario.ref.dica(curativo)
+	
+	_botao_beber.disabled = not HandlerCura.ref.pode_usar(bebida)
+	_botao_beber.tooltip_text = "Escolha um item ao lado." if bebida.is_empty() \
+		else HandlerInventario.ref.dica(bebida)
+	
+	_frase_tratamento.visible = ocupado
+	_barra_tratamento.visible = ocupado
+	_frase_tratamento.text = HandlerCura.ref.descricao()
 
 ## Atualiza barras, números e o resumo dos efeitos
 ## Partes feridas ficam em vermelho
 func atualizar() -> void:
-	_atualizar_botoes()
+	_atualizar_tratamentos()
 	
 	for parte in _barras:
 		var vida : int = HandlerCorpo.ref.vida(parte)

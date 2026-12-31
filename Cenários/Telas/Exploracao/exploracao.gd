@@ -5,18 +5,18 @@ extends Control
 ## Primeiro lugar (campos): as ações ao ar livre, uma abaixo da outra
 ## - "Explorar os campos": a cada etapa concluída libera uma ação nova
 ## - "Coletar ervas": aparece na 1ª etapa
-## - "Tomar água fresca": aparece na 2ª etapa, recupera Fôlego rápido
+## - "Tomar água fresca": aparece na 2ª etapa, recupera Vigor rápido
 ## As três funcionam como a meditação: liga e desliga, e a barra mostra o andamento
 ##
 ## Lugares de baixo: "Analisar" e "Estudar" (cartao_analise.gd, cartao_estudo.gd)
-## e "Produzir" (cartao_preparo.gd)
+## e "Produzir" (cartao_preparo.gd). Em cima, à direita: "Caçar" (cartao_caca.gd)
 ##
 ## Explorar e coletar gastam Condicionamento Físico para andar mais rápido
 ## (Scripts/calculos/impulso.gd). Tomar água não gasta
 
 ## Segundos de cada ciclo, por ação
 const DURACOES : Dictionary = {"explorar": 4.0, "coletar": 3.0, "agua": 1.0}
-## Fôlego recuperado a cada ciclo tomando água
+## Vigor recuperado a cada ciclo tomando água
 const FOLEGO_POR_AGUA : int = 5
 
 ## Ícones dos botões
@@ -45,9 +45,7 @@ var _impulso : Impulso = Impulso.new("condicionamento_fisico")
 
 ## Ação em andamento ("" = nenhuma)
 var _ativa : String = ""
-## Último item coletado, para mostrar na frase
-var _ultima_coleta : String = ""
-## Um ataque interrompeu a coleta (a frase avisa até a próxima coleta)
+## Um ataque aconteceu (a frase avisa até a próxima coleta)
 var _atacado : bool = false
 
 ## Liga os sinais, registra os cartões e Faz pedido da Navegação
@@ -71,7 +69,7 @@ func _ready() -> void:
 
 ## Avança a ação em andamento e preenche a barra dela
 func _process(delta : float) -> void:
-	if not _ativa.is_empty():
+	if not _ativa.is_empty() and not HandlerAtividade.ref.pausada:
 		_andamento += delta if _ativa == "agua" else _impulso.avancar(delta)
 		if _andamento >= DURACOES[_ativa]:
 			_andamento = 0.0
@@ -113,13 +111,16 @@ func _on_ciclo_completo() -> void:
 			continuar = not HandlerExploracao.ref.registrar_exploracao()
 		"coletar":
 			## Um Buggo pode aparecer: o personagem larga a coleta para correr ou lutar
+			## (a opção de Jogabilidade permite continuar colhendo)
 			if HandlerBuggos.ref.arriscar_ataque():
 				_atacado = true
-				_ultima_coleta = ""
-				Flutuante.mostrar(user_interface, "Buggos!", Color(Ganhos.COR_PENALIDADE))
-				continuar = false
+				_flutuar("Buggos!", Color(Ganhos.COR_PENALIDADE))
+				continuar = Opcoes.nao_pausar_no_dano()
 			else:
-				_ultima_coleta = HandlerExploracao.ref.coletar()
+				_atacado = false
+				var item : String = HandlerExploracao.ref.coletar()
+				if not item.is_empty():
+					_flutuar("+1 %s" % HandlerInventario.ref.nome(item), HandlerInventario.ref.cor(item))
 				continuar = HandlerExploracao.ref.pode_coletar()
 		"agua":
 			HandlerFolego.ref.recuperar(FOLEGO_POR_AGUA)
@@ -131,6 +132,17 @@ func _on_ciclo_completo() -> void:
 		atualizar_info()
 	else:
 		_cartoes[_ativa].botao.button_pressed = false
+
+## Texto que sobe, como os números do Treino: no botão de coletar, ou perto da
+## barra superior quando esta tela está escondida
+func _flutuar(texto : String, cor : Color) -> void:
+	var botao : Button = _cartoes["coletar"].botao
+	var ponto : Vector2 = botao.global_position + Vector2(botao.size.x / 2.0 - 40.0, 0.0)
+	if not botao.is_visible_in_tree():
+		var barra : Control = user_interface.get_node("BarraAcoes")
+		ponto = barra.global_position + Vector2(90.0, barra.size.y)
+	
+	Flutuante.mostrar_em(user_interface, texto, cor, ponto)
 
 ## Ajusta botões, frases e o que já está liberado
 func atualizar_info() -> void:
@@ -165,9 +177,6 @@ func _atualizar_coletar() -> void:
 		info.text = "Já há ervas o bastante para analisar."
 	elif sem_espaco:
 		info.text = "Sem espaço no inventário."
-	elif not _ultima_coleta.is_empty():
-		var quantos : int = HandlerInventario.ref.quantidade(_ultima_coleta)
-		info.text = "Coletou: %s (%s / %s)" % [HandlerInventario.ref.nome(_ultima_coleta), quantos, HandlerInventario.ref.maximo(_ultima_coleta)]
 	elif not so_medicinais:
 		info.text = "Agora você sabe separar o que colhe."
 	else:
@@ -181,9 +190,9 @@ func _atualizar_agua() -> void:
 	
 	var info : Label = _cartoes["agua"].info
 	if cheio:
-		info.text = "Fôlego cheio."
+		info.text = "Vigor cheio."
 	else:
-		info.text = "Riacho: +%s de Fôlego por segundo" % FOLEGO_POR_AGUA
+		info.text = "Riacho: +%s de Vigor por segundo" % FOLEGO_POR_AGUA
 
 ## Texto, ícone e trava de um botão. Em andamento nunca fica travado
 func _atualizar_botao(nome : String, texto : String, travado : bool) -> void:
@@ -202,8 +211,6 @@ func _on_estudo_alterado(item : String) -> void:
 	if HandlerEstudo.ref.completo(item):
 		var aviso : String = "Análise completa: %s" % HandlerInventario.ref.nome(item)
 		Flutuante.mostrar(user_interface, aviso, Color(Ganhos.COR_BONUS))
-		if item == "ervas":
-			_ultima_coleta = ""
 	
 	atualizar_info()
 

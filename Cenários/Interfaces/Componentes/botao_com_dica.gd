@@ -9,4 +9,8 @@ extends Button
 
 ## Troca a dica padrão do Godot pela caixa personalizada
 func _make_custom_tooltip(for_text : String) -> Object:
+	## Botão sem dica: sem isto aparece uma caixa preta vazia
+	if for_text.is_empty():
+		return null
+	
 	return Dica.criar(for_text)

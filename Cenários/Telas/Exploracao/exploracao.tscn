@@ -10,6 +10,10 @@
 [ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_preparo.gd" id="8_preparo"]
 [ext_resource type="Texture2D" path="res://assets/Icons/bandage.svg" id="9_atadura"]
 [ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_analise.gd" id="10_analise"]
+[ext_resource type="Texture2D" path="res://assets/Icons/search.svg" id="11_lupa"]
+[ext_resource type="Texture2D" path="res://assets/Icons/mortar.svg" id="12_pilao"]
+[ext_resource type="Script" path="res://Cenários/Telas/Exploracao/cartao_caca.gd" id="13_caca"]
+[ext_resource type="Texture2D" path="res://assets/Icons/bug.svg" id="14_bug"]
 
 [node name="TelaExploracao" type="Control"]
 layout_mode = 3
@@ -50,7 +54,7 @@ size_flags_vertical = 0
 nome_acao = "Exploração"
 texto_botao = "Explorar os campos"
 icone_botao = ExtResource("3_compass")
-dica_botao = "Percorra os arredores em busca de algo útil. Gasta Condicionamento para ir mais rápido.
+dica_botao = "Percorra os arredores em busca de algo útil. Esta ação gasta Condicionamento para acelerar em 50% quando possível.
 \"A montanha não esconde seus tesouros, apenas espera quem caminhe devagar o bastante.\""
 alternavel = true
 mostrar_progresso = true
@@ -64,7 +68,7 @@ size_flags_vertical = 0
 nome_acao = "Coleta"
 texto_botao = "Coletar ervas"
 icone_botao = ExtResource("4_sprout")
-dica_botao = "Colha as ervas do lugar que você encontrou. Gasta Condicionamento para ir mais rápido.
+dica_botao = "Colha as ervas do lugar que você encontrou. Esta ação gasta Condicionamento para acelerar em 50% quando possível.
 \"Colha com calma: a raiz arrancada com pressa não volta a crescer.\""
 alternavel = true
 mostrar_progresso = true
@@ -78,16 +82,31 @@ size_flags_vertical = 0
 nome_acao = "Água fresca"
 texto_botao = "Tomar água fresca"
 icone_botao = ExtResource("5_agua")
-dica_botao = "Beba da água do riacho para recuperar o Fôlego rapidamente.
+dica_botao = "Beba da água do riacho para recuperar o Vigor rapidamente.
 \"Quem tem sede não discute o sabor da nascente.\""
 alternavel = true
 mostrar_progresso = true
 compacto = true
 
-[node name="Espaco2" type="PanelContainer" parent="Grade"]
+[node name="Caca" type="PanelContainer" parent="Grade"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+
+[node name="Cartao" parent="Grade/Caca" instance=ExtResource("2_cartao")]
+script = ExtResource("13_caca")
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+nome_acao = "Caçada"
+texto_botao = "Caçar Buggos"
+icone_botao = ExtResource("14_bug")
+dica_botao = "Rastreie Buggos por conta própria. O encontro pode render uma carcaça, e também ferimentos. Esta ação gasta Condicionamento para acelerar em 50% quando possível.
+\"Ontem você fugia deles. Hoje é você quem segue os rastros.\""
+alternavel = true
+mostrar_progresso = true
+mostrar_detalhes = true
+compacto = true
 
 [node name="Estudo" type="PanelContainer" parent="Grade"]
 layout_mode = 2
@@ -106,8 +125,8 @@ layout_mode = 2
 size_flags_vertical = 0
 nome_acao = "Análise"
 texto_botao = "Analisar"
-icone_botao = ExtResource("6_livro")
-dica_botao = "Examine o item escolhido para descobrir as funções dele, ou quem sabe até seus segredos ocultos. Cada nível gasta uma unidade; a Concentração acelera.
+icone_botao = ExtResource("11_lupa")
+dica_botao = "Examine o item escolhido para descobrir as funções dele, ou quem sabe até seus segredos ocultos. Cada nível gasta uma unidade (ou um uso). Esta ação gasta Concentração para acelerar em 50% quando possível.
 \"Antes de usar uma coisa, um sábio pergunta o que ela é.\""
 alternavel = true
 mostrar_progresso = true
@@ -121,7 +140,7 @@ size_flags_vertical = 0
 nome_acao = "Estudo"
 texto_botao = "Estudar"
 icone_botao = ExtResource("6_livro")
-dica_botao = "Aprenda o básico sobre o mundo para expandir o seu conhecimento. Não gasta itens; a Concentração acelera.
+dica_botao = "Aprenda o básico sobre o mundo para expandir o seu conhecimento. Não gasta itens. Esta ação gasta Concentração para acelerar em 50% quando possível.
 \"Quem não conhece o nome das coisas passa por elas sem vê-las.\""
 alternavel = true
 mostrar_progresso = true
@@ -140,8 +159,8 @@ layout_mode = 2
 size_flags_vertical = 4
 nome_acao = "Produção"
 texto_botao = "Produzir"
-icone_botao = ExtResource("9_atadura")
-dica_botao = "Produza a receita escolhida, uma unidade por ciclo, com ervas já identificadas. Gasta Fôlego para ir mais rápido.
+icone_botao = ExtResource("12_pilao")
+dica_botao = "Produza a receita escolhida, uma unidade por ciclo. Esta ação gasta Vigor para acelerar em 50% quando possível.
 \"A mesma folha é mato na mão de um e remédio na mão de outro.\""
 alternavel = true
 mostrar_progresso = true

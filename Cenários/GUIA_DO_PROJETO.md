@@ -102,12 +102,25 @@ As telas de Treino, Meditação e Exploração têm uma `Grade` de 4 lugares.
 - Evento novo: escreva a frase em `FRASES` e chame `HandlerLog.ref.registrar(...)`.
 - "Buggo" é o apelido popular; os mais sábios usam "Besouro-Couraça" ("Besouros-Couraça").
 
-### Produzir e cura
+### Produzir e tratamentos
 - "Produzir" em tela; no código continua "preparo".
-- Receitas: `RECEITAS` em `handlers/handler_preparo.gd`; cartão em `Telas/Exploracao/cartao_preparo.gd`.
+- Receitas: `RECEITAS` em `handlers/handler_preparo.gd` ("requer" = item a analisar antes).
 - Nada vem pré-selecionado, e só aparece o que foi descoberto.
-- Emplasto e chá (valores e duração): `handlers/handler_cura.gd`; botões em `Telas/Corpo/`
-  (só aparecem com o item em mãos e uma parte ferida).
+- Compressa e chás (cura, duração, chance): `TRATAMENTOS` em `handlers/handler_cura.gd`;
+  menus em `Telas/Corpo/`.
+- Tratar é uma ação: liga `HandlerAtividade.ref.pausada`. **Toda ação nova deve parar de
+  avançar enquanto ela estiver ligada** (veja o `_process` de `cartao_estudo.gd`).
+- Partes e recursos só mudam durante uma ação ou como resultado dela.
+
+### Troféus e durabilidade
+Item com `"durabilidade"` gasta usos (`HandlerInventario.ref.usar`), e só some no último.
+Tags e descrições: `TAG_...` e `DESCRICAO_TAGS` em `handler_inventario.gd`.
+
+### Caçar
+`Telas/Exploracao/cartao_caca.gd`; chances em `handlers/handler_buggos.gd`.
+
+### Opções do jogador
+`Scripts/data/opcoes.gd` (salvas em `user://opcoes.cfg`, separadas do jogo salvo).
 
 ### Estudar e Analisar
 - "Estudar" (`cartao_estudo.gd`): temas em `HandlerEstudo.TEMAS`, sem gastar itens.
@@ -123,7 +136,7 @@ Toxicidade 0 não aparece em tela. Com 25% ou mais: "Impurezas no Sangue", -10% 
 
 ### Concentração e Condicionamento Físico
 Ganhos e limites: `handlers/handler_recursos.gd`. Aceleração: `calculos/impulso.gd`.
-Fôlego máximo (e do Condicionamento): 20% da Energia Inata, em `handler_folego.gd`.
+Vigor máximo (e do Condicionamento): 20% da Energia Inata, em `handler_folego.gd`.
 
 ### Durabilidade do corpo
 Limite de cada parte = Energia Inata (nascimento) x `teto_corpo` (%) em `data.gd`.
@@ -138,8 +151,9 @@ Ganho do Treino = habilidade x reino x saúde dos braços. Meditação = habilid
 As contas e a análise colorida ficam só em `Scripts/calculos/ganhos.gd`.
 Um bônus ou penalidade novo entra na função do ganho E na função de análise.
 
-### Fôlego, ferimentos e cura
-- Fôlego (máximo, custo, recuperação): `handlers/handler_folego.gd`; aparece no menu lateral.
+### Vigor, ferimentos e cura
+**Em tela é "Vigor"; no código continua "folego"** (`HandlerFolego`, `data.folego`).
+- Vigor (máximo, custo, recuperação natural e meditando): `handlers/handler_folego.gd`.
 - Ferimentos (chance, dano, cura no descanso, braço inutilizado): `handlers/handler_corpo.gd`.
 - Telas: `Telas/Corpo/` (durabilidade) e `Telas/Inventario/`.
 

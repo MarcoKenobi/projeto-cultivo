@@ -2,12 +2,12 @@ class_name CartaoPreparo
 extends CartaoAcao
 ## Cartão "Produzir" (no código continua "preparo"): escolha uma receita e o
 ## personagem a produz, uma unidade por ciclo, até faltar ingrediente ou espaço
-## As regras ficam no HandlerPreparo. Gasta Fôlego para ir mais rápido
+## As regras ficam no HandlerPreparo. Gasta Vigor para ir mais rápido
 ## O cartão só aparece quando alguma receita é descoberta, e nada vem escolhido
 ## Os ingredientes só são gastos no fim do ciclo: parar no meio não perde nada
 
 const CONVITE : String = "Escolha o que produzir"
-const ICONE_PRODUZIR : Texture2D = preload("res://assets/Icons/bandage.svg")
+const ICONE_PRODUZIR : Texture2D = preload("res://assets/Icons/mortar.svg")
 const ICONE_PAUSA : Texture2D = preload("res://assets/Icons/pause.svg")
 
 ## Menu de escolha da receita (criado aqui)
@@ -16,7 +16,7 @@ var seletor : OptionButton
 var _itens : Array[String] = []
 ## Segundos já passados do ciclo atual
 var _andamento : float = 0.0
-## Aceleração por Fôlego
+## Aceleração por Vigor
 var _impulso : Impulso = Impulso.new("folego")
 
 func _ready() -> void:
@@ -44,7 +44,7 @@ func _ready() -> void:
 func _process(delta : float) -> void:
 	super._process(delta)
 	var duracao : float = _duracao()
-	if botao.button_pressed:
+	if botao.button_pressed and not HandlerAtividade.ref.pausada:
 		_andamento += _impulso.avancar(delta)
 		if _andamento >= duracao:
 			_andamento = 0.0
@@ -104,7 +104,7 @@ func atualizar() -> void:
 	botao.disabled = not pode and not botao.button_pressed
 	botao.text = "PARAR" if botao.button_pressed else texto_botao
 	botao.icon = ICONE_PAUSA if botao.button_pressed else ICONE_PRODUZIR
-	detalhes.text = Ganhos.analise_impulso("Fôlego", HandlerFolego.ref.folego(), _duracao())
+	detalhes.text = Ganhos.analise_impulso("Vigor", HandlerFolego.ref.folego(), _duracao())
 	
 	if item.is_empty():
 		info.text = "Nada selecionado."
@@ -112,9 +112,12 @@ func atualizar() -> void:
 	
 	var receita : Dictionary = HandlerPreparo.RECEITAS[item]
 	var ingrediente : String = receita["ingrediente"]
-	info.text = "Usa %s %s (em mãos: %s)  •  Prontos: %s / %s" % [
-		receita["custo"], HandlerInventario.ref.nome(ingrediente),
-		HandlerInventario.ref.quantidade(ingrediente),
+	var em_maos : String = "em mãos: %s" % HandlerInventario.ref.quantidade(ingrediente)
+	## Ingrediente com durabilidade: o que se gasta são usos
+	if HandlerInventario.ref.durabilidade(ingrediente) > 0 and HandlerInventario.ref.quantidade(ingrediente) > 0:
+		em_maos += ", %s usos" % HandlerInventario.ref.durabilidade(ingrediente)
+	info.text = "Usa %s %s (%s)  •  Prontos: %s / %s" % [
+		receita["custo"], HandlerInventario.ref.nome(ingrediente), em_maos,
 		HandlerInventario.ref.quantidade(item), HandlerInventario.ref.maximo(item)]
 
 ## Só entra no menu o que já foi descoberto, e nada vem escolhido

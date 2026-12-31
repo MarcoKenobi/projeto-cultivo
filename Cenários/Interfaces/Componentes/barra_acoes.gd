@@ -4,7 +4,8 @@ extends PanelContainer
 ## - esquerda: a ação mais recente que NÃO pertence à tela aberta (para não
 ##   duplicar o botão que já está à vista). Ativada pela barra, ela continua ali,
 ##   em andamento (função a repensar no futuro)
-## - direita: botão do Diário (o LOG, no código) e a última mensagem anotada
+## - direita: botão do Diário (o LOG, no código) e a última mensagem anotada.
+##   Clicar de novo no botão volta para a tela em que se estava
 ##
 ## O lado da ação é um "espelho" do cartão verdadeiro: copia texto, ícone,
 ## andamento e estado, e o clique aciona o botão do próprio cartão
@@ -18,6 +19,10 @@ const ICONE_LOG : Texture2D = preload("res://assets/Icons/scroll-text.svg")
 var _historico : Array[String] = []
 ## Ação mostrada agora na barra ("" = nenhuma)
 var _acao : String = ""
+## Tela aberta, e a última aberta antes do Diário (números de Interface.Views;
+## 1 = Treino, a tela do começo do jogo)
+var _tela : int = 1
+var _tela_anterior : int = 1
 ## Nós da barra
 var _botao : Button
 var _titulo : Label
@@ -48,6 +53,7 @@ func _ready() -> void:
 	_montar_log(_criar_metade(linha))
 	
 	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
+	(get_parent() as Interface).Pedido_Navegador.connect(_on_tela_pedida)
 	HandlerLog.ref.evento_registrado.connect(atualizar_log)
 	## Não ouvir o "resized" da própria barra: alinhar muda o tamanho dela, e
 	## isso já travou o jogo (alinhar chamava alinhar sem parar)
@@ -149,7 +155,7 @@ func atualizar_log() -> void:
 	_mensagem.text = ultimo if not ultimo.is_empty() else "Nada aconteceu ainda."
 	
 	var sem_cores : RegEx = RegEx.create_from_string("\\[[^\\]]*\\]")
-	_botao_log.tooltip_text = "Abrir o Diário.\n%s" % sem_cores.sub(ultimo, "", true)
+	_botao_log.tooltip_text = "Abrir o Diário (clique de novo para voltar).\n%s" % sem_cores.sub(ultimo, "", true)
 
 ## Guarda a ordem das ações feitas, sem repetir
 func _on_atividade_iniciada(nome : String) -> void:
@@ -183,7 +189,9 @@ func _process(_delta : float) -> void:
 	_botao.icon = cartao.botao.icon
 	_botao.tooltip_text = cartao.botao.tooltip_text
 	_botao.disabled = cartao.botao.disabled
-	_titulo.text = cartao.nome_acao + (" (em andamento)" if cartao.botao.button_pressed else "")
+	_titulo.text = cartao.nome_acao
+	if cartao.botao.button_pressed:
+		_titulo.text += " (pausada)" if HandlerAtividade.ref.pausada else " (em andamento)"
 	_info.text = cartao.info.text
 	_progresso.visible = cartao.mostrar_progresso
 	_progresso.value = cartao.progresso.value
@@ -199,6 +207,12 @@ func _on_acao_pressed() -> void:
 	else:
 		cartao.botao.pressed.emit()
 
-## Abre a tela do LOG
+func _on_tela_pedida(tela : Interface.Views) -> void:
+	_tela = tela
+	if tela != Interface.Views.LOG:
+		_tela_anterior = tela
+
+## Abre o Diário; se já estiver aberto, volta para a tela anterior
 func _on_log_pressed() -> void:
-	(get_parent() as Interface).Pedido_Navegador.emit(Interface.Views.LOG)
+	var destino : int = _tela_anterior if _tela == Interface.Views.LOG else Interface.Views.LOG
+	(get_parent() as Interface).Pedido_Navegador.emit(destino as Interface.Views)

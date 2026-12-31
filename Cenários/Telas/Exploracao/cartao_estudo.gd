@@ -58,7 +58,7 @@ func _ready() -> void:
 ## Avança o estudo em andamento; a barra mostra o ciclo atual
 func _process(delta : float) -> void:
 	super._process(delta)
-	if botao.button_pressed:
+	if botao.button_pressed and not HandlerAtividade.ref.pausada:
 		_andamento += _impulso.avancar(delta)
 		if _andamento >= DURACAO:
 			_andamento = 0.0

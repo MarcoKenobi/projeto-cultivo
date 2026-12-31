@@ -21,8 +21,14 @@ func _enter_tree() -> void:
 	queue_free()
 
 ## Disparado quando uma ação começa ("treino", "meditacao", "explorar", "coletar",
-## "agua", "estudo")
+## "agua", "estudo", "analise", "preparo", "cacar")
 signal atividade_iniciada(nome : String)
+## Disparado quando o personagem para para se tratar, e quando volta
+signal pausa_alterada
+
+## Ligado durante um tratamento (handler_cura.gd): as ações continuam ligadas,
+## mas não avançam, e retomam de onde pararam. Toda ação precisa respeitar
+var pausada : bool = false
 
 ## Cartão de cada ação, guardado pelo nome
 var _cartoes : Dictionary = {}
@@ -38,3 +44,19 @@ func cartao(nome : String) -> CartaoAcao:
 ## Avisa que uma ação começou
 func iniciar(nome : String) -> void:
 	atividade_iniciada.emit(nome)
+
+func pausar(valor : bool) -> void:
+	if pausada == valor:
+		return
+	
+	pausada = valor
+	pausa_alterada.emit()
+
+## Nome da ação contínua ligada agora ("" = nenhuma)
+func em_andamento() -> String:
+	for nome in _cartoes:
+		var atual : CartaoAcao = _cartoes[nome]
+		if atual.botao.toggle_mode and atual.botao.button_pressed:
+			return nome
+	
+	return ""

@@ -17,7 +17,7 @@ extends Resource
 @export var toxicidade : int = 0
 ## Reino de Cultivo atual (número da lista em handler_reinos.gd, 0 = Mortal)
 @export var reino : int = 0
-## Fôlego atual, gasto no treino e recuperado na meditação (máximo em handler_folego.gd)
+## Vigor atual (no código continua "folego"; máximo em handler_folego.gd)
 @export var folego : int = 20
 ## Explorações feitas na etapa atual (handler_exploracao.gd)
 @export var exploracoes : int = 0
@@ -27,6 +27,10 @@ extends Resource
 @export var inventario : Dictionary = {"ervas": 0}
 ## Nível de estudo de cada item (handler_estudo.gd)
 @export var estudos : Dictionary = {}
+## Usos que restam nos itens com durabilidade (handler_inventario.gd)
+@export var durabilidade : Dictionary = {}
+## Receitas já descobertas (handler_preparo.gd)
+@export var receitas : Array = []
 ## Eventos do LOG, do mais novo para o mais antigo (handler_log.gd)
 @export var eventos : Array = []
 ## Nome do personagem, digitado no topo do menu lateral

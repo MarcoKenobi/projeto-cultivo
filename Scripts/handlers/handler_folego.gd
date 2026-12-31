@@ -1,16 +1,25 @@
 class_name HandlerFolego
 extends Node
-## Gerencia o Fôlego (a "stamina" do personagem)
-## Treinar gasta Fôlego, e meditar (descansar) recupera
-## Não dá para fazer os dois ao mesmo tempo: treinar interrompe a meditação
+## Gerencia o Vigor (a "stamina" do personagem; no código continua "folego")
+## Treinar e Produzir gastam Vigor. Ele volta:
+## - sozinho, +1 a cada SEGUNDOS_POR_PONTO, durante uma ação que não o gasta
+##   (no futuro, só sem "Fome"). Sem ação nenhuma, não volta
+## - meditando, com um extra por ciclo
 
-## Fôlego máximo como fração da Energia Inata (0.2 = 20%)
+## Vigor máximo como fração da Energia Inata (0.2 = 20%)
 ## Habilidades futuras podem mudar o cálculo em maximo()
 const FRACAO_DA_INATA : float = 0.2
-## Fôlego gasto em cada clique de treino
+## Vigor gasto em cada clique de treino
 const CUSTO_TREINO : int = 1
-## Fôlego recuperado em cada ciclo de meditação
+## Vigor extra em cada ciclo de meditação
 const RECUPERACAO_POR_CICLO : int = 2
+## Recuperação natural
+const SEGUNDOS_POR_PONTO : float = 2.0
+## Ações contínuas que gastam Vigor, e por isso não o recuperam
+const ACOES_QUE_GASTAM : Array[String] = ["preparo"]
+
+## Tempo acumulado até o próximo ponto
+var _tempo : float = 0.0
 
 ## A Referência única desse Handler
 static var ref : HandlerFolego
@@ -67,6 +76,20 @@ func recuperar(quantity : int) -> void:
 	Jogo.ref.data.folego = mini(folego() + quantity, maximo())
 	folego_alterado.emit()
 
-## Recupera o Fôlego de um ciclo de meditação
+## Recuperação natural. Um tratamento conta como ação que não gasta Vigor
+func _process(delta : float) -> void:
+	var acao : String = HandlerAtividade.ref.em_andamento()
+	var descansando : bool = HandlerAtividade.ref.pausada \
+		or (not acao.is_empty() and not acao in ACOES_QUE_GASTAM)
+	if not descansando or cheio():
+		_tempo = 0.0
+		return
+	
+	_tempo += delta
+	if _tempo >= SEGUNDOS_POR_PONTO:
+		_tempo -= SEGUNDOS_POR_PONTO
+		recuperar(1)
+
+## Recupera o Vigor extra de um ciclo de meditação
 func descansar() -> void:
 	recuperar(RECUPERACAO_POR_CICLO)

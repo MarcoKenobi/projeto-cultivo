@@ -48,6 +48,8 @@ func _ready() -> void:
 	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
 	## Comprar habilidade gasta energia: atualiza depois que o nível subir
 	HandlerInterna.ref.interna_consumida.connect(atualizar_info.unbind(1), CONNECT_DEFERRED)
+	## Um tratamento pausa o ciclo, que continua depois de onde parou
+	HandlerAtividade.ref.pausa_alterada.connect(_on_pausa_alterada)
 	## Para a barra superior poder mostrar e acionar a meditação
 	HandlerAtividade.ref.registrar("meditacao", cartao)
 	atualizar_info()
@@ -86,6 +88,9 @@ func _on_button_toggled(toggled_on : bool) -> void:
 	
 	atualizar_info()
 
+func _on_pausa_alterada() -> void:
+	timer.paused = HandlerAtividade.ref.pausada
+
 ## Para a meditação quando o personagem começa outra coisa
 ## (desligar o botão já chama _on_button_toggled)
 func _on_atividade_iniciada(nome : String) -> void:
@@ -99,7 +104,7 @@ func atualizar_info() -> void:
 	cartao.detalhes.text = Ganhos.analise_meditacao(upgrade_power.level, upgrade_speed)
 
 ## Gatilho de quando o Timer termina um ciclo de meditação
-## Gera energia, recupera Fôlego e trata ferimentos aos poucos
+## Gera energia, recupera Vigor e trata ferimentos aos poucos
 func _on_timer_timeout() -> void:
 	cultivar_interna()
 	HandlerRecursos.ref.contar_meditacao()

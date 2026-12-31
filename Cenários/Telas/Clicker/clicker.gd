@@ -1,7 +1,7 @@
 class_name TelaClicker
 extends Control
 ## Tela de Treino (clicker)
-## Treino é a ação "ativa" do jogo: cada clique gasta Fôlego, gera Energia Interna
+## Treino é a ação "ativa" do jogo: cada clique gasta Vigor, gera Energia Interna
 ## e pode ferir um dos braços. Números flutuantes (Componentes/flutuante.gd)
 ## mostram o que aconteceu
 
@@ -31,10 +31,12 @@ func _ready() -> void:
 	upgrade = UpgradeClicker01.new()
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 	button.pressed.connect(_on_button_pressed)
-	## A tela muda ao romper de reino, ferir/tratar o corpo ou gastar/recuperar Fôlego
+	## A tela muda ao romper de reino, ferir/tratar o corpo ou gastar/recuperar Vigor
 	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
 	HandlerFolego.ref.folego_alterado.connect(atualizar_info)
+	## Durante um tratamento não dá para treinar
+	HandlerAtividade.ref.pausa_alterada.connect(atualizar_info)
 	## Comprar habilidade gasta energia: atualiza depois que o nível subir
 	HandlerInterna.ref.interna_consumida.connect(atualizar_info.unbind(1), CONNECT_DEFERRED)
 	## Para a barra superior poder mostrar e acionar o treino
@@ -50,21 +52,24 @@ func ganho() -> int:
 func cultivar_interna() -> void:
 	HandlerInterna.ref.cultivar_interna(ganho())
 
-## Mostra o ganho, a análise detalhada e trava o botão sem Fôlego
+## Mostra o ganho, a análise detalhada e trava o botão sem Vigor
 func atualizar_info() -> void:
-	button.disabled = not HandlerFolego.ref.pode_treinar()
+	var tratando : bool = HandlerAtividade.ref.pausada
+	button.disabled = tratando or not HandlerFolego.ref.pode_treinar()
 	
-	if button.disabled:
-		cartao.info.text = "Sem Fôlego. Descanse."
+	if tratando:
+		cartao.info.text = "Tratando os ferimentos..."
+	elif button.disabled:
+		cartao.info.text = "Sem Vigor. Descanse."
 	else:
 		cartao.info.text = "+%s Energia Interna por clique" % ganho()
 	
 	cartao.detalhes.text = Ganhos.analise_treino(upgrade.level)
 
 ## Ativa quando o Botão é pressionado: um treino completo
-## 1. gasta Fôlego e interrompe outras ações  2. gera energia  3. arrisca ferimentos
+## 1. gasta Vigor e interrompe outras ações  2. gera energia  3. arrisca ferimentos
 func _on_button_pressed() -> void:
-	if HandlerFolego.ref.gastar_treino() != OK:
+	if HandlerAtividade.ref.pausada or HandlerFolego.ref.gastar_treino() != OK:
 		return
 	
 	HandlerAtividade.ref.iniciar("treino")
