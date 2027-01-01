@@ -14,6 +14,8 @@ extends RefCounted
 ## Verde suave para bônus e vermelho escuro de alerta para penalidades
 const COR_BONUS : String = "#8fbf8a"
 const COR_PENALIDADE : String = "#c2453d"
+## Âmbar dos avisos (vazamento)
+const COR_AVISO : String = "#ebb873"
 
 ## Pinta um texto como bônus
 static func bonus(texto : String) -> String:
@@ -23,12 +25,14 @@ static func bonus(texto : String) -> String:
 static func penalidade(texto : String) -> String:
 	return "[color=%s]%s[/color]" % [COR_PENALIDADE, texto]
 
-## Escreve um número sem casas quando é inteiro, ou com uma casa
+## Escreve um número sem casas quando é inteiro, ou com até duas
+## (a energia em tela é sempre inteira; as casas aparecem só nas taxas)
 static func numero(valor : float) -> String:
-	if is_equal_approx(valor, roundf(valor)):
-		return str(roundi(valor))
+	var curto : float = snappedf(valor, 0.01)
+	if is_equal_approx(curto, roundf(curto)):
+		return str(roundi(curto))
 	
-	return "%.1f" % valor
+	return str(curto)
 
 ## Quanto os ferimentos dos braços tiram do treino, em % (0 = sem ferimentos)
 static func perda_bracos() -> float:
@@ -42,13 +46,13 @@ static func _treino_cheio(nivel : int) -> float:
 static func _meditacao_cheia(nivel : int) -> float:
 	return HandlerReinos.ref.ganho_base() * (1.0 + UpgradeGerador01.BONUS_POR_NIVEL * nivel)
 
-## Energia de um clique de treino (inteiro ou meio)
+## Energia de um clique de treino (as frações se acumulam no HandlerInterna)
 static func treino(nivel : int) -> float:
-	return Progressao.meio(_treino_cheio(nivel) * HandlerCorpo.ref.eficiencia_bracos() * HandlerToxicidade.ref.fator_geracao())
+	return _treino_cheio(nivel) * HandlerCorpo.ref.eficiencia_bracos() * HandlerToxicidade.ref.fator_geracao()
 
 ## Energia de um ciclo de meditação (meditar é feito sentado: braços não interferem)
 static func meditacao(nivel : int) -> float:
-	return Progressao.meio(_meditacao_cheia(nivel) * HandlerToxicidade.ref.fator_geracao())
+	return _meditacao_cheia(nivel) * HandlerToxicidade.ref.fator_geracao()
 
 ## Análise detalhada do Treino, uma fonte por linha
 static func analise_treino(nivel : int) -> String:
@@ -59,7 +63,7 @@ static func analise_treino(nivel : int) -> String:
 		linhas.append(bonus("Fortalecer Concentração (nível %s): +%s%%" % [nivel, roundi(UpgradeClicker01.BONUS_POR_NIVEL * nivel * 100.0)]))
 	
 	if perda_bracos() > 0.0:
-		linhas.append(penalidade("Braços feridos: -%s%%" % numero(perda_bracos())))
+		linhas.append(penalidade("Braços feridos: -%s%%" % numero(snappedf(perda_bracos(), 0.1))))
 	
 	for parte in HandlerCorpo.ref.bracos_inutilizados():
 		linhas.append(penalidade("%s inutilizado" % HandlerCorpo.NOMES_PARTES[parte]))
@@ -103,7 +107,7 @@ static func analise_habilidade_treino(nivel : int) -> String:
 	var texto : String = "Rende agora: +%s por clique" % numero(treino(nivel))
 	
 	if perda_bracos() > 0.0:
-		texto += "  " + penalidade("Braços -%s%%" % numero(perda_bracos()))
+		texto += "  " + penalidade("Braços -%s%%" % numero(snappedf(perda_bracos(), 0.1)))
 	
 	return texto + _aviso_impurezas()
 
@@ -134,5 +138,5 @@ static func analise_impulso(recurso : String, em_maos : int, duracao : float) ->
 	linhas.append(frase_impulso(recurso))
 	linhas.append("Ciclo normal: %.1f s" % duracao)
 	linhas.append(bonus("Acelerado: %.1f s" % (duracao / (1.0 + Impulso.BONUS))))
-	linhas.append("Consumo: 1 por segundo  •  Em mãos: %s" % em_maos)
+	linhas.append("Consumo: 1 por segundo  •  No inventário: %s" % em_maos)
 	return "\n".join(linhas)

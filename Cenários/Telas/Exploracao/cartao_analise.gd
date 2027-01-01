@@ -119,10 +119,10 @@ func atualizar() -> void:
 	var nivel : int = HandlerEstudo.ref.nivel(item)
 	barra_nivel.value = nivel
 	
-	var em_maos : String = str(HandlerInventario.ref.quantidade(item))
+	var no_inventario : String = str(HandlerInventario.ref.quantidade(item))
 	if HandlerInventario.ref.durabilidade(item) > 0 and HandlerInventario.ref.quantidade(item) > 0:
-		em_maos += ", %s usos" % HandlerInventario.ref.durabilidade(item)
-	info.text = "Análise: %s / %s  (em mãos: %s)" % [nivel, HandlerEstudo.NIVEL_MAXIMO, em_maos]
+		no_inventario += ", %s usos" % HandlerInventario.ref.durabilidade(item)
+	info.text = "Análise: %s / %s  (No inventário: %s)" % [nivel, HandlerEstudo.NIVEL_MAXIMO, no_inventario]
 
 ## O menu lista o que o personagem carrega ou já começou a analisar
 ## Nada vem escolhido: é o jogador quem seleciona

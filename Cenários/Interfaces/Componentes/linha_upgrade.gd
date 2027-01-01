@@ -45,12 +45,20 @@ func atualizar(_quantity : int = -1) -> void:
 	icone.texture = upgrade.icon
 	titulo.text = upgrade.title
 	descricao.text = "%s\n%s" % [upgrade.effect, upgrade.analise()]
-	nivel.text = "Nv. %s" % upgrade.level if upgrade.max_level < 0 else "Nv. %s / %s" % [upgrade.level, upgrade.max_level]
-	custo.text = "Nível máximo" if upgrade.is_maxed() else "Custo: %s de Energia Interna" % upgrade.cost()
+	nivel.text = "Nv. %s / %s" % [upgrade.level, upgrade.liberados()]
+	var rotulo_custo : String = "Custo: %s de Energia Interna" % upgrade.cost()
+	var rotulo_botao : String = "Adquirir"
+	if upgrade.bloqueado():
+		rotulo_custo = "Avance uma camada para liberar"
+		rotulo_botao = "Bloqueado"
+	elif upgrade.is_maxed():
+		rotulo_custo = "Nível máximo"
+		rotulo_botao = "Máximo"
+	custo.text = rotulo_custo
 	custo.modulate.a = 1.0 if upgrade.can_afford() else 0.6
 	
-	botao.text = "Máximo" if upgrade.is_maxed() else "Adquirir"
-	botao.icon = ICONE_MAXIMO if upgrade.is_maxed() else ICONE_ADQUIRIR
+	botao.text = rotulo_botao
+	botao.icon = ICONE_MAXIMO if rotulo_botao == "Máximo" else ICONE_ADQUIRIR
 	botao.disabled = not upgrade.can_afford()
 	## Dica: explicação + lore entre aspas (padrão de dica.gd)
 	botao.tooltip_text = "%s\n\"%s\"" % [upgrade.explanation, upgrade.flavor]

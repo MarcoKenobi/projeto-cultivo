@@ -178,7 +178,7 @@ func _preencher(seletor : OptionButton, antigos : Array[String], novos : Array[S
 	
 	seletor.disabled = novos.is_empty()
 	if seletor.selected < 0:
-		seletor.text = "Nada em mãos" if novos.is_empty() else convite
+		seletor.text = "Nada no inventário" if novos.is_empty() else convite
 	
 	return novos
 

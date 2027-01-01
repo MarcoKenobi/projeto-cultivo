@@ -112,12 +112,12 @@ func atualizar() -> void:
 	
 	var receita : Dictionary = HandlerPreparo.RECEITAS[item]
 	var ingrediente : String = receita["ingrediente"]
-	var em_maos : String = "em mãos: %s" % HandlerInventario.ref.quantidade(ingrediente)
+	var no_inventario : String = "No inventário: %s" % HandlerInventario.ref.quantidade(ingrediente)
 	## Ingrediente com durabilidade: o que se gasta são usos
 	if HandlerInventario.ref.durabilidade(ingrediente) > 0 and HandlerInventario.ref.quantidade(ingrediente) > 0:
-		em_maos += ", %s usos" % HandlerInventario.ref.durabilidade(ingrediente)
+		no_inventario += ", %s usos" % HandlerInventario.ref.durabilidade(ingrediente)
 	info.text = "Usa %s %s (%s)  •  Prontos: %s / %s" % [
-		receita["custo"], HandlerInventario.ref.nome(ingrediente), em_maos,
+		receita["custo"], HandlerInventario.ref.nome(ingrediente), no_inventario,
 		HandlerInventario.ref.quantidade(item), HandlerInventario.ref.maximo(item)]
 
 ## Só entra no menu o que já foi descoberto, e nada vem escolhido

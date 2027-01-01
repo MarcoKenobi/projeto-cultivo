@@ -1,7 +1,7 @@
 class_name LabelInterna
 extends Label
 ## Mostra a quantidade atual de Energia Interna
-## Fica em tom de âmbar enquanto transborda. A Capacidade não é mostrada: o
+## Enquanto transborda, fica em âmbar e avisa na linha de baixo. A Capacidade não é mostrada: o
 ## jogador a percebe pelo vazamento, e ganha a dica depois da primeira vez
 
 const COR_TRANSBORDANDO : Color = Color(0.92, 0.72, 0.45)
@@ -25,6 +25,7 @@ func update_text(_quantity : int = -1) -> void:
 	text = "Energia Interna : %s" % HandlerInterna.ref.interna()
 	
 	if HandlerInterna.ref.interna() > HandlerReinos.ref.capacidade():
+		text += "\ntransbordando"
 		add_theme_color_override("font_color", COR_TRANSBORDANDO)
 	else:
 		remove_theme_color_override("font_color")

@@ -7,7 +7,7 @@ extends RefCounted
 ## - "reino": número na lista REINOS
 ## - "nome" e "dica": o que aparece em tela
 ## - "capacidade": Energia Interna que o corpo contém sem vazar
-## - "ganho": Energia Interna de um ciclo de meditação (use inteiros ou meios)
+## - "ganho": Energia Interna de um ciclo de meditação
 ## - "pc": Progresso de Cultivo para completar a camada
 ## Data guarda o número do estágio: estágio novo entra sempre no FINAL
 
@@ -23,6 +23,8 @@ const MEDITACAO_ACIMA : float = 0.5
 const PC_ACIMA : float = 0.5
 ## Vazamento mínimo por segundo, em fração da Capacidade (0.001 = 0,1%)
 const VAZAMENTO_MINIMO : float = 0.001
+## Até quantos níveis as habilidades liberadas por camada chegam
+const NIVEIS_POR_CAMADA_MAXIMO : int = 8
 
 const REINOS : Array[String] = [
 	"Mortal",
@@ -70,10 +72,6 @@ const ESTAGIOS : Array[Dictionary] = [
 	{"reino": 4, "nome": "Núcleo Pleno", "capacidade": 40000, "ganho": 500.0, "pc": 80000,
 		"dica": "O limite deste caminho, por enquanto.\n\"Quem chega ao topo descobre que a montanha era só um degrau.\""},
 ]
-
-## Arredonda um ganho para inteiro ou meio, nunca menor que 0.5
-static func meio(valor : float) -> float:
-	return maxf(0.5, snappedf(valor, 0.5))
 
 ## Quanto vaza por segundo com tanto de energia acima da Capacidade
 ## Cresce com o quadrado do excesso: com Capacidade 100, vaza 1 em 110, 4 em 120, 25 em 150

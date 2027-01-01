@@ -152,6 +152,12 @@ Regras em `handlers/handler_reinos.gd` e `handler_interna.gd`; painel em `Compon
 - O estágio 0 (Mortal) está reservado para o tutorial (fase 2); o jogo começa no estágio 1.
 Ganho do Treino = base da camada x habilidade x saúde dos braços x impurezas.
 Meditação = base da camada x habilidade x impurezas.
+- Habilidades por camada (Fortalecer, Respiração): um nível por camada, até 8; custo em fração da Capacidade.
+
+### Menu de recursos e termos
+`Componentes/painel_recursos.gd`: cada recurso aparece quando surge, na ordem de `ORDEM`; depois de
+`LINHAS_INTEIRAS` eles dividem a linha em duas colunas. `caixa_pensamento.gd`: aviso central.
+- Termo padrão em tela: "No inventário:" (não usar "Em mãos").
 
 ### Ganhos, bônus e penalidades
 As contas e a análise colorida ficam só em `Scripts/calculos/ganhos.gd`.

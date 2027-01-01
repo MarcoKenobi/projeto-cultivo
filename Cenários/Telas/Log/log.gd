@@ -146,7 +146,7 @@ func _ficha_item(item : String) -> String:
 		linhas.append("[i]%s[/i]" % linha if linha.begins_with("\"") else linha)
 	
 	linhas.append("")
-	linhas.append("Em mãos: %s / %s" % [HandlerInventario.ref.quantidade(item), HandlerInventario.ref.maximo(item)])
+	linhas.append("No inventário: %s / %s" % [HandlerInventario.ref.quantidade(item), HandlerInventario.ref.maximo(item)])
 	
 	if HandlerCura.ref.incerto(item):
 		var vistos : Array = HandlerCura.ref.efeitos_vistos(item)

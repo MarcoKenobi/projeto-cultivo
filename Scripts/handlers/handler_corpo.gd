@@ -19,11 +19,11 @@ const EFICIENCIA_MINIMA_BRACOS : float = 0.1
 ## Quanto um braço inutilizado (vida 0) ainda derruba a eficiência, além da média
 ## Ex: um braço em 0 e o outro em 100 = 0.5 x 0.6 = 30% de eficiência
 const FATOR_BRACO_INUTILIZADO : float = 0.6
-## Chance de se ferir em cada clique de treino (0.3 = 30%)
-const CHANCE_FERIMENTO_TREINO : float = 0.3
+## Chance de se ferir em cada clique de treino (0.2 = 20%)
+const CHANCE_FERIMENTO_TREINO : float = 0.2
 ## Dano total de um ferimento de treino, repartido ao acaso entre os dois braços
-const DANO_TREINO_MINIMO : int = 2
-const DANO_TREINO_MAXIMO : int = 6
+const DANO_TREINO_MINIMO : int = 1
+const DANO_TREINO_MAXIMO : int = 3
 ## A cada quantos ciclos de meditação a parte mais ferida recupera 1 ponto
 ## (use 0 para desligar a recuperação)
 const CICLOS_POR_RECUPERACAO : int = 4

@@ -235,6 +235,6 @@ func _on_estagio_alterado(barreira : bool) -> void:
 	var chave : String = "barreira" if barreira else "avanco"
 	registrar(Ganhos.bonus(_frase(chave, {"reino": reino, "camada": HandlerReinos.ref.nome_camada()})))
 
-## Só acontece uma vez: depois a dica fica na Energia Interna
+## Só acontece uma vez: em âmbar, e a dica fica na Energia Interna
 func _on_vazamento_sentido() -> void:
-	registrar(_frase("transbordo"))
+	registrar("[color=%s]%s[/color]" % [Ganhos.COR_AVISO, _frase("transbordo")])

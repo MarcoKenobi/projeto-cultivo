@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" path="res://assets/Icons/backpack.svg" id="backpack"]
 [ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/barra_acoes.gd" id="barra"]
 [ext_resource type="PackedScene" path="res://Cenários/Telas/Log/log.tscn" id="log"]
+[ext_resource type="Script" path="res://Cenários/Interfaces/Componentes/painel_recursos.gd" id="painel_recursos"]
 
 [node name="Interface" type="Control" unique_id=466593709]
 texture_filter = 4
@@ -267,6 +268,7 @@ theme_override_constants/margin_left = 16
 [node name="Lista" type="VBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos" unique_id=1609799699]
 layout_mode = 2
 theme_override_constants/separation = 4
+script = ExtResource("painel_recursos")
 
 [node name="Energia" type="HBoxContainer" parent="HBoxContainer/Menu/Margem/Lista/Recursos/Lista" unique_id=1095430562]
 layout_mode = 2

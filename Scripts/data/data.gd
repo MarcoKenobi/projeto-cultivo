@@ -21,6 +21,8 @@ extends Resource
 @export var pc : float = 0.0
 ## Se a energia já vazou alguma vez (libera a dica do vazamento)
 @export var sentiu_vazamento : bool = false
+## Recursos que já apareceram no menu lateral (painel_recursos.gd)
+@export var recursos_revelados : Array = []
 ## Vigor atual (no código continua "folego"; máximo em handler_folego.gd)
 @export var folego : int = 20
 ## Explorações feitas na etapa atual (handler_exploracao.gd)

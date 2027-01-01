@@ -20,6 +20,7 @@ var explanation : String
 ## Texto de lore, mostrado ao passar o mouse no botão de compra
 var flavor : String
 ## Custo de cada nível, em Energia Interna. O tamanho da lista é o nível máximo
+## (para liberar aos poucos, veja liberados())
 ## Um custo acima da Capacidade exige forçar o corpo além do limite
 var custos : Array[int] = []
 ## Seção da tela de Habilidades onde o Upgrade aparece (ex: "Treino")
@@ -38,13 +39,30 @@ var level : int:
 	set(value):
 		Jogo.ref.data.set(data_key, value)
 
-## Retorna o custo do próximo nível (0 se já está no máximo)
+## Quantos níveis já podem ser comprados (por padrão, todos)
+func liberados() -> int:
+	return custos.size()
+
+## Um custo por camada, cada um sendo uma fração da Capacidade dela
+## Ex: 1.2 = 120%, que só se paga forçando o corpo além do limite
+func custos_por_camada(fracao : float) -> Array[int]:
+	var lista : Array[int] = []
+	for i in range(1, Progressao.NIVEIS_POR_CAMADA_MAXIMO + 1):
+		lista.append(int(snappedf(Progressao.ESTAGIOS[i]["capacidade"] * fracao, 5.0)))
+	
+	return lista
+
+## Retorna o custo do próximo nível (0 se não há o que comprar)
 func cost() -> int:
 	return 0 if is_maxed() else custos[level]
 
-## Retorna se o Upgrade chegou no nível máximo
+## Retorna se não há mais nível para comprar agora
 func is_maxed() -> bool:
-	return level >= custos.size()
+	return level >= liberados()
+
+## Retorna se ainda há níveis, mas só nas próximas camadas
+func bloqueado() -> bool:
+	return is_maxed() and level < max_level
 
 ## Retorna se o jogador pode ou não adquirir o Upgrade
 func can_afford() -> bool:
