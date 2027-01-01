@@ -14,7 +14,7 @@ static func texto(chave : String) -> String:
 		"riacho":
 			return HandlerAtividade.ref.cartao("agua").dica_botao
 		"reino":
-			return "Reino de Cultivo: cada rompimento multiplica para sempre o ganho do Treino e da Meditação.\n\"Romper é deixar para trás quem você era.\""
+			return "Reino de Cultivo: cada reino se divide em camadas. Entre camadas se avança; entre reinos há uma Barreira.\n\"Superar é deixar para trás quem você era.\""
 	
 	if HandlerInventario.ITENS.has(chave):
 		return HandlerInventario.ref.dica(chave)

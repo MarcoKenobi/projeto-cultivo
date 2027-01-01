@@ -219,9 +219,7 @@ func _aplicar_efeito(efeito : String) -> int:
 			## O HandlerLog escreve a própria frase, por isso "anotar" = false
 			return HandlerCorpo.ref.ferir("abdomen", randi_range(COLICA_DANO.x, COLICA_DANO.y), false)
 		"qi":
-			var ganho : int = QI_BASE * HandlerReinos.ref.multiplicador()
-			HandlerInterna.ref.cultivar_interna(ganho)
-			return ganho
+			return roundi(HandlerInterna.ref.cultivar_interna(QI_BASE * HandlerReinos.ref.ganho_base()))
 		"expurgo":
 			var antes : int = HandlerToxicidade.ref.toxicidade()
 			HandlerToxicidade.ref.adicionar(-EXPURGO_TOXICIDADE)

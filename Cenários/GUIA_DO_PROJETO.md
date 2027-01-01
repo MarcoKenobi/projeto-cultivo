@@ -142,10 +142,16 @@ Vigor máximo (e do Condicionamento): 20% da Energia Inata, em `handler_folego.g
 Limite de cada parte = Energia Inata (nascimento) x `teto_corpo` (%) em `data.gd`.
 Para melhorar uma parte no futuro, aumente o teto dela (até 100).
 
-### Reinos de Cultivo
-Nomes, custos e multiplicadores ficam na lista `REINOS` em `Scripts/handlers/handler_reinos.gd`.
-O painel do menu lateral é `Componentes/painel_reino.gd`.
-Ganho do Treino = habilidade x reino x saúde dos braços. Meditação = habilidade x reino.
+### Reinos de Cultivo, camadas e Progresso de Cultivo
+**Todos os números ficam em `Scripts/calculos/progressao.gd`**: estágios (nome, dica, Capacidade, ganho,
+PC), vazamento e `RITMO` (use 5.0 para testar depressa, e volte para 1.0).
+Regras em `handlers/handler_reinos.gd` e `handler_interna.gd`; painel em `Componentes/painel_reino.gd`.
+- Em tela sempre "Progresso de Cultivo"; no código, `pc`.
+- Entre camadas: "Avançar". Entre reinos: "Superar uma Barreira" (gasta uma Capacidade de Energia Interna).
+- Acima da Capacidade a energia vaza; a Meditação rende metade. A Capacidade não é mostrada ao jogador.
+- O estágio 0 (Mortal) está reservado para o tutorial (fase 2); o jogo começa no estágio 1.
+Ganho do Treino = base da camada x habilidade x saúde dos braços x impurezas.
+Meditação = base da camada x habilidade x impurezas.
 
 ### Ganhos, bônus e penalidades
 As contas e a análise colorida ficam só em `Scripts/calculos/ganhos.gd`.

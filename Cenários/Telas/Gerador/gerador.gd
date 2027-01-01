@@ -41,8 +41,8 @@ func _ready() -> void:
 	upgrade_speed = UpgradeGerador02.new()
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 	button.toggled.connect(_on_button_toggled)
-	## A análise muda ao romper de reino, ferir/curar o corpo ou mudar o Fôlego
-	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
+	## A análise muda ao avançar de camada, ferir/curar o corpo ou mudar o Fôlego
+	HandlerReinos.ref.estagio_alterado.connect(atualizar_info.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
 	## A toxicidade pode reduzir o ganho (e a meditação a expurga)
 	HandlerToxicidade.ref.toxicidade_alterada.connect(atualizar_info)
@@ -50,6 +50,9 @@ func _ready() -> void:
 	HandlerAtividade.ref.atividade_iniciada.connect(_on_atividade_iniciada)
 	## Comprar habilidade gasta energia: atualiza depois que o nível subir
 	HandlerInterna.ref.interna_consumida.connect(atualizar_info.unbind(1), CONNECT_DEFERRED)
+	## Transbordando, a Meditação rende menos: a frase acompanha
+	HandlerInterna.ref.interna_cultivada.connect(atualizar_info.unbind(1), CONNECT_DEFERRED)
+	HandlerInterna.ref.interna_vazou.connect(atualizar_info, CONNECT_DEFERRED)
 	## Um tratamento pausa o ciclo, que continua depois de onde parou
 	HandlerAtividade.ref.pausa_alterada.connect(_on_pausa_alterada)
 	## Para a barra superior poder mostrar e acionar a meditação
@@ -67,12 +70,12 @@ func _process(_delta : float) -> void:
 	progresso.value = 1.0 - timer.time_left / timer.wait_time
 
 ## Energia gerada por ciclo (a conta fica em Scripts/calculos/ganhos.gd)
-func ganho() -> int:
+func ganho() -> float:
 	return Ganhos.meditacao(upgrade_power.level)
 
 ## Cultivar e armazenar Energia Interna
 func cultivar_interna() -> void:
-	HandlerInterna.ref.cultivar_interna(ganho())
+	HandlerInterna.ref.cultivar_interna(ganho(), true)
 
 ## Gatilho de quando o botão é pressionado: liga ou desliga (signal "toggled")
 ## Ligado inicia o timer da geração, desligado para o timer
@@ -102,7 +105,9 @@ func _on_atividade_iniciada(nome : String) -> void:
 ## Mostra o estado, o ganho e a análise detalhada
 func atualizar_info() -> void:
 	var estado : String = "Meditando" if button.button_pressed else "Em repouso"
-	cartao.info.text = "%s: +%s a cada %.1f s" % [estado, ganho(), upgrade_speed.interval()]
+	cartao.info.text = "%s: +%s a cada %.1f s" % [estado, Ganhos.numero(ganho()), upgrade_speed.interval()]
+	if HandlerInterna.ref.transbordando():
+		cartao.info.text += "\nTransbordando: rende metade"
 	cartao.detalhes.text = Ganhos.analise_meditacao(upgrade_power.level, upgrade_speed)
 
 ## Gatilho de quando o Timer termina um ciclo de meditação

@@ -32,8 +32,9 @@ func _ready() -> void:
 	botao.pressed.connect(_on_comprar)
 	HandlerInterna.ref.interna_cultivada.connect(atualizar)
 	HandlerInterna.ref.interna_consumida.connect(atualizar)
-	## O rendimento mostrado muda ao romper de reino ou ferir/curar o corpo
-	HandlerReinos.ref.reino_rompido.connect(atualizar)
+	HandlerInterna.ref.interna_vazou.connect(atualizar)
+	## O rendimento mostrado muda ao avançar de camada ou ferir/curar o corpo
+	HandlerReinos.ref.estagio_alterado.connect(atualizar.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar.unbind(2))
 	HandlerToxicidade.ref.toxicidade_alterada.connect(atualizar)
 	atualizar()

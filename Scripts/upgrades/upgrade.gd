@@ -19,14 +19,16 @@ var effect : String
 var explanation : String
 ## Texto de lore, mostrado ao passar o mouse no botão de compra
 var flavor : String
-## Custo inicial
-var base_cost : int = 5
-## Quanto o custo multiplica a cada nível
-var growth : float = 1.5
-## Nível máximo (-1 = sem limite)
-var max_level : int = -1
+## Custo de cada nível, em Energia Interna. O tamanho da lista é o nível máximo
+## Um custo acima da Capacidade exige forçar o corpo além do limite
+var custos : Array[int] = []
 ## Seção da tela de Habilidades onde o Upgrade aparece (ex: "Treino")
 var categoria : String = "Geral"
+
+## Nível máximo
+var max_level : int:
+	get:
+		return custos.size()
 
 ## Nível do Upgrade - Não guarda cópia, sempre lê e salva direto em Data
 ## Assim todas as telas enxergam o mesmo nível
@@ -36,14 +38,13 @@ var level : int:
 	set(value):
 		Jogo.ref.data.set(data_key, value)
 
-## Retorna custo atual - Baseado em nivel e custo inicial
-## Fórmula: custo inicial x (growth elevado ao nível)
+## Retorna o custo do próximo nível (0 se já está no máximo)
 func cost() -> int:
-	return int(base_cost * pow(growth, level))
+	return 0 if is_maxed() else custos[level]
 
 ## Retorna se o Upgrade chegou no nível máximo
 func is_maxed() -> bool:
-	return max_level >= 0 and level >= max_level
+	return level >= custos.size()
 
 ## Retorna se o jogador pode ou não adquirir o Upgrade
 func can_afford() -> bool:

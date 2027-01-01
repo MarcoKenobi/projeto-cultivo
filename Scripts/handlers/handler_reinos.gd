@@ -1,22 +1,15 @@
 class_name HandlerReinos
 extends Node
-## Gerencia os Reinos de Cultivo e o Rompimento
-## Romper gasta Energia Interna e multiplica para sempre o ganho de Treino e Meditação
-## (a tribulação ainda NÃO foi criada: hoje o Rompimento sempre dá certo)
+## Gerencia os Reinos de Cultivo, as camadas e o Progresso de Cultivo (PC)
+## Todos os números ficam em res://Scripts/calculos/progressao.gd
 ##
-## PARA CRIAR OU BALANCEAR UM REINO: mexa apenas na lista REINOS abaixo
-## - "nome": o que aparece em tela
-## - "custo": Energia Interna para ALCANÇAR esse reino
-## - "multiplicador": quanto o ganho é multiplicado nesse reino
-## Reinos novos entram sempre no FINAL, pois Data guarda o número do reino
+## - Entre camadas do mesmo reino: "Avançar", só com o Progresso de Cultivo completo
+## - Entre reinos: "Superar uma Barreira", que também exige o corpo repleto de
+##   Energia Interna e gasta uma Capacidade inteira
+## (a tribulação ainda NÃO foi criada: hoje a Barreira sempre é superada)
 
-const REINOS : Array[Dictionary] = [
-	{"nome": "Mortal", "custo": 0, "multiplicador": 1},
-	{"nome": "Condensação de Energia Interna (Inicial)", "custo": 3000, "multiplicador": 2},
-	{"nome": "Condensação de Energia Interna (Pico)", "custo": 40000, "multiplicador": 5},
-	{"nome": "Estabelecimento de Fundação", "custo": 600000, "multiplicador": 25},
-	{"nome": "Formação de Núcleo", "custo": 10000000, "multiplicador": 150},
-]
+## Folga para contas com decimais
+const FOLGA : float = 0.001
 
 ## A Referência única desse Handler
 static var ref : HandlerReinos
@@ -29,41 +22,85 @@ func _enter_tree() -> void:
 	
 	queue_free()
 
-## Disparado quando o personagem rompe para um novo reino
-signal reino_rompido(reino : int)
+## Disparado quando o personagem muda de camada ("barreira" = mudou de reino)
+signal estagio_alterado(barreira : bool)
+## Disparado quando o Progresso de Cultivo aumenta
+signal progresso_alterado
 
-## Retorna o número do reino atual (0 = Mortal)
+## Número do estágio atual (posição em Progressao.ESTAGIOS)
+func estagio() -> int:
+	return Jogo.ref.data.estagio
+
+## Número do reino atual (0 = Mortal)
 func reino() -> int:
-	return Jogo.ref.data.reino
+	return Progressao.ESTAGIOS[estagio()]["reino"]
 
-## Retorna o nome do reino atual
+## Nome do reino atual
 func nome() -> String:
-	return REINOS[reino()]["nome"]
+	return Progressao.REINOS[reino()]
 
-## Retorna o multiplicador do reino atual
-func multiplicador() -> int:
-	return REINOS[reino()]["multiplicador"]
+## Nome da camada atual
+func nome_camada() -> String:
+	return Progressao.ESTAGIOS[estagio()]["nome"]
 
-## Retorna se já está no último reino da lista
-func no_ultimo_reino() -> bool:
-	return reino() >= REINOS.size() - 1
+## Dica da camada atual
+func dica_camada() -> String:
+	return Progressao.ESTAGIOS[estagio()]["dica"]
 
-## Retorna o custo para alcançar o próximo reino (0 se não houver próximo)
-func custo_rompimento() -> int:
-	if no_ultimo_reino():
-		return 0
-	
-	return REINOS[reino() + 1]["custo"]
+## Energia Interna que o corpo contém sem vazar
+func capacidade() -> int:
+	return Progressao.ESTAGIOS[estagio()]["capacidade"]
 
-## Retorna se o jogador pode romper agora
-func pode_romper() -> bool:
-	return not no_ultimo_reino() and HandlerInterna.ref.interna() >= custo_rompimento()
+## Energia de um ciclo de meditação, antes de habilidades e penalidades
+func ganho_base() -> float:
+	return Progressao.ESTAGIOS[estagio()]["ganho"] * Progressao.RITMO
 
-## Tenta romper: gasta a energia e sobe um reino
-func romper() -> void:
-	if no_ultimo_reino():
+## Progresso de Cultivo atual
+func pc() -> float:
+	return Jogo.ref.data.pc
+
+## Progresso de Cultivo que completa a camada atual
+func pc_necessario() -> int:
+	return Progressao.ESTAGIOS[estagio()]["pc"]
+
+func progresso_completo() -> bool:
+	return pc() >= pc_necessario() - FOLGA
+
+## Soma Progresso de Cultivo (chamado pelo HandlerInterna ao gerar energia)
+func progredir(quantity : float) -> void:
+	if quantity <= 0.0 or progresso_completo():
 		return
 	
-	if HandlerInterna.ref.consumir_interna(custo_rompimento()) == OK:
-		Jogo.ref.data.reino += 1
-		reino_rompido.emit(reino())
+	Jogo.ref.data.pc = minf(pc() + quantity, pc_necessario())
+	progresso_alterado.emit()
+
+func no_ultimo_estagio() -> bool:
+	return estagio() >= Progressao.ESTAGIOS.size() - 1
+
+## Retorna se o próximo passo muda de reino
+func barreira() -> bool:
+	if no_ultimo_estagio():
+		return false
+	
+	return Progressao.ESTAGIOS[estagio() + 1]["reino"] != reino()
+
+## Retorna se o jogador pode avançar agora
+func pode_avancar() -> bool:
+	if no_ultimo_estagio() or not progresso_completo():
+		return false
+	
+	return not barreira() or HandlerInterna.ref.interna() >= capacidade()
+
+## Sobe uma camada (e, na Barreira, gasta a energia que o corpo continha)
+func avancar() -> void:
+	if not pode_avancar():
+		return
+	
+	var era_barreira : bool = barreira()
+	var custo : int = capacidade()
+	Jogo.ref.data.estagio += 1
+	Jogo.ref.data.pc = 0.0
+	if era_barreira:
+		HandlerInterna.ref.consumir_interna(custo)
+	
+	estagio_alterado.emit(era_barreira)

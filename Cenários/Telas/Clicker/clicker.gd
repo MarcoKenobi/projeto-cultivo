@@ -31,8 +31,8 @@ func _ready() -> void:
 	upgrade = UpgradeClicker01.new()
 	user_interface.Pedido_Navegador.connect(_on_Pedido_Navegador)
 	button.pressed.connect(_on_button_pressed)
-	## A tela muda ao romper de reino, ferir/tratar o corpo ou gastar/recuperar Vigor
-	HandlerReinos.ref.reino_rompido.connect(atualizar_info.unbind(1))
+	## A tela muda ao avançar de camada, ferir/tratar o corpo ou gastar/recuperar Vigor
+	HandlerReinos.ref.estagio_alterado.connect(atualizar_info.unbind(1))
 	HandlerCorpo.ref.saude_alterada.connect(atualizar_info.unbind(2))
 	HandlerFolego.ref.folego_alterado.connect(atualizar_info)
 	## A toxicidade pode reduzir o ganho
@@ -41,13 +41,16 @@ func _ready() -> void:
 	HandlerAtividade.ref.pausa_alterada.connect(atualizar_info)
 	## Comprar habilidade gasta energia: atualiza depois que o nível subir
 	HandlerInterna.ref.interna_consumida.connect(atualizar_info.unbind(1), CONNECT_DEFERRED)
+	## A análise avisa quando o corpo está transbordando
+	HandlerInterna.ref.interna_cultivada.connect(atualizar_info.unbind(1), CONNECT_DEFERRED)
+	HandlerInterna.ref.interna_vazou.connect(atualizar_info, CONNECT_DEFERRED)
 	## Para a barra superior poder mostrar e acionar o treino
 	HandlerAtividade.ref.registrar("treino", cartao)
 	atualizar_info()
 
 
 ## Energia gerada por clique (a conta fica em Scripts/calculos/ganhos.gd)
-func ganho() -> int:
+func ganho() -> float:
 	return Ganhos.treino(upgrade.level)
 
 ## Cultiva a Energia Interna de um treino (valor calculado em ganho())
@@ -64,7 +67,7 @@ func atualizar_info() -> void:
 	elif button.disabled:
 		cartao.info.text = "Sem Vigor. Descanse."
 	else:
-		cartao.info.text = "+%s Energia Interna por clique" % ganho()
+		cartao.info.text = "+%s Energia Interna por clique" % Ganhos.numero(ganho())
 	
 	cartao.detalhes.text = Ganhos.analise_treino(upgrade.level)
 
@@ -75,10 +78,10 @@ func _on_button_pressed() -> void:
 		return
 	
 	HandlerAtividade.ref.iniciar("treino")
-	var recebido : int = ganho()
+	var recebido : float = ganho()
 	cultivar_interna()
 	HandlerRecursos.ref.contar_treino()
-	Flutuante.mostrar(user_interface, "+%s" % recebido, Color(0.9, 0.9, 0.9))
+	Flutuante.mostrar(user_interface, "+%s" % Ganhos.numero(recebido), Color(0.9, 0.9, 0.9))
 	
 	## Cada braço ferido ganha o seu aviso, um abaixo do outro
 	var ferimentos : Dictionary = HandlerCorpo.ref.arriscar_treino()

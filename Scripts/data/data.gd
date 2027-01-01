@@ -15,8 +15,12 @@ extends Resource
 @export var concentracao : int = 0
 ## Toxicidade no sangue, em % (handler_toxicidade.gd)
 @export var toxicidade : int = 0
-## Reino de Cultivo atual (número da lista em handler_reinos.gd, 0 = Mortal)
-@export var reino : int = 0
+## Camada de cultivo atual (posição em Progressao.ESTAGIOS; o reino sai dela)
+@export var estagio : int = Progressao.ESTAGIO_INICIAL
+## Progresso de Cultivo da camada atual
+@export var pc : float = 0.0
+## Se a energia já vazou alguma vez (libera a dica do vazamento)
+@export var sentiu_vazamento : bool = false
 ## Vigor atual (no código continua "folego"; máximo em handler_folego.gd)
 @export var folego : int = 20
 ## Explorações feitas na etapa atual (handler_exploracao.gd)

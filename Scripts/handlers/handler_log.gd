@@ -57,7 +57,9 @@ const FRASES : Dictionary = {
 	"estudo_ervas": ["Seus olhos mudaram: nos caules e na seiva há {item} que antes pareciam iguais."],
 	"estudo": ["Você terminou de analisar {item}."],
 	"basicos": ["Os fundamentos se encaixaram: agora você consegue analisar o que carrega."],
-	"rompimento": ["Um grande dia: você rompeu para {reino}!"],
+	"avanco": ["Sua energia encontrou um novo ritmo: você avançou para {camada}."],
+	"barreira": ["Um grande dia: você superou uma Barreira e alcançou {reino}!"],
+	"transbordo": ["Parece que meu corpo não consegue conter mais energia que isso por enquanto, e está deixando ela transbordar... que desperdício."],
 }
 
 ## A Referência única desse Handler
@@ -95,7 +97,8 @@ func _ready() -> void:
 	HandlerEstudo.ref.tema_estudado.connect(_on_tema_estudado)
 	HandlerCura.ref.efeito_sentido.connect(_on_efeito_sentido)
 	HandlerToxicidade.ref.toxicidade_alterada.connect(_on_toxicidade_alterada)
-	HandlerReinos.ref.reino_rompido.connect(_on_reino_rompido)
+	HandlerReinos.ref.estagio_alterado.connect(_on_estagio_alterado)
+	HandlerInterna.ref.vazamento_sentido.connect(_on_vazamento_sentido)
 
 ## Todos os eventos, do mais novo para o mais antigo
 func eventos() -> Array:
@@ -227,5 +230,11 @@ func _on_toxicidade_alterada() -> void:
 	
 	_impuro = agora
 
-func _on_reino_rompido(_reino : int) -> void:
-	registrar(Ganhos.bonus(_frase("rompimento", {"reino": "[hint=reino]%s[/hint]" % HandlerReinos.ref.nome()})))
+func _on_estagio_alterado(barreira : bool) -> void:
+	var reino : String = "[hint=reino]%s[/hint]" % HandlerReinos.ref.nome()
+	var chave : String = "barreira" if barreira else "avanco"
+	registrar(Ganhos.bonus(_frase(chave, {"reino": reino, "camada": HandlerReinos.ref.nome_camada()})))
+
+## Só acontece uma vez: depois a dica fica na Energia Interna
+func _on_vazamento_sentido() -> void:
+	registrar(_frase("transbordo"))
